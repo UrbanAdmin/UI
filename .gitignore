@@ -21,3 +21,9 @@ keystore.properties
 # Firebase config - contains project API keys/app IDs, never commit (Constitution Principle I)
 google-services.json
 GoogleService-Info.plist
+
+# Local environment and runtime logs
+.env
+.env.*
+!.env.example
+*.log

@@ -2,12 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
 
 import { HomeComponent } from './home.component';
 import { AuthService } from '../auth.service';
 import { CarteraChargeDto, CarteraDto, CarteraMonthDto } from '../cartera/cartera.service';
 import { environment } from '../../environments/environment';
 import { MONTH_NAMES } from '../notifications/month-names';
+import { NotificationStatus } from '../notifications/notification.model';
+import { OwnerPayment } from '../owner-payments/owner-payment.model';
+import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
+import { ServiceName } from '../shared/service-name';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
@@ -213,6 +218,81 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
       apartment: '202',
       status: 'due-today',
       amount: 22000,
+    });
+  });
+
+  describe('HomeComponent - tenant Home due-date display', () => {
+    let fixture: ComponentFixture<HomeComponent>;
+    let httpMock: HttpTestingController;
+
+    const now = new Date();
+    const paymentFor = (
+      service: ServiceName,
+      dueDate: Date,
+      amount: string | null,
+    ): OwnerPayment & { status: NotificationStatus } => ({
+      apartmentId: 1,
+      apartment: '101',
+      owner: 'Tenant',
+      service,
+      month: now.getMonth() + 1,
+      year: now.getFullYear(),
+      paid: false,
+      dueDate,
+      status: 'not-due',
+      amount,
+    });
+
+    beforeEach(() => {
+      const rowsByService = new Map<ServiceName, OwnerPayment & { status: NotificationStatus }>([
+        ['Agua', paymentFor('Agua', new Date(9999, 11, 31), null)],
+        ['Luz', paymentFor('Luz', new Date(2031, 1, 3), '52000')],
+      ]);
+
+      TestBed.configureTestingModule({
+        imports: [HomeComponent],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: AuthService, useValue: { isAdmin: () => false } },
+          {
+            provide: OwnerPaymentsService,
+            useValue: {
+              getOwnerPayments: (service: ServiceName) => {
+                const row = rowsByService.get(service);
+                return of(row ? [row] : []);
+              },
+            },
+          },
+        ],
+      });
+
+      fixture = TestBed.createComponent(HomeComponent);
+      httpMock = TestBed.inject(HttpTestingController);
+      fixture.detectChanges();
+
+      httpMock.expectOne(`${environment.apiUrl}/Deadlines`).flush([]);
+      httpMock.expectOne(`${environment.apiUrl}/Apartments`).flush([]);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => httpMock.verify());
+
+    it('displays unset due dates as Por definir while preserving real dates and row details', () => {
+      const rows = fixture.nativeElement.querySelectorAll('tr.mat-mdc-row');
+
+      expect(rows).toHaveLength(2);
+      expect(rows[0].cells[0].textContent.trim()).toBe('Agua');
+      expect(rows[0].cells[2].textContent.trim()).toBe('Por definir');
+      expect(rows[0].cells[3].textContent.trim()).toBe('No vence aún');
+      expect(rows[0].cells[4].textContent.trim()).toBe('No definido');
+
+      expect(rows[1].cells[0].textContent.trim()).toBe('Luz');
+      expect(rows[1].cells[2].textContent.trim()).toBe('03/02/2031');
+      expect(rows[1].cells[3].textContent.trim()).toBe('No vence aún');
+      expect(rows[1].cells[4].textContent.trim()).not.toBe('No definido');
+      expect(fixture.nativeElement.textContent).not.toContain('31/12/9999');
     });
   });
 

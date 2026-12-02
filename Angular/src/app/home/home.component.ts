@@ -9,7 +9,7 @@ import { forkJoin, map, of } from 'rxjs';
 import { ActiveNotificationsService } from '../notifications/active-notifications.service';
 import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
 import { NotificationStatus } from '../notifications/notification.model';
-import { OwnerPayment } from '../owner-payments/owner-payment.model';
+import { hasRealDueDate, OwnerPayment } from '../owner-payments/owner-payment.model';
 import { ServiceName } from '../shared/service-name';
 import { AuthService } from '../auth.service';
 import { ApartmentsService } from '../shared/apartments.service';
@@ -88,6 +88,7 @@ export class HomeComponent {
   private readonly carteraService = inject(CarteraService);
 
   readonly isAdmin = this.authService.isAdmin();
+  readonly isRealDueDate = hasRealDueDate;
 
   // Admin sees the month; an owner sees their own apartment (GET /Apartments
   // is already owner-scoped server-side, so the first result is theirs).
