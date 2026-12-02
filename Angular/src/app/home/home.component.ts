@@ -25,9 +25,7 @@ const TRACKED_SERVICES: ServiceName[] = ['Agua', 'Luz', 'Gas', 'Arriendo'];
 
 type CarteraRow = OwnerPayment & { status: NotificationStatus };
 
-/** One row of the admin "Cartera del mes" table - sourced from GET /admin/cartera, which already
- *  spans every period with real data (not just the current month) and only ever returns unpaid
- *  charges, so there's no paid/placeholder filtering to do on this side (unlike CarteraRow). */
+/** One unpaid charge from the current billing period in the admin "Cartera del mes" table. */
 interface AdminCarteraRow {
   apartment: string;
   service: string;
@@ -207,12 +205,8 @@ export class HomeComponent {
     { initialValue: [] as CarteraRow[] },
   );
 
-  // "Cartera del mes" (admin): the building-wide receivables ledger, spanning
-  // every period with real data - not just the current month, so a Servicio
-  // or Arriendo charge left unpaid since an earlier month still shows up.
-  // GET /admin/cartera already does this scan server-side (the same one the
-  // Mobile admin Cartera tab uses) and only ever returns unpaid charges, so
-  // there's no client-side paid/placeholder filtering left to do.
+  // The endpoint returns unpaid charges from every period; this Home view
+  // narrows that response to the currently displayed billing month.
   private readonly carteraData = toSignal(this.isAdmin ? this.carteraService.getCartera() : of(null), {
     initialValue: null,
   });
@@ -222,9 +216,16 @@ export class HomeComponent {
     if (!data) {
       return [];
     }
+
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
     const rows: AdminCarteraRow[] = [];
     for (const year of data.years) {
       for (const month of year.months) {
+        if (month.month !== currentMonth || month.year !== currentYear) {
+          continue;
+        }
         for (const charge of month.charges) {
           rows.push(toAdminCarteraRow(charge, 'overdue'));
         }
@@ -235,6 +236,10 @@ export class HomeComponent {
     }
     return rows.sort((a, b) => a.apartment.localeCompare(b.apartment));
   });
+
+  readonly carteraDelMesEmpty = computed(
+    () => this.carteraData() !== null && this.carteraDelMes().length === 0,
+  );
 
   /** Owner: every row, paid or not - their own statement for the month. */
   readonly misConceptosDelMes = computed<CarteraRow[]>(() =>

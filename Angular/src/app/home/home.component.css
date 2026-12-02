@@ -152,6 +152,12 @@
   font-size: 20px;
 }
 
+.empty-state {
+  margin: 0;
+  padding: 16px 0;
+  color: var(--color-neutral-600);
+}
+
 .table-scroll {
   overflow-x: auto;
 }
