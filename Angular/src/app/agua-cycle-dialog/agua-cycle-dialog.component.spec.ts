@@ -16,6 +16,11 @@ describe('AguaCycleDialogComponent', () => {
   const dialogData = { utilityId: 2 };
   const CYCLE_URL = `${environment.apiUrl}/Utilities/2/BillingCycle`;
   const DATES_URL = `${environment.apiUrl}/Dates`;
+  const nextMonth = () => {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return { month: date.getMonth() + 1, year: date.getFullYear() };
+  };
 
   beforeEach(async () => {
     dialogRef = { close: vi.fn() };
@@ -102,20 +107,31 @@ describe('AguaCycleDialogComponent', () => {
   it('saves the new cycle with a null cutoffDay when none was entered, and closes with true', () => {
     httpMock.expectOne(CYCLE_URL).flush(null, { status: 204, statusText: 'No Content' });
 
+    const effectiveDate = nextMonth();
     component.startMonth = 9;
-    component.fromMonth = 11;
-    component.fromYear = 2026;
+    component.fromMonth = effectiveDate.month;
+    component.fromYear = effectiveDate.year;
     component.save();
 
     // The Backend takes an already-resolved Date_Id, not a raw month/year
     // pair - the dialog must find-or-create it first, the same pattern
     // already used for Deadlines/PaymentStatuses.
-    httpMock.expectOne(DATES_URL).flush([{ id: 77, month: 'Noviembre', year: '2026' }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: 77, month: monthName(effectiveDate.month), year: String(effectiveDate.year) }]);
 
     const postReq = httpMock.expectOne(CYCLE_URL);
     expect(postReq.request.method).toBe('POST');
     expect(postReq.request.body).toEqual({ periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, cutoffDay: null });
-    postReq.flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, effectiveFromMonth: 11, effectiveFromYear: 2026, cutoffDay: null });
+    postReq.flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 77,
+      effectiveFromMonth: effectiveDate.month,
+      effectiveFromYear: effectiveDate.year,
+      cutoffDay: null,
+    });
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
@@ -123,17 +139,28 @@ describe('AguaCycleDialogComponent', () => {
   it('saves the entered cutoff day', () => {
     httpMock.expectOne(CYCLE_URL).flush(null, { status: 204, statusText: 'No Content' });
 
+    const effectiveDate = nextMonth();
     component.startMonth = 9;
-    component.fromMonth = 11;
-    component.fromYear = 2026;
+    component.fromMonth = effectiveDate.month;
+    component.fromYear = effectiveDate.year;
     component.cutoffDay = 10;
     component.save();
 
-    httpMock.expectOne(DATES_URL).flush([{ id: 77, month: 'Noviembre', year: '2026' }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: 77, month: monthName(effectiveDate.month), year: String(effectiveDate.year) }]);
 
     const postReq = httpMock.expectOne(CYCLE_URL);
     expect(postReq.request.body).toEqual({ periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, cutoffDay: 10 });
-    postReq.flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, effectiveFromMonth: 11, effectiveFromYear: 2026, cutoffDay: 10 });
+    postReq.flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 77,
+      effectiveFromMonth: effectiveDate.month,
+      effectiveFromYear: effectiveDate.year,
+      cutoffDay: 10,
+    });
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
