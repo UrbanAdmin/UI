@@ -50,6 +50,11 @@ public class FakeTenantApiClient : ITenantApiClient
     public Task<List<NotificacionModel>> GetNotificacionesAsync(string token) =>
         ThrowOnGet ? throw new HttpRequestException("boom", null, ThrowStatusCode) : Task.FromResult(Notificaciones);
 
+    // 034-ui-flow-polish: a specific failure (e.g. TaskCanceledException for the 60 s limit) and a
+    // per-call handler that lets a test hold one month's load open while another one finishes.
+    public Exception? PagosException { get; set; }
+    public Func<int?, int?, Task<List<PagoModel>>>? PagosHandler { get; set; }
+
     public Task<List<PagoModel>> GetPagosAsync(string token, int? month = null, int? year = null)
     {
         if (ThrowOnGet)
@@ -57,8 +62,13 @@ public class FakeTenantApiClient : ITenantApiClient
             throw new HttpRequestException("boom", null, ThrowStatusCode);
         }
 
+        if (PagosException is not null)
+        {
+            throw PagosException;
+        }
+
         LastGetPagosArgs = (month, year);
-        return Task.FromResult(Pagos);
+        return PagosHandler is not null ? PagosHandler(month, year) : Task.FromResult(Pagos);
     }
 
     public AlertasModel Alertas { get; set; } = new();

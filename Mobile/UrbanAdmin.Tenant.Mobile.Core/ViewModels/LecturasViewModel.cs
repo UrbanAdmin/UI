@@ -33,11 +33,27 @@ public class LecturasViewModel
     public List<LecturasPeriodoModel> Periods { get; private set; } = [];
     public long? SelectedPeriodId { get; set; }
     public LecturasModel? Statement { get; private set; }
-    public bool HasError { get; private set; }
-    public string? ErrorMessage { get; private set; }
     public string HeaderKicker { get; private set; } = string.Empty;
 
-    public bool IsEmpty => !HasError && (Statement is null || Statement.State == "empty");
+    // 034-ui-flow-polish US1: same load rules and state as every other data screen; the key is the service and the
+    // month or Agua period, so a late answer for a previous choice is dropped.
+    private ScreenLoader? _loaderField;
+    private ScreenLoader Loader => _loaderField ??= new ScreenLoader(DescribeLoadError);
+
+    public bool IsBusy => Loader.IsBusy;
+    public bool HasError => Loader.HasError;
+    public string? ErrorMessage => Loader.ErrorMessage;
+
+    public bool IsEmpty => !HasError && !HasReading;
+
+    private bool HasReading => Statement is not null && Statement.State != "empty";
+
+    public ScreenState State => Resolve().State;
+    public bool RefreshFailed => Resolve().RefreshFailed;
+    public string EmptyMessage => $"Aún no hay lectura de {SelectedService} para {PeriodLabel}.";
+
+    private (ScreenState State, bool RefreshFailed) Resolve() =>
+        ScreenStateResolver.From(IsBusy, HasError, !HasReading, HasReading && Loader.ShowsRequestedKey);
 
     public string PeriodLabel
     {
@@ -52,40 +68,36 @@ public class LecturasViewModel
         }
     }
 
-    public async Task LoadAsync()
+    public Task LoadAsync()
     {
-        HasError = false;
-        try
-        {
-            var token = await _tokenStore.GetTokenAsync();
-            if (token is null)
+        var (service, month, year, periodId) = (SelectedService, Month, Year, SelectedPeriodId);
+        return Loader.LoadAsync(
+            (service, month, year, periodId),
+            async () =>
             {
-                ErrorMessage = "Sesión no válida. Inicia sesión de nuevo.";
-                HasError = true;
-                return;
-            }
+                var token = await ScreenLoader.RequireTokenAsync(_tokenStore);
+                await LoadHeaderAsync(token);
 
-            await LoadHeaderAsync(token);
+                if (service == "Agua")
+                {
+                    return await LoadAguaAsync(token, periodId);
+                }
 
-            if (SelectedService == "Agua")
-            {
-                await LoadAguaAsync(token);
-            }
-            else
-            {
-                // Gas and Luz both use a plain Mes/Año pair, no period list.
-                Statement = await _apiClient.GetLecturasAsync(token, SelectedService, Month, Year, null);
-            }
-        }
-        catch (Exception ex)
-        {
-            var statusCode = ex.ToApiStatusCode();
-            _diagnostics.LogApiError("lecturas", statusCode);
-            ErrorMessage = statusCode == 403
-                ? "Tu cuenta fue desactivada. Contacta a tu administrador."
-                : "No se pudo cargar tu información de lecturas. Verifica tu conexión e intenta de nuevo.";
-            HasError = true;
-        }
+                // Gas and Luz both use a plain month, no period list.
+                var statement = await _apiClient.GetLecturasAsync(token, service, month, year, null);
+                return () => Statement = statement;
+            },
+            () => Statement = null,
+            () => (service, month, year, SelectedPeriodId));
+    }
+
+    private string DescribeLoadError(Exception ex)
+    {
+        var statusCode = ex.ToApiStatusCode();
+        _diagnostics.LogApiError("lecturas", statusCode);
+        return statusCode == 403
+            ? "Tu cuenta fue desactivada. Contacta a tu administrador."
+            : "No se pudo cargar tu información de lecturas. Verifica tu conexión e intenta de nuevo.";
     }
 
     // The header ("APTO 304 · MARÍA FERNÁNDEZ") is loaded once, same as PagosViewModel - if it
@@ -109,28 +121,32 @@ public class LecturasViewModel
         }
     }
 
-    private async Task LoadAguaAsync(string token)
+    private async Task<Action> LoadAguaAsync(string token, long? periodId)
     {
         // The raw endpoint (GET /WaterBills) returns oldest-first; newest-first display is this
         // ViewModel's responsibility, mirroring payments.component.ts's own client-side sort.
-        Periods = (await _apiClient.GetLecturasPeriodosAsync(token)).OrderByDescending(p => p.StartDate).ToList();
+        var periods = (await _apiClient.GetLecturasPeriodosAsync(token)).OrderByDescending(p => p.StartDate).ToList();
 
         // Preserve an already-selected period across a refresh; otherwise auto-select the one
         // matching the current date, else the newest - mirrors payments.component.ts's
         // applyAguaPeriod() from 028's own Periodo picker.
-        if (SelectedPeriodId is null || !Periods.Any(p => p.Id == SelectedPeriodId))
+        var selected = periodId;
+        if (selected is null || !periods.Any(p => p.Id == selected))
         {
             var now = _today();
-            var matching = Periods.FirstOrDefault(p => p.StartDate <= now && now <= p.EndDate);
-            SelectedPeriodId = (matching ?? Periods.OrderByDescending(p => p.StartDate).FirstOrDefault())?.Id;
+            var matching = periods.FirstOrDefault(p => p.StartDate <= now && now <= p.EndDate);
+            selected = (matching ?? periods.FirstOrDefault())?.Id;
         }
 
-        if (SelectedPeriodId is null)
+        var statement = selected is null
+            ? new LecturasModel { State = "empty" }
+            : await _apiClient.GetLecturasAsync(token, "Agua", null, null, selected);
+
+        return () =>
         {
-            Statement = new LecturasModel { State = "empty" };
-            return;
-        }
-
-        Statement = await _apiClient.GetLecturasAsync(token, "Agua", null, null, SelectedPeriodId);
+            Periods = periods;
+            SelectedPeriodId = selected;
+            Statement = statement;
+        };
     }
 }

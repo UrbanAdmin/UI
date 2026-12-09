@@ -38,13 +38,25 @@ public class PagosViewModel(
     public List<PagoModel> Items { get; private set; } = [];
     public List<PagoTimelineRow> Rows { get; private set; } = [];
     public string HeaderKicker { get; private set; } = string.Empty;
-    public bool IsBusy { get; private set; }
-    public bool HasError { get; private set; }
-    public string? ErrorMessage { get; private set; }
+
+    // 034-ui-flow-polish US1: loads go through ScreenLoader (one per month, stale months dropped, data kept
+    // when a refresh of the same month fails).
+    private readonly ScreenLoader _loader = new(ex => DescribeError(ex, diagnostics));
+
+    public bool IsBusy => _loader.IsBusy;
+    public bool HasError => _loader.HasError;
+    public string? ErrorMessage => _loader.ErrorMessage;
 
     // US3 Acceptance Scenario 3: nothing pending shows a clear "nothing due"
     // state rather than an empty-looking error.
     public bool IsEmpty => !IsBusy && !HasError && Items.Count == 0;
+
+    public ScreenState State => Resolve().State;
+    public bool RefreshFailed => Resolve().RefreshFailed;
+    public string EmptyMessage => "Este mes no tiene conceptos registrados.";
+
+    private (ScreenState State, bool RefreshFailed) Resolve() =>
+        ScreenStateResolver.From(IsBusy, HasError, Items.Count == 0, Items.Count > 0 && _loader.ShowsRequestedKey);
 
     // The dark "PENDIENTE ESTE MES" card: the unpaid charges' amounts (a charge with no amount adds 0
     // but is still counted) and how many there are.
@@ -60,42 +72,41 @@ public class PagosViewModel(
         _ => $"{PendingCount} conceptos por pagar",
     };
 
-    public async Task LoadAsync()
+    public Task LoadAsync()
     {
-        IsBusy = true;
-        HasError = false;
-        try
-        {
-            var token = await tokenStore.GetTokenAsync();
-            if (token is null)
+        var (month, year) = (Month, Year);
+        return _loader.LoadAsync(
+            (month, year),
+            async () =>
             {
-                ErrorMessage = "Sesión no válida. Inicia sesión de nuevo.";
-                HasError = true;
-                return;
-            }
+                var token = await ScreenLoader.RequireTokenAsync(tokenStore);
+                await LoadHeaderAsync(token);
+                var items = await apiClient.GetPagosAsync(token, month, year);
+                return () =>
+                {
+                    Items = items;
+                    Rows = PagosTimelineRows.Build(items);
+                };
+            },
+            () =>
+            {
+                Items = [];
+                Rows = [];
+            });
+    }
 
-            await LoadHeaderAsync(token);
-            Items = await apiClient.GetPagosAsync(token, Month, Year);
-            Rows = PagosTimelineRows.Build(Items);
-        }
-        catch (Exception ex)
-        {
-            // US2/FR-005: a non-crashing API failure is still recorded as a
-            // diagnostic event, even though HasError already handles the UI side.
-            var statusCode = ex.ToApiStatusCode();
-            diagnostics.LogApiError("pagos", statusCode);
-            // A 403 means ActiveAccountAuthorizationHandler revoked this account (the
-            // apartment's Status was set to "No arrendado") - tell the tenant that specifically
-            // instead of a generic message indistinguishable from a network failure.
-            ErrorMessage = statusCode == 403
-                ? "Tu cuenta fue desactivada. Contacta a tu administrador."
-                : "No se pudo cargar tu información de pagos. Verifica tu conexión e intenta de nuevo.";
-            HasError = true;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+    private static string DescribeError(Exception ex, ICrashDiagnosticsService diagnostics)
+    {
+        // US2/FR-005: a non-crashing API failure is still recorded as a
+        // diagnostic event, even though HasError already handles the UI side.
+        var statusCode = ex.ToApiStatusCode();
+        diagnostics.LogApiError("pagos", statusCode);
+        // A 403 means ActiveAccountAuthorizationHandler revoked this account (the
+        // apartment's Status was set to "No arrendado") - tell the tenant that specifically
+        // instead of a generic message indistinguishable from a network failure.
+        return statusCode == 403
+            ? "Tu cuenta fue desactivada. Contacta a tu administrador."
+            : "No se pudo cargar tu información de pagos. Verifica tu conexión e intenta de nuevo.";
     }
 
     // The header ("APTO 502 · LAURA GÓMEZ") is loaded once; if it cannot be read the page still works

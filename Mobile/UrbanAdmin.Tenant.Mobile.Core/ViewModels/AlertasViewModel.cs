@@ -60,62 +60,72 @@ public class AlertasViewModel(
     public List<AlertCardRow> AllCards { get; private set; } = [];
 
     private List<AlertaModel> _items = [];
-    public bool IsBusy { get; private set; }
-    public bool HasError { get; private set; }
-    public string? ErrorMessage { get; private set; }
+
+    // 034-ui-flow-polish US1: same load rules and state as every other data screen.
+    private ScreenLoader? _loaderField;
+    private ScreenLoader Loader => _loaderField ??= new ScreenLoader(DescribeLoadError);
+
+    public bool IsBusy => Loader.IsBusy;
+    public bool HasError => Loader.HasError;
+    public string? ErrorMessage => Loader.ErrorMessage;
 
     public bool IsEmpty => !IsBusy && !HasError && Cards.Count == 0;
 
     // Drives the "Marcar todas" header action.
     public bool HasUnread => Cards.Count > 0;
 
-    public async Task LoadAsync()
+    // Alertas (unread only) and Todas las alertas (every card) share this view model's load; each page asks for its
+    // own state, since one can be empty while the other is not.
+    public ScreenState State => Resolve(Cards.Count).State;
+    public bool RefreshFailed => Resolve(Cards.Count).RefreshFailed;
+    public ScreenState AllState => Resolve(AllCards.Count).State;
+    public bool AllRefreshFailed => Resolve(AllCards.Count).RefreshFailed;
+    public string EmptyMessage => "No tienes alertas sin leer. Aquí verás los recordatorios de pago, los pagos confirmados y los comunicados nuevos.";
+    public string AllEmptyMessage => "No hay alertas por ahora.";
+
+    private (ScreenState State, bool RefreshFailed) Resolve(int count) =>
+        ScreenStateResolver.From(IsBusy, HasError, count == 0, count > 0 && Loader.ShowsRequestedKey);
+
+    public Task LoadAsync() =>
+        Loader.LoadAsync(
+            null,
+            async () =>
+            {
+                var token = await ScreenLoader.RequireTokenAsync(tokenStore);
+                var alertas = await apiClient.GetAlertasAsync(token);
+                var todayLocal = TenantChargeFormatting.LocalDate(_nowUtc());
+                // 017: loading never marks anything read (only the tenant does, by swipe or "Marcar todas"); the badge is the
+                // unread count (the server's needsActionCount is no longer used).
+                var unread = (await readTracker.UnreadKeysAsync(alertas.Items)).ToHashSet();
+                return () => Show(alertas.Items, todayLocal, unread);
+            },
+            () => Show([], default, []));
+
+    private void Show(IReadOnlyCollection<AlertaModel> items, DateTime todayLocal, HashSet<string> unread)
     {
-        IsBusy = true;
-        HasError = false;
-        try
+        _items = [.. items];
+        AllCards = items
+            .Select(item => ToCard(item, todayLocal, unread.Contains(AlertsReadTracker.KeyOf(item) ?? string.Empty)))
+            .OfType<AlertCardRow>()
+            .ToList();
+        Cards.Clear();
+        foreach (var card in AllCards.Where(c => c.IsUnread))
         {
-            var token = await tokenStore.GetTokenAsync();
-            if (token is null)
-            {
-                ErrorMessage = "Sesión no válida. Inicia sesión de nuevo.";
-                HasError = true;
-                return;
-            }
+            Cards.Add(card);
+        }
 
-            var alertas = await apiClient.GetAlertasAsync(token);
-            var todayLocal = TenantChargeFormatting.LocalDate(_nowUtc());
-            // 017: loading never marks anything read (only the tenant does, by swipe or "Marcar todas"); the badge is the
-            // unread count (the server's needsActionCount is no longer used).
-            var unread = (await readTracker.UnreadKeysAsync(alertas.Items)).ToHashSet();
-            _items = [.. alertas.Items];
-            AllCards = alertas.Items
-                .Select(item => ToCard(item, todayLocal, unread.Contains(AlertsReadTracker.KeyOf(item) ?? string.Empty)))
-                .OfType<AlertCardRow>()
-                .ToList();
-            Cards.Clear();
-            foreach (var card in AllCards.Where(c => c.IsUnread))
-            {
-                Cards.Add(card);
-            }
+        badge.Set(Cards.Count);
+    }
 
-            badge.Set(Cards.Count);
-        }
-        catch (Exception ex)
-        {
-            var statusCode = ex.ToApiStatusCode();
-            diagnostics.LogApiError("alertas", statusCode);
-            // A 403 means the account was deactivated (ActiveAccountAuthorizationHandler): say so
-            // instead of a generic message indistinguishable from a network failure.
-            ErrorMessage = statusCode == 403
-                ? "Tu cuenta fue desactivada. Contacta a tu administrador."
-                : "No se pudieron cargar tus avisos. Verifica tu conexión e intenta de nuevo.";
-            HasError = true;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+    private string DescribeLoadError(Exception ex)
+    {
+        var statusCode = ex.ToApiStatusCode();
+        diagnostics.LogApiError("alertas", statusCode);
+        // A 403 means the account was deactivated (ActiveAccountAuthorizationHandler): say so
+        // instead of a generic message indistinguishable from a network failure.
+        return statusCode == 403
+            ? "Tu cuenta fue desactivada. Contacta a tu administrador."
+            : "No se pudieron cargar tus avisos. Verifica tu conexión e intenta de nuevo.";
     }
 
     // A swipe on an unread card: it is remembered as read, leaves the list and the badge goes down.

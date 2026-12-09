@@ -44,7 +44,13 @@ public static class MauiProgram
 		});
 #endif
 
-		builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri(AppConfig.BackendBaseUrl) });
+		// 034-ui-flow-polish (research R8, A1): a request gives up after 60 s (the default was 100 s), so a screen
+		// shows its error state with Reintentar instead of a spinner that never ends.
+		builder.Services.AddSingleton(sp => new HttpClient
+		{
+			BaseAddress = new Uri(AppConfig.BackendBaseUrl),
+			Timeout = TimeSpan.FromSeconds(60),
+		});
 		builder.Services.AddSingleton<ITenantApiClient, TenantApiClient>();
 		builder.Services.AddSingleton<IAdminApiClient, AdminApiClient>();
 		builder.Services.AddSingleton<ITokenStore, SecureStorageTokenStore>();

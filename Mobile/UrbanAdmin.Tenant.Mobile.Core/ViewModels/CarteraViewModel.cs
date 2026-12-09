@@ -109,14 +109,26 @@ public class CarteraViewModel(
     }
 
     public CarteraModel Cartera { get; private set; } = new();
-    public bool IsBusy { get; private set; }
-    public bool HasError { get; private set; }
-    public string? ErrorMessage { get; private set; }
+
+    // 034-ui-flow-polish US1: same load rules and state as every other data screen.
+    private ScreenLoader? _loaderField;
+    private ScreenLoader Loader => _loaderField ??= new ScreenLoader(DescribeLoadError);
+
+    public bool IsBusy => Loader.IsBusy;
+    public bool HasError => Loader.HasError;
+    public string? ErrorMessage => Loader.ErrorMessage;
     public bool IsSending { get; private set; }
 
     // Nothing overdue at all. Not simply Total == 0: charges that have no recorded amount add 0
     // pesos yet are still listed ("sin monto"), so emptiness is about the charges, not the sum.
     public bool IsEmpty => _hasLoaded && !IsBusy && !HasError && Cartera.Years.Count == 0;
+
+    public ScreenState State => Resolve().State;
+    public bool RefreshFailed => Resolve().RefreshFailed;
+    public string EmptyMessage => "Cuando un cargo pase su fecha límite sin pagarse, aparecerá aquí por mes.";
+
+    private (ScreenState State, bool RefreshFailed) Resolve() =>
+        ScreenStateResolver.From(IsBusy, HasError, Cartera.Years.Count == 0, _hasLoaded && Cartera.Years.Count > 0 && Loader.ShowsRequestedKey);
 
     // The bulk button is enabled only when someone overdue in the current month can be reached.
     public bool CanNotifyAll => CurrentMonthApartments().Any(a => a.CanNotify);
@@ -125,39 +137,34 @@ public class CarteraViewModel(
     // (014-admin-pagos-first-tab: Pagos is also the first tab, so there is no general link any more).
     public string BuildPagosRoute(int month, int year) => $"AdminPagos?month={month}&year={year}";
 
-    public async Task LoadAsync()
-    {
-        IsBusy = true;
-        HasError = false;
-        ErrorMessage = null;
-        try
-        {
-            var token = await tokenStore.GetTokenAsync();
-            if (token is null)
+    public Task LoadAsync() =>
+        Loader.LoadAsync(
+            null,
+            async () =>
             {
-                ErrorMessage = NoSession;
-                HasError = true;
-                return;
-            }
+                var token = await ScreenLoader.RequireTokenAsync(tokenStore);
+                var cartera = await apiClient.GetCarteraAsync(token);
+                return () =>
+                {
+                    Cartera = cartera;
+                    _hasLoaded = true;
+                };
+            },
+            () =>
+            {
+                Cartera = new();
+                _hasLoaded = false;
+            });
 
-            Cartera = await apiClient.GetCarteraAsync(token);
-            _hasLoaded = true;
-        }
-        catch (Exception ex)
-        {
-            var statusCode = ex.ToApiStatusCode();
-            diagnostics.LogApiError("admin-cartera", statusCode);
-            // A 403 means the account was deactivated (ActiveAccountAuthorizationHandler) - say so
-            // instead of a generic message indistinguishable from a network failure.
-            ErrorMessage = statusCode == 403
-                ? Deactivated
-                : "No se pudo cargar la cartera. Verifica tu conexión e intenta de nuevo.";
-            HasError = true;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+    private string DescribeLoadError(Exception ex)
+    {
+        var statusCode = ex.ToApiStatusCode();
+        diagnostics.LogApiError("admin-cartera", statusCode);
+        // A 403 means the account was deactivated (ActiveAccountAuthorizationHandler) - say so
+        // instead of a generic message indistinguishable from a network failure.
+        return statusCode == 403
+            ? Deactivated
+            : "No se pudo cargar la cartera. Verifica tu conexión e intenta de nuevo.";
     }
 
     // FR-010/FR-019: who will be notified, who cannot be, and who already got a notice today.
