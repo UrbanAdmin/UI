@@ -13,17 +13,13 @@
     Shell.NavBarIsVisible="False"
     Title="Todas las alertas">
 
+    <!-- 034-ui-flow-polish US1: pull down to reload; StatePanel shows loading / empty / error. -->
+    <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
     <ScrollView>
         <VerticalStackLayout Padding="16,0,16,28" Spacing="0">
             <controls:TenantHeader Kicker="Últimos 90 días" Title="Todas las alertas" ShowLogout="False" ShowBack="True" />
 
-            <Label
-                x:Name="EmptyLabel"
-                Text="No hay alertas por ahora."
-                Style="{StaticResource Muted}"
-                Margin="6,20"
-                HorizontalTextAlignment="Center"
-                IsVisible="False" />
+            <controls:StatePanel x:Name="States" Margin="6,0" RetryRequested="OnRetryRequested" />
 
             <Label
                 x:Name="SwipeHint"
@@ -42,5 +38,6 @@
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
+    </RefreshView>
 
 </ContentPage>

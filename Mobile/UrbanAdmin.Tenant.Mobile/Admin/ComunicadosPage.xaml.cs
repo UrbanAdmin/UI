@@ -31,29 +31,28 @@ public partial class ComunicadosPage : ContentPage
         await ShowPendingResultAsync();
     }
 
+    // 034-ui-flow-polish US1: Reintentar and pull-to-refresh both reload; a second one while the load runs joins it.
+    private async void OnRetryRequested(object? sender, EventArgs e) => await ReloadAsync();
+
+    private async void OnRefreshing(object? sender, EventArgs e) => await ReloadAsync();
+
     private async Task ReloadAsync()
     {
-        BusyIndicator.IsVisible = true;
-        BusyIndicator.IsRunning = true;
-        ItemsScroll.IsVisible = false;
-        EmptyPanel.IsVisible = false;
-        ErrorPanel.IsVisible = false;
+        var load = _viewModel.LoadAsync();
+        RenderState();
 
-        await _viewModel.LoadAsync();
+        await load;
 
-        BusyIndicator.IsVisible = false;
-        BusyIndicator.IsRunning = false;
+        Refresher.IsRefreshing = false;
+        RenderState();
+    }
 
-        if (_viewModel.HasError)
-        {
-            ErrorLabel.Text = _viewModel.ErrorMessage;
-            ErrorPanel.IsVisible = true;
-        }
-        else if (_viewModel.IsEmpty)
-        {
-            EmptyPanel.IsVisible = true;
-        }
-        else
+    private void RenderState()
+    {
+        var state = _viewModel.State;
+        States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
+        ItemsScroll.IsVisible = state == ScreenState.Content;
+        if (state == ScreenState.Content)
         {
             var today = TenantChargeFormatting.LocalDate(DateTime.UtcNow);
             BindableLayout.SetItemsSource(ItemsList, null);
@@ -64,7 +63,6 @@ public partial class ComunicadosPage : ContentPage
                     TenantChargeFormatting.ShortDate(TenantChargeFormatting.LocalDate(c.CreatedAt), today),
                     c))
                 .ToList());
-            ItemsScroll.IsVisible = true;
         }
     }
 
@@ -84,8 +82,6 @@ public partial class ComunicadosPage : ContentPage
     }
 
     private async void OnAddClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("ComunicadoEdit");
-
-    private async void OnRetryClicked(object? sender, EventArgs e) => await ReloadAsync();
 
     private async void OnEditClicked(object? sender, EventArgs e)
     {

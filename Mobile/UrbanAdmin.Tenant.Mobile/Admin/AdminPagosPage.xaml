@@ -88,7 +88,9 @@
             Title="Pagos del mes"
             ActionClicked="OnEditClicked" />
 
-        <ScrollView Grid.Row="1">
+        <!-- 034-ui-flow-polish US1: pull down to reload the month; StatePanel shows loading / empty / error. -->
+        <RefreshView x:Name="Refresher" Grid.Row="1" Refreshing="OnRefreshing">
+        <ScrollView>
             <VerticalStackLayout Padding="22,0,22,28" Spacing="0">
                 <!-- Month navigator: previous / pill / next. Disabled arrows dim and ignore taps. -->
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,14">
@@ -155,36 +157,7 @@
                     </Border>
                 </Grid>
 
-                <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" HorizontalOptions="Center" Margin="0,60,0,0" />
-
-                <Border
-                    x:Name="EmptyPanel"
-                    IsVisible="False"
-                    Padding="18,22"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}"
-                    StrokeDashArray="4,4"
-                    StrokeShape="RoundRectangle 22">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Sin pagos este mes" Style="{StaticResource SubHeadline}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
-                        <Label x:Name="EmptyLabel" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border
-                    x:Name="ErrorPanel"
-                    IsVisible="False"
-                    Padding="18,16"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
-                    <VerticalStackLayout Spacing="12">
-                        <Label
-                            Text="No se pudieron cargar los pagos. Verifica la conexión e intenta de nuevo."
-                            FontAttributes="Bold"
-                            TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
-                        <Button Text="Reintentar" HorizontalOptions="Center" Clicked="OnRetryClicked" />
-                    </VerticalStackLayout>
-                </Border>
+                <controls:StatePanel x:Name="States" EmptyTitle="Sin pagos este mes" RetryRequested="OnRetryRequested" />
 
                 <VerticalStackLayout x:Name="ContentPanel" IsVisible="False" Spacing="12">
                     <Border Style="{StaticResource CardBorder}" Padding="0" StrokeShape="RoundRectangle 22">
@@ -232,6 +205,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+        </RefreshView>
     </Grid>
 
 </ContentPage>

@@ -22,26 +22,11 @@
             ActionText="Agregar"
             ActionClicked="OnAddClicked" />
 
-        <Grid Grid.Row="1" Padding="22,0,22,0">
-            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" VerticalOptions="Center" />
+        <!-- 034-ui-flow-polish US1: StatePanel (loading / empty / error with Reintentar) and pull-to-refresh on the list. -->
+        <Grid Grid.Row="1" Padding="22,0,22,0" RowDefinitions="Auto,*">
+            <controls:StatePanel x:Name="States" Grid.Row="0" RetryRequested="OnRetryRequested" />
 
-            <Label
-                x:Name="EmptyLabel"
-                Text="No hay usuarios registrados."
-                Style="{StaticResource Muted}"
-                IsVisible="False"
-                HorizontalOptions="Center"
-                VerticalOptions="Center" />
-
-            <Label
-                x:Name="ErrorLabel"
-                Text="No se pudieron cargar los usuarios."
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}"
-                IsVisible="False"
-                HorizontalOptions="Center"
-                VerticalOptions="Center" />
-
+            <RefreshView x:Name="Refresher" Grid.Row="1" Refreshing="OnRefreshing">
             <CollectionView x:Name="ItemsList" IsVisible="False" SelectionMode="Single" SelectionChanged="OnUserSelected">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="admin:UserListRow">
@@ -88,6 +73,7 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+            </RefreshView>
         </Grid>
     </Grid>
 

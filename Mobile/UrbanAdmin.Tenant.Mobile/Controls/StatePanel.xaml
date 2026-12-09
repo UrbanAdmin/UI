@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  034-ui-flow-polish US1 (contracts/ui-contracts.md StatePanel): the one loading / empty / error look every data
+  screen shares, placed where the screen's content goes. State comes from the view model (Core ScreenStateResolver):
+  Loading shows a spinner, Empty a dashed card with the screen's own message, Error a warm card with the
+  plain-language message and "Reintentar" (RetryRequested). Content hides the panel, except for the small
+  "No se pudo actualizar" line when a refresh failed and the earlier data is still shown (RefreshFailed).
+-->
+<ContentView
+    x:Class="UrbanAdmin.Tenant.Mobile.Controls.StatePanel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <VerticalStackLayout Spacing="0">
+        <ActivityIndicator
+            x:Name="Spinner"
+            IsRunning="False"
+            IsVisible="False"
+            Margin="0,60,0,0"
+            SemanticProperties.Description="Cargando" />
+
+        <Border
+            x:Name="EmptyCard"
+            IsVisible="False"
+            Margin="0,4,0,0"
+            Padding="18,20"
+            Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}"
+            StrokeDashArray="4,4"
+            StrokeShape="RoundRectangle 22">
+            <VerticalStackLayout Spacing="6">
+                <Label x:Name="EmptyTitleLabel" Style="{StaticResource SubHeadline}" HorizontalTextAlignment="Center" IsVisible="False" />
+                <Label x:Name="EmptyLabel" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <VerticalStackLayout x:Name="ErrorBox" IsVisible="False" Spacing="12" Margin="0,4,0,0">
+            <Border
+                Padding="18,16"
+                Stroke="Transparent"
+                StrokeShape="RoundRectangle 22"
+                BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
+                <Label
+                    x:Name="ErrorLabel"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
+            </Border>
+            <Button
+                Text="Reintentar"
+                HorizontalOptions="Center"
+                MinimumHeightRequest="44"
+                MinimumWidthRequest="120"
+                SemanticProperties.Description="Reintentar la carga"
+                Clicked="OnRetryClicked" />
+        </VerticalStackLayout>
+
+        <Border
+            x:Name="RefreshFailedBanner"
+            IsVisible="False"
+            Margin="0,0,0,12"
+            Padding="14,10"
+            Stroke="Transparent"
+            StrokeShape="RoundRectangle 14"
+            BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
+            <Label
+                Text="No se pudo actualizar. Desliza hacia abajo para intentar de nuevo."
+                FontSize="13"
+                TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

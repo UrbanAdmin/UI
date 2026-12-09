@@ -40,26 +40,11 @@
                 TextColor="{AppThemeBinding Light={StaticResource Success}, Dark={StaticResource SuccessDark}}" />
         </Border>
 
-        <Grid Grid.Row="2" Padding="22,0,22,0">
-            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" VerticalOptions="Center" />
+        <!-- 034-ui-flow-polish US1: StatePanel (loading / empty / error with Reintentar) and pull-to-refresh on the list. -->
+        <Grid Grid.Row="2" Padding="22,0,22,0" RowDefinitions="Auto,*">
+            <controls:StatePanel x:Name="States" Grid.Row="0" EmptyTitle="Aún no hay comunicados" RetryRequested="OnRetryRequested" />
 
-            <VerticalStackLayout x:Name="EmptyPanel" IsVisible="False" Spacing="6" VerticalOptions="Center">
-                <Label Text="Aún no hay comunicados" FontFamily="FigtreeSemibold" FontSize="18" HorizontalTextAlignment="Center" />
-                <Label
-                    Text="Escribe un aviso para todos los inquilinos: mantenimientos, cambios de tarifa o cortes de servicio. Aparece en su pestaña Alertas."
-                    Style="{StaticResource Muted}"
-                    HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
-
-            <VerticalStackLayout x:Name="ErrorPanel" IsVisible="False" Spacing="12" VerticalOptions="Center">
-                <Label
-                    x:Name="ErrorLabel"
-                    FontAttributes="Bold"
-                    HorizontalTextAlignment="Center"
-                    TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
-                <Button Text="Reintentar" Style="{StaticResource ButtonSecondary}" Clicked="OnRetryClicked" HorizontalOptions="Center" />
-            </VerticalStackLayout>
-
+            <RefreshView x:Name="Refresher" Grid.Row="1" Refreshing="OnRefreshing">
             <ScrollView x:Name="ItemsScroll" IsVisible="False">
                 <VerticalStackLayout x:Name="ItemsList" Spacing="12" Padding="0,0,0,24">
                     <BindableLayout.ItemTemplate>
@@ -87,6 +72,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
             </ScrollView>
+            </RefreshView>
         </Grid>
     </Grid>
 

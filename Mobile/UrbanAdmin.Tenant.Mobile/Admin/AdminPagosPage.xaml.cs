@@ -151,7 +151,10 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
         await Shell.Current.GoToAsync($"AdminPagosEdit?month={_viewModel.Month}&year={_viewModel.Year}");
     }
 
-    private async void OnRetryClicked(object? sender, EventArgs e) => await ReloadAsync();
+    // 034-ui-flow-polish US1: Reintentar and pull-to-refresh both reload; a second one while the load runs joins it.
+    private async void OnRetryRequested(object? sender, EventArgs e) => await ReloadAsync();
+
+    private async void OnRefreshing(object? sender, EventArgs e) => await ReloadAsync();
 
     private void OnApartmentTapped(object? sender, TappedEventArgs e)
     {
@@ -164,27 +167,22 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
     private async Task ReloadAsync()
     {
         RenderNavigator();
-        BusyIndicator.IsVisible = true;
-        BusyIndicator.IsRunning = true;
-        ContentPanel.IsVisible = false;
-        EmptyPanel.IsVisible = false;
-        ErrorPanel.IsVisible = false;
+        var load = _viewModel.LoadAsync();
+        RenderState();
 
-        await _viewModel.LoadAsync();
+        await load;
 
-        BusyIndicator.IsVisible = false;
-        BusyIndicator.IsRunning = false;
+        Refresher.IsRefreshing = false;
+        RenderState();
+    }
 
-        if (_viewModel.HasError)
+    private void RenderState()
+    {
+        var state = _viewModel.State;
+        States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
+        ContentPanel.IsVisible = state == ScreenState.Content;
+        if (state != ScreenState.Content)
         {
-            ErrorPanel.IsVisible = true;
-            return;
-        }
-
-        if (_viewModel.IsEmpty)
-        {
-            EmptyLabel.Text = $"No hay pagos registrados para {_navigator.Label.ToLowerInvariant()}.";
-            EmptyPanel.IsVisible = true;
             return;
         }
 
@@ -195,7 +193,6 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
         PendingDot.IsVisible = !card.AllUpToDate;
         UpToDateDot.IsVisible = card.AllUpToDate;
         BindableLayout.SetItemsSource(ApartmentList, card.Apartments.Select(a => new ApartmentDisplay(a)).ToList());
-        ContentPanel.IsVisible = true;
     }
 
     private void RenderNavigator()

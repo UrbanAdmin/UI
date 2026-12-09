@@ -15,45 +15,13 @@
     Shell.NavBarIsVisible="False"
     Title="Alertas">
 
+    <!-- 034-ui-flow-polish US1: pull down to reload; a sideways swipe on a card still marks it read (017). -->
+    <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
     <ScrollView>
         <VerticalStackLayout Padding="16,0,16,28" Spacing="0">
             <controls:TenantHeader x:Name="Header" Kicker="Tus avisos" Title="Alertas" ActionClicked="OnMarkAllClicked" />
 
-            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" Margin="0,60,0,0" />
-
-            <VerticalStackLayout x:Name="ErrorPanel" IsVisible="False" Spacing="12" Margin="6,4,6,0">
-                <Border
-                    Padding="18,16"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
-                    <Label
-                        x:Name="ErrorLabel"
-                        FontAttributes="Bold"
-                        TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
-                </Border>
-                <Button Text="Reintentar" HorizontalOptions="Center" Clicked="OnRetryClicked" />
-            </VerticalStackLayout>
-
-            <Border
-                x:Name="EmptyPanel"
-                IsVisible="False"
-                Margin="6,0"
-                Padding="18,26"
-                Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}"
-                StrokeDashArray="4,4"
-                StrokeShape="RoundRectangle 22">
-                <VerticalStackLayout Spacing="6">
-                    <Label
-                        Text="Todo en orden"
-                        Style="{StaticResource SubHeadline}"
-                        HorizontalTextAlignment="Center" />
-                    <Label
-                        Text="No tienes alertas sin leer. Aquí verás los recordatorios de pago, los pagos confirmados y los comunicados nuevos."
-                        Style="{StaticResource Muted}"
-                        HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
-            </Border>
+            <controls:StatePanel x:Name="States" Margin="6,0" EmptyTitle="Todo en orden" RetryRequested="OnRetryRequested" />
 
             <Label
                 x:Name="SwipeHint"
@@ -81,5 +49,6 @@
                 Clicked="OnSeeAllClicked" />
         </VerticalStackLayout>
     </ScrollView>
+    </RefreshView>
 
 </ContentPage>

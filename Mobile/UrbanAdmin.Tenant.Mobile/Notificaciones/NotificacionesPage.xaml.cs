@@ -27,7 +27,10 @@ public partial class NotificacionesPage : ContentPage
         await ReloadAsync();
     }
 
-    private async void OnRetryClicked(object? sender, EventArgs e) => await ReloadAsync();
+    // 034-ui-flow-polish US1: Reintentar and pull-to-refresh both reload; a second one while the load runs joins it.
+    private async void OnRetryRequested(object? sender, EventArgs e) => await ReloadAsync();
+
+    private async void OnRefreshing(object? sender, EventArgs e) => await ReloadAsync();
 
     private async void OnMarkReadRequested(object? sender, AlertCardRow card) => await _viewModel.MarkReadAsync(card);
 
@@ -40,43 +43,26 @@ public partial class NotificacionesPage : ContentPage
 
     private async Task ReloadAsync()
     {
-        BusyIndicator.IsVisible = true;
-        BusyIndicator.IsRunning = true;
-        ErrorPanel.IsVisible = false;
-        EmptyPanel.IsVisible = false;
-        CardsList.IsVisible = false;
-        SwipeHint.IsVisible = false;
-        SeeAllButton.IsVisible = false;
-        Header.ActionText = string.Empty;
+        var load = _viewModel.LoadAsync();
+        ShowLoadedState();
 
-        await _viewModel.LoadAsync();
+        await load;
 
-        BusyIndicator.IsVisible = false;
-        BusyIndicator.IsRunning = false;
-
-        if (_viewModel.HasError)
-        {
-            ErrorLabel.Text = _viewModel.ErrorMessage;
-            ErrorPanel.IsVisible = true;
-            return;
-        }
-
+        Refresher.IsRefreshing = false;
         ShowLoadedState();
     }
 
     // Unread cards (or the friendly empty state), the header action while something is unread, and the link to the
-    // full list, which is always there once the alerts have loaded.
+    // full list, which is always there once the alerts have loaded (Content or Empty).
     private void ShowLoadedState()
     {
-        if (_viewModel.HasError || _viewModel.IsBusy)
-        {
-            return;
-        }
+        var state = _viewModel.State;
+        States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
 
-        CardsList.IsVisible = _viewModel.HasUnread;
-        SwipeHint.IsVisible = _viewModel.HasUnread;
-        EmptyPanel.IsVisible = !_viewModel.HasUnread;
-        SeeAllButton.IsVisible = true;
-        Header.ActionText = _viewModel.HasUnread ? "Marcar todas" : string.Empty;
+        var hasCards = state == ScreenState.Content;
+        CardsList.IsVisible = hasCards;
+        SwipeHint.IsVisible = hasCards;
+        SeeAllButton.IsVisible = hasCards || state == ScreenState.Empty;
+        Header.ActionText = hasCards && _viewModel.HasUnread ? "Marcar todas" : string.Empty;
     }
 }

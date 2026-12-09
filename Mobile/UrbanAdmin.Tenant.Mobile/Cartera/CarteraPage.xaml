@@ -257,25 +257,13 @@
     </ContentPage.Resources>
 
     <Grid>
+        <!-- 034-ui-flow-polish US1: pull down to reload; StatePanel shows loading / error (the empty case keeps the 012 card). -->
+        <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
         <ScrollView x:Name="MainScroll">
             <VerticalStackLayout Padding="22,0,22,32" Spacing="0">
                 <controls:TenantHeader Kicker="Vencidos y por vencer" Title="Cartera" ActionText="Comunicados" ActionClicked="OnComunicadosClicked" />
 
-                <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" Margin="0,60,0,0" />
-
-                <VerticalStackLayout x:Name="ErrorPanel" IsVisible="False" Spacing="12" Margin="0,10,0,0">
-                    <Border
-                        Padding="18,16"
-                        Stroke="Transparent"
-                        StrokeShape="RoundRectangle 22"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
-                        <Label
-                            x:Name="ErrorLabel"
-                            FontAttributes="Bold"
-                            TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
-                    </Border>
-                    <Button Text="Reintentar" HorizontalOptions="Center" Clicked="OnRetryClicked" />
-                </VerticalStackLayout>
+                <controls:StatePanel x:Name="States" RetryRequested="OnRetryRequested" />
 
                 <VerticalStackLayout x:Name="ContentPanel" IsVisible="False" Spacing="0">
                     <!-- Hero follows the selected month: deep terracotta for an overdue balance, sage when that month has none. -->
@@ -372,6 +360,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+        </RefreshView>
 
         <!-- Result of a notify action: sage on success, terracotta tint otherwise. -->
         <Border

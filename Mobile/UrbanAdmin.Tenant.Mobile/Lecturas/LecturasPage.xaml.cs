@@ -89,20 +89,19 @@ public partial class LecturasPage : ContentPage
         await ReloadAsync();
     }
 
-    private async void OnRetryClicked(object? sender, EventArgs e) => await ReloadAsync();
+    // 034-ui-flow-polish US1: Reintentar and pull-to-refresh both reload; a second one while the load runs joins it.
+    private async void OnRetryRequested(object? sender, EventArgs e) => await ReloadAsync();
+
+    private async void OnRefreshing(object? sender, EventArgs e) => await ReloadAsync();
 
     private async Task ReloadAsync()
     {
-        BusyIndicator.IsVisible = true;
-        BusyIndicator.IsRunning = true;
-        ErrorPanel.IsVisible = false;
-        EmptyPanel.IsVisible = false;
-        ContentPanel.IsVisible = false;
+        var load = _viewModel.LoadAsync();
+        RenderState();
 
-        await _viewModel.LoadAsync();
+        await load;
 
-        BusyIndicator.IsVisible = false;
-        BusyIndicator.IsRunning = false;
+        Refresher.IsRefreshing = false;
         RenderState();
     }
 
@@ -115,22 +114,13 @@ public partial class LecturasPage : ContentPage
             RenderPills();
             RenderPickers();
 
-            if (_viewModel.HasError)
+            var state = _viewModel.State;
+            States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
+            ContentPanel.IsVisible = state == ScreenState.Content;
+            if (state == ScreenState.Content)
             {
-                ErrorLabel.Text = _viewModel.ErrorMessage;
-                ErrorPanel.IsVisible = true;
-                return;
+                RenderStatement();
             }
-
-            if (_viewModel.IsEmpty)
-            {
-                EmptyLabel.Text = $"Aún no hay lectura de {_viewModel.SelectedService} para {_viewModel.PeriodLabel}.";
-                EmptyPanel.IsVisible = true;
-                return;
-            }
-
-            ContentPanel.IsVisible = true;
-            RenderStatement();
         }
         finally
         {

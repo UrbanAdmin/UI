@@ -26,31 +26,30 @@ public partial class UsersPage : ContentPage
         await ReloadAsync();
     }
 
+    // 034-ui-flow-polish US1: Reintentar and pull-to-refresh both reload; a second one while the load runs joins it.
+    private async void OnRetryRequested(object? sender, EventArgs e) => await ReloadAsync();
+
+    private async void OnRefreshing(object? sender, EventArgs e) => await ReloadAsync();
+
     private async Task ReloadAsync()
     {
-        BusyIndicator.IsVisible = true;
-        BusyIndicator.IsRunning = true;
-        ItemsList.IsVisible = false;
-        EmptyLabel.IsVisible = false;
-        ErrorLabel.IsVisible = false;
+        var load = _viewModel.LoadAsync();
+        RenderState();
 
-        await _viewModel.LoadAsync();
+        await load;
 
-        BusyIndicator.IsVisible = false;
-        BusyIndicator.IsRunning = false;
+        Refresher.IsRefreshing = false;
+        RenderState();
+    }
 
-        if (_viewModel.HasError)
-        {
-            ErrorLabel.IsVisible = true;
-        }
-        else if (_viewModel.IsEmpty)
-        {
-            EmptyLabel.IsVisible = true;
-        }
-        else
+    private void RenderState()
+    {
+        var state = _viewModel.State;
+        States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
+        ItemsList.IsVisible = state == ScreenState.Content;
+        if (state == ScreenState.Content)
         {
             ItemsList.ItemsSource = _viewModel.Items.Select(ToRow).ToList();
-            ItemsList.IsVisible = true;
         }
     }
 

@@ -20,6 +20,8 @@
     Shell.NavBarIsVisible="False"
     Title="Pagos">
 
+    <!-- 034-ui-flow-polish US1: pull down to reload the month; StatePanel shows loading / empty / error. -->
+    <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
     <ScrollView>
         <VerticalStackLayout Padding="22,0,22,28" Spacing="0">
             <controls:TenantHeader x:Name="Header" Title="Pagos" />
@@ -89,21 +91,7 @@
                 </Border>
             </Grid>
 
-            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" Margin="0,60,0,0" />
-
-            <VerticalStackLayout x:Name="ErrorPanel" IsVisible="False" Spacing="12" Margin="0,4,0,0">
-                <Border
-                    Padding="18,16"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PendingBg}, Dark={StaticResource PendingBgDark}}">
-                    <Label
-                        x:Name="ErrorLabel"
-                        FontAttributes="Bold"
-                        TextColor="{AppThemeBinding Light={StaticResource Pending}, Dark={StaticResource PendingDark}}" />
-                </Border>
-                <Button Text="Reintentar" HorizontalOptions="Center" Clicked="OnRetryClicked" />
-            </VerticalStackLayout>
+            <controls:StatePanel x:Name="States" RetryRequested="OnRetryRequested" />
 
             <VerticalStackLayout x:Name="ContentPanel" IsVisible="False" Spacing="0">
                 <!-- Dark summary card: the unpaid total and how many concepts are pending. -->
@@ -143,19 +131,6 @@
                     <Label Grid.Column="0" Text="Conceptos" Style="{StaticResource SubHeadline}" FontSize="22" VerticalOptions="Center" />
                     <Label Grid.Column="1" Text="Solo lectura" Style="{StaticResource Muted}" VerticalOptions="Center" />
                 </Grid>
-
-                <Border
-                    x:Name="EmptyPanel"
-                    IsVisible="False"
-                    Padding="18,20"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}"
-                    StrokeDashArray="4,4"
-                    StrokeShape="RoundRectangle 22">
-                    <Label
-                        Text="Este mes no tiene conceptos registrados."
-                        Style="{StaticResource Muted}"
-                        HorizontalTextAlignment="Center" />
-                </Border>
 
                 <!-- Status timeline: a dot on a vertical line, the date line, the name + amount, the chip. -->
                 <VerticalStackLayout x:Name="TimelineList" Spacing="0">
@@ -219,5 +194,6 @@
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
+    </RefreshView>
 
 </ContentPage>
