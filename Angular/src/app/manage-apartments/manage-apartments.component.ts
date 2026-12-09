@@ -1,16 +1,16 @@
-import { Component, ChangeDetectionStrategy, NgZone, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, NgZone, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 import { Apartment } from '../shared/apartment.model';
 import { ApartmentsService } from '../shared/apartments.service';
 import { ApartmentDialogComponent } from '../apartment-dialog/apartment-dialog.component';
-import { LoadingService } from '../loading.service';
+import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { PageHeaderComponent } from '../shared/page-header/page-header.component';
@@ -36,21 +36,47 @@ export class ManageApartmentsComponent {
   private readonly apartmentsService = inject(ApartmentsService);
   private readonly dialog = inject(MatDialog);
   private readonly ngZone = inject(NgZone);
-  protected readonly loadingService = inject(LoadingService);
-
   readonly displayedColumns: string[] = ['number', 'owner', 'status', 'contractStartDate', 'contract', 'actions'];
-  apartments$: Observable<Apartment[]> = this.apartmentsService.getApartments();
 
-  // A plain signal (not toSignal(apartments$)) because apartments$ itself is
-  // reassigned on refresh() - toSignal would keep following the original
-  // instance and go stale after a create/edit/delete.
-  readonly hint = signal('');
-  private updateHint(count: number): void {
-    this.hint.set(`${count} unidad${count === 1 ? '' : 'es'} registrada${count === 1 ? '' : 's'}.`);
-  }
+  // 034-ui-flow-polish US1: loading / ready / error in one signal (shared/load-state.ts). A reload after a
+  // create/edit/delete keeps the table and flags refreshFailed when it fails (FR-006).
+  readonly state = signal<LoadState<Apartment[]>>({ status: 'loading' });
+  readonly apartments = computed(() => shownData(this.state()) ?? []);
+  readonly refreshFailed = computed(() => {
+    const state = this.state();
+    return state.status === 'ready' && state.refreshFailed === true;
+  });
+  private loadSubscription?: Subscription;
+
+  readonly hint = computed(() => {
+    if (this.state().status !== 'ready') {
+      return '';
+    }
+    const count = this.apartments().length;
+    return `${count} unidad${count === 1 ? '' : 'es'} registrada${count === 1 ? '' : 's'}.`;
+  });
 
   constructor() {
-    this.apartments$.subscribe((list) => this.updateHint(list.length));
+    this.load();
+    inject(DestroyRef).onDestroy(() => this.loadSubscription?.unsubscribe());
+  }
+
+  /** "Reintentar": ignored while a request runs (FR-007). */
+  retry(): void {
+    const state = this.state();
+    if (state.status === 'loading' || (state.status === 'ready' && state.refreshing)) {
+      return;
+    }
+    this.load();
+  }
+
+  private load(previous?: Apartment[]): void {
+    this.loadSubscription?.unsubscribe();
+    this.loadSubscription = this.apartmentsService
+      .getApartments()
+      .pipe(toLoadState(previous))
+      // A 401 is rethrown by toLoadState: the auth interceptor already signs the user out.
+      .subscribe({ next: (state) => this.state.set(state), error: () => undefined });
   }
 
   viewContract(apartment: Apartment): void {
@@ -100,7 +126,6 @@ export class ManageApartmentsComponent {
   }
 
   private refresh(): void {
-    this.apartments$ = this.apartmentsService.getApartments();
-    this.apartments$.subscribe((list) => this.updateHint(list.length));
+    this.load(shownData(this.state()));
   }
 }

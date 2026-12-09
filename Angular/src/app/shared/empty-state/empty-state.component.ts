@@ -14,5 +14,7 @@ export class EmptyStateComponent {
   readonly icon = input.required<string>();
   readonly message = input.required<string>();
   readonly actionLabel = input<string>();
+  /** 034-ui-flow-polish US1: 'error' shows a load failure (role="alert", warning colors) with "Reintentar". */
+  readonly tone = input<'empty' | 'error'>('empty');
   readonly action = output<void>();
 }

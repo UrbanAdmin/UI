@@ -12,7 +12,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
-import { BehaviorSubject, Observable, forkJoin, switchMap, map, of, shareReplay } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, catchError, filter, forkJoin, switchMap, map, of, shareReplay } from 'rxjs';
+import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { DeadlinesService } from '../deadlines/deadlines.service';
 import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
 import { NotificationStatus } from '../notifications/notification.model';
@@ -26,7 +27,6 @@ import { CopCurrencyPipe } from '../shared/cop-currency.pipe';
 import { CopCurrencyInputDirective } from '../shared/cop-currency-input.directive';
 import { DateWordsPipe } from '../shared/date-words.pipe';
 import { formatCop } from '../shared/cop-currency';
-import { LoadingService } from '../loading.service';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { StatusChipComponent } from '../shared/status-chip/status-chip.component';
@@ -79,7 +79,6 @@ interface MonthYear {
   styleUrl: './payments.component.css',
 })
 export class PaymentsComponent {
-  protected readonly loadingService = inject(LoadingService);
   readonly services: ServiceName[] = ['Agua', 'Luz', 'Gas', 'Arriendo'];
   readonly monthNames: string[] = MONTH_NAMES;
   readonly years: number[];
@@ -110,6 +109,10 @@ export class PaymentsComponent {
   readonly ownerDisplayedColumns: string[] = ['service', 'dueDate', 'status', 'amount'];
   readonly ownerRows$: Observable<OwnerServiceRow[]>;
 
+  private readonly rowsState$: Observable<LoadState<OwnerRow[]>>;
+  private readonly ownerRowsState$: Observable<LoadState<OwnerServiceRow[]>>;
+  private readonly adminState: Signal<LoadState<OwnerRow[]>>;
+  private readonly ownerState: Signal<LoadState<OwnerServiceRow[]>>;
   private readonly adminRows: Signal<OwnerRow[]>;
   private readonly ownerRowsSnapshot: Signal<OwnerServiceRow[]>;
 
@@ -146,15 +149,25 @@ export class PaymentsComponent {
     // Agua rows with no PaymentStatus-synced amount yet (027 only syncs at confirm time) fall
     // back to the selected WaterBill's own live, already-computed Total a pagar per apartment -
     // the exact same number Lecturas already shows before the admin ever clicks Confirmar.
-    this.rows$ = this.period$.pipe(
+    // 034-ui-flow-polish US1: each period's load is a LoadState (loading / ready / error) so a failure shows the
+    // error state with Reintentar instead of an empty table; rows$ keeps emitting only the ready rows. A 401 is
+    // left to the auth interceptor (it signs out), so that one load just ends quietly.
+    this.rowsState$ = this.period$.pipe(
       switchMap((p) =>
         forkJoin([
           this.ownerPaymentsService.getOwnerPayments(p.service, p.month, p.year),
           p.periodId === null ? of(null) : this.waterBillingService.getBill(p.periodId),
-        ]),
+        ]).pipe(
+          map(([rows, bill]) => this.withLiveAguaAmounts(rows, bill)),
+          toLoadState<OwnerRow[]>(),
+          catchError(() => EMPTY),
+        ),
       ),
-      map(([rows, bill]) => this.withLiveAguaAmounts(rows, bill)),
       shareReplay(1),
+    );
+    this.rows$ = this.rowsState$.pipe(
+      filter((state) => state.status === 'ready'),
+      map((state) => shownData(state) ?? []),
     );
 
     // Pagos is month-keyed, but Agua's real billing period (Lecturas) is its own day-precise
@@ -197,7 +210,7 @@ export class PaymentsComponent {
 
     this.ownerPeriod$ = new BehaviorSubject<MonthYear>({ month: this.selectedMonth, year: this.selectedYear });
 
-    this.ownerRows$ = this.ownerPeriod$.pipe(
+    this.ownerRowsState$ = this.ownerPeriod$.pipe(
       switchMap(({ month, year }) =>
         forkJoin(
           this.ownerServices.map((service) =>
@@ -205,19 +218,47 @@ export class PaymentsComponent {
               .getOwnerPayments(service, month, year)
               .pipe(map((rows) => rows.map((row) => ({ ...row, service })))),
           ),
-        ).pipe(map((groups) => groups.flat())),
+        ).pipe(
+          map((groups) => groups.flat()),
+          toLoadState<OwnerServiceRow[]>(),
+          catchError(() => EMPTY),
+        ),
       ),
       shareReplay(1),
+    );
+    this.ownerRows$ = this.ownerRowsState$.pipe(
+      filter((state) => state.status === 'ready'),
+      map((state) => shownData(state) ?? []),
     );
 
     // Only the branch the template actually renders for this role gets
     // subscribed here - the other stream stays untouched, exactly as when
     // only the template's `async` pipe drove these (Admin never touched
     // ownerRows$, an Owner never touched rows$).
-    this.adminRows = toSignal(this.isReadOnly ? of([]) : this.rows$, { initialValue: [] as OwnerRow[] });
-    this.ownerRowsSnapshot = toSignal(this.isReadOnly ? this.ownerRows$ : of([]), {
-      initialValue: [] as OwnerServiceRow[],
+    const loading = { status: 'loading' } as const;
+    this.adminState = toSignal(this.isReadOnly ? of(loading) : this.rowsState$, {
+      initialValue: loading as LoadState<OwnerRow[]>,
     });
+    this.ownerState = toSignal(this.isReadOnly ? this.ownerRowsState$ : of(loading), {
+      initialValue: loading as LoadState<OwnerServiceRow[]>,
+    });
+    this.adminRows = computed(() => shownData(this.adminState()) ?? []);
+    this.ownerRowsSnapshot = computed(() => shownData(this.ownerState()) ?? []);
+  }
+
+  /** The load state of the table this role sees (admin rows or the owner's every-servicio rows). */
+  readonly tableState = computed(() => (this.isReadOnly ? this.ownerState().status : this.adminState().status));
+
+  /** "Reintentar": loads the same period again; ignored while a request runs (FR-007). */
+  retry(): void {
+    if (this.tableState() === 'loading') {
+      return;
+    }
+    if (this.isReadOnly) {
+      this.ownerPeriod$.next({ ...this.ownerPeriod$.value });
+    } else {
+      this.period$.next({ ...this.period$.value });
+    }
   }
 
   readonly displayedColumns: string[] = ['apartment', 'owner', 'dueDate', 'status', 'amount', 'paid'];

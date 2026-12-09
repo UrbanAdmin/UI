@@ -50,8 +50,7 @@ describe('ManageApartmentsComponent', () => {
   });
 
   it('lists the apartments from the backend', () => {
-    let rows: unknown[] | undefined;
-    component.apartments$.subscribe((apartments) => (rows = apartments));
+    const rows = component.apartments();
 
     expect(rows).toEqual([
       { id: 1, number: '101', owner: 'Eduardo', ...CONTRACT_FIELDS },
@@ -119,8 +118,7 @@ describe('ManageApartmentsComponent', () => {
     expect(getReq.request.method).toBe('GET');
     getReq.flush(updatedApartments);
 
-    let rows: unknown[] | undefined;
-    component.apartments$.subscribe((apartments) => (rows = apartments));
+    const rows = component.apartments();
     expect(rows).toEqual(updatedApartments.map((a) => ({ id: a.id, number: a.name, owner: a.owner, ...CONTRACT_FIELDS })));
   });
 
@@ -132,11 +130,9 @@ describe('ManageApartmentsComponent', () => {
     expect(confirmSpy).toHaveBeenCalled();
     httpMock.expectOne(`${environment.apiUrl}/Apartment/2`).flush(null);
 
-    let rows: unknown[] | undefined;
-    component.apartments$.subscribe((apartments) => (rows = apartments));
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
 
-    expect(rows?.length).toBe(2);
+    expect(component.apartments().length).toBe(2);
   });
 
   it('deleteApartment does nothing when the confirmation is declined', () => {
@@ -158,9 +154,10 @@ describe('ManageApartmentsComponent', () => {
   });
 
   it('shows "Sin arrendatario" instead of a blank Owner cell for a vacant apartment with no owner', () => {
-    component.apartments$ = of([
-      { id: 4, number: '401', owner: '', contractStartDate: null, hasContract: false, contractFileName: null, status: 'No arrendado' },
-    ]);
+    component.state.set({
+      status: 'ready',
+      data: [{ id: 4, number: '401', owner: '', contractStartDate: null, hasContract: false, contractFileName: null, status: 'No arrendado' }],
+    });
     fixture.detectChanges();
 
     const ownerCell = fixture.nativeElement.querySelector('td.mat-column-owner') as HTMLElement;
@@ -177,5 +174,70 @@ describe('ManageApartmentsComponent', () => {
     httpMock.expectOne(`${environment.apiUrl}/Apartments/2/Contract`).flush(new Blob(['contents']));
 
     expect(openSpy).toHaveBeenCalledWith(objectUrl, '_blank');
+  });
+
+  // 034-ui-flow-polish US1 FR-006: a reload after a change that fails keeps the table and says so.
+  it('keeps the table and shows "No se pudo actualizar." when the reload after a delete fails', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteApartment({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
+    httpMock.expectOne(`${environment.apiUrl}/Apartment/2`).flush(null);
+    httpMock.expectOne(APARTMENTS_URL).flush('boom', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('tr.mat-mdc-row').length).toBe(2);
+    expect(el.textContent).toContain('No se pudo actualizar.');
+  });
+});
+
+// 034-ui-flow-polish US1 FR-005/FR-007: a failed first load shows an error with Reintentar, never the
+// "no records" message or an endless spinner.
+describe('ManageApartmentsComponent when the load fails', () => {
+  let fixture: ComponentFixture<ManageApartmentsComponent>;
+  let httpMock: HttpTestingController;
+  const APARTMENTS_URL = `${environment.apiUrl}/Apartments`;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ManageApartmentsComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: { open: vi.fn() } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ManageApartmentsComponent);
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    httpMock.expectOne(APARTMENTS_URL).flush('boom', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('shows the error state with Reintentar instead of the empty message or a spinner', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('No se pudieron cargar los apartamentos.');
+    expect(alert?.querySelector('button')?.textContent).toContain('Reintentar');
+    expect(el.textContent).not.toContain('Todavía no hay apartamentos registrados.');
+    expect(el.querySelector('app-loading-indicator')).toBeNull();
+  });
+
+  it('Reintentar re-requests and shows the data; a second click while it runs does not request again', () => {
+    const button = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"] button') as HTMLButtonElement;
+    button.click();
+    fixture.componentInstance.retry();
+
+    httpMock.expectOne(APARTMENTS_URL).flush([
+      { id: 1, name: '101', owner: 'Eduardo', contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' },
+    ]);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(1);
   });
 });

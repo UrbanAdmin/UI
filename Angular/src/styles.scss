@@ -193,3 +193,15 @@ a:hover { color: var(--color-accent-600); text-decoration: underline; }
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
+/* 034-ui-flow-polish US1 (FR-006): a reload failed while the earlier list is still shown. Shared by every list
+   screen, in the theme's terracotta like the error state. */
+.refresh-failed {
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

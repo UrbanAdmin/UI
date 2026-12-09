@@ -5,7 +5,10 @@ import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
-import { forkJoin, map, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { LoadState, shownData, toLoadState } from '../shared/load-state';
+import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
+import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { ActiveNotificationsService } from '../notifications/active-notifications.service';
 import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
 import { NotificationStatus } from '../notifications/notification.model';
@@ -19,7 +22,7 @@ import { PageHeaderComponent } from '../shared/page-header/page-header.component
 import { StatusChipComponent } from '../shared/status-chip/status-chip.component';
 import { CopCurrencyPipe } from '../shared/cop-currency.pipe';
 import { formatCop } from '../shared/cop-currency';
-import { CarteraService, CarteraChargeDto } from '../cartera/cartera.service';
+import { CarteraService, CarteraChargeDto, CarteraDto } from '../cartera/cartera.service';
 
 const TRACKED_SERVICES: ServiceName[] = ['Agua', 'Luz', 'Gas', 'Arriendo'];
 
@@ -75,6 +78,8 @@ interface QuickAccessCard {
     PageHeaderComponent,
     StatusChipComponent,
     CopCurrencyPipe,
+    EmptyStateComponent,
+    LoadingIndicatorComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -196,21 +201,53 @@ export class HomeComponent {
   // current month regardless of paid status - the owner's statement shows
   // what's already paid too. getOwnerPayments() is already server-scoped (an
   // Owner only ever gets their own apartment's rows).
-  private readonly currentMonthByService = toSignal(
-    forkJoin(
-      TRACKED_SERVICES.map((service) => {
-        const now = new Date();
-        return this.ownerPaymentsService.getOwnerPayments(service, now.getMonth() + 1, now.getFullYear());
-      }),
-    ).pipe(map((groups): CarteraRow[] => groups.flat())),
-    { initialValue: [] as CarteraRow[] },
+  //
+  // 034-ui-flow-polish US1: both tables are LoadStates (shared/load-state.ts) so a failure shows the error state
+  // with "Reintentar" instead of an empty table; Reintentar re-runs the role's own load through its reload$.
+  // A 401 is left to the auth interceptor (it signs out), so that load just ends quietly.
+  private readonly conceptosReload$ = new BehaviorSubject<void>(undefined);
+  private readonly conceptosState = toSignal(
+    this.conceptosReload$.pipe(
+      switchMap(() =>
+        forkJoin(
+          TRACKED_SERVICES.map((service) => {
+            const now = new Date();
+            return this.ownerPaymentsService.getOwnerPayments(service, now.getMonth() + 1, now.getFullYear());
+          }),
+        ).pipe(
+          map((groups): CarteraRow[] => groups.flat()),
+          toLoadState<CarteraRow[]>(),
+          catchError(() => EMPTY),
+        ),
+      ),
+    ),
+    { initialValue: { status: 'loading' } as LoadState<CarteraRow[]> },
   );
+  private readonly currentMonthByService = computed(() => shownData(this.conceptosState()) ?? []);
 
   // The endpoint returns unpaid charges from every period; this Home view
   // narrows that response to the currently displayed billing month.
-  private readonly carteraData = toSignal(this.isAdmin ? this.carteraService.getCartera() : of(null), {
-    initialValue: null,
-  });
+  private readonly carteraReload$ = new BehaviorSubject<void>(undefined);
+  private readonly carteraState = toSignal(
+    this.isAdmin
+      ? this.carteraReload$.pipe(
+          switchMap(() => this.carteraService.getCartera().pipe(toLoadState<CarteraDto>(), catchError(() => EMPTY))),
+        )
+      : of<LoadState<CarteraDto | null>>({ status: 'ready', data: null }),
+    { initialValue: { status: 'loading' } as LoadState<CarteraDto | null> },
+  );
+  private readonly carteraData = computed(() => shownData(this.carteraState()) ?? null);
+
+  /** The load state of the table this role sees: "Cartera del mes" (admin) or "Tus conceptos del mes" (tenant). */
+  readonly sectionState = computed(() => (this.isAdmin ? this.carteraState().status : this.conceptosState().status));
+
+  /** "Reintentar": loads the role's table again; ignored while a request runs (FR-007). */
+  retry(): void {
+    if (this.sectionState() === 'loading') {
+      return;
+    }
+    (this.isAdmin ? this.carteraReload$ : this.conceptosReload$).next();
+  }
 
   readonly carteraDelMes = computed<AdminCarteraRow[]>(() => {
     const data = this.carteraData();

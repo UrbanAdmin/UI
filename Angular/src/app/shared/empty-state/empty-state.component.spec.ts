@@ -49,4 +49,32 @@ describe('EmptyStateComponent', () => {
     button.click();
     expect(emitted.length).toBe(1);
   });
+
+  // 034-ui-flow-polish US1: the same component shows a load failure with "Reintentar".
+  it('with tone="error" is announced as an alert and uses the error look', () => {
+    fixture.componentRef.setInput('icon', 'cloud_off');
+    fixture.componentRef.setInput('message', 'No se pudieron cargar los apartamentos.');
+    fixture.componentRef.setInput('tone', 'error');
+    fixture.componentRef.setInput('actionLabel', 'Reintentar');
+    fixture.detectChanges();
+
+    const box = (fixture.nativeElement as HTMLElement).querySelector('.empty-state') as HTMLElement;
+    expect(box.getAttribute('role')).toBe('alert');
+    expect(box.classList).toContain('empty-state--error');
+
+    const emitted: void[] = [];
+    fixture.componentInstance.action.subscribe(() => emitted.push(undefined));
+    (box.querySelector('button') as HTMLButtonElement).click();
+    expect(emitted.length).toBe(1);
+  });
+
+  it('by default has neither the alert role nor the error look', () => {
+    fixture.componentRef.setInput('icon', 'inbox');
+    fixture.componentRef.setInput('message', 'No hay nada aquí todavía.');
+    fixture.detectChanges();
+
+    const box = (fixture.nativeElement as HTMLElement).querySelector('.empty-state') as HTMLElement;
+    expect(box.getAttribute('role')).toBeNull();
+    expect(box.classList).not.toContain('empty-state--error');
+  });
 });

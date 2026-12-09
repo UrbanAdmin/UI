@@ -55,7 +55,17 @@
 
 @if (isAdmin) {
   <h2 class="section-title">Cartera del mes</h2>
-  @if (carteraDelMesEmpty()) {
+  @if (sectionState() === 'loading') {
+    <app-loading-indicator [loading]="true" />
+  } @else if (sectionState() === 'error') {
+    <app-empty-state
+      icon="cloud_off"
+      tone="error"
+      message="No se pudo cargar la cartera del mes. Verifica tu conexión e intenta de nuevo."
+      actionLabel="Reintentar"
+      (action)="retry()"
+    />
+  } @else if (carteraDelMesEmpty()) {
     <p class="empty-state" role="status" data-testid="cartera-empty-state">No hay pagos pendientes para este mes.</p>
   } @else {
     <div class="table-scroll">
@@ -87,6 +97,17 @@
   }
 } @else {
   <h2 class="section-title">Tus conceptos del mes</h2>
+  @if (sectionState() === 'loading') {
+    <app-loading-indicator [loading]="true" />
+  } @else if (sectionState() === 'error') {
+    <app-empty-state
+      icon="cloud_off"
+      tone="error"
+      message="No se pudieron cargar tus conceptos del mes. Verifica tu conexión e intenta de nuevo."
+      actionLabel="Reintentar"
+      (action)="retry()"
+    />
+  } @else {
   <div class="table-scroll">
   <table mat-table [dataSource]="misConceptosDelMes()">
     <ng-container matColumnDef="concept">
@@ -119,4 +140,5 @@
     <tr mat-row *matRowDef="let row; columns: ['concept', 'apartment', 'dueDate', 'status', 'amount']"></tr>
   </table>
   </div>
+  }
 }

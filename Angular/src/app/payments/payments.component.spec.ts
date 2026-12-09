@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { PaymentsComponent } from './payments.component';
 import { AuthService } from '../auth.service';
+import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
 import { environment } from '../../environments/environment';
 
 const UTILITIES_URL = `${environment.apiUrl}/Utilities`;
@@ -547,6 +548,87 @@ describe('PaymentsComponent', () => {
     await setupOwner();
 
     httpMock.expectNone(WATER_BILLS_URL);
+  });
+
+  // 034-ui-flow-polish US1 FR-005/FR-007: a failed load shows an error with Reintentar, not the "no records"
+  // message or a spinner; Reintentar loads again, and a second press while it runs does nothing.
+  describe('when the payments fail to load', () => {
+    function flushOpen(failPaymentStatuses: boolean): void {
+      const now = new Date();
+      for (const req of httpMock.match(() => true)) {
+        if (req.cancelled) {
+          continue;
+        }
+        const url = req.request.url;
+        if (url === PAYMENT_STATUSES_URL && failPaymentStatuses) {
+          req.flush('boom', { status: 500, statusText: 'Server Error' });
+        } else if (url === UTILITIES_URL) {
+          req.flush(req.request.method === 'POST' ? { id: 0 } : [...MOCK_UTILITIES, { id: 4, name: 'Arriendo' }]);
+        } else if (url === DATES_URL) {
+          req.flush([{ id: 1, month: monthNameFor(now), year: String(now.getFullYear()) }]);
+        } else if (url === APARTMENTS_URL) {
+          req.flush(MOCK_APARTMENTS);
+        } else if (url === WATER_BILLS_URL) {
+          req.flush({ periods: [], nextSuggestedStartDate: null });
+        } else {
+          req.flush([]);
+        }
+      }
+    }
+
+    async function setupFailing(isApartmentOwner: boolean): Promise<void> {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [PaymentsComponent],
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: AuthService, useValue: { isApartmentOwner: () => isApartmentOwner } },
+        ],
+      }).compileComponents();
+      fixture = TestBed.createComponent(PaymentsComponent);
+      component = fixture.componentInstance;
+      httpMock = TestBed.inject(HttpTestingController);
+      fixture.detectChanges();
+      // Twice: a lookup answered first can trigger a follow-up request (e.g. creating Arriendo).
+      flushOpen(true);
+      flushOpen(true);
+      fixture.detectChanges();
+    }
+
+    it('shows the error state with Reintentar to an Admin (Luz selected)', async () => {
+      await setupFailing(false);
+      component.selectedService = 'Luz';
+      component.onPeriodChange();
+      flushOpen(true);
+      flushOpen(true);
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const alert = el.querySelector('[role="alert"]');
+      expect(alert?.textContent).toContain('No se pudieron cargar los pagos.');
+      expect(alert?.querySelector('button')?.textContent).toContain('Reintentar');
+      expect(el.textContent).not.toContain('No hay pagos registrados para este período.');
+      expect(el.querySelector('app-loading-indicator')).toBeNull();
+    });
+
+    it('Reintentar loads the owner rows again; a second press while it runs does not request again', async () => {
+      await setupFailing(true);
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudieron cargar los pagos.');
+
+      const fetches = vi.spyOn(TestBed.inject(OwnerPaymentsService), 'getOwnerPayments');
+      (el.querySelector('[role="alert"] button') as HTMLButtonElement).click();
+      const afterFirstPress = fetches.mock.calls.length;
+      component.retry();
+      expect(afterFirstPress).toBeGreaterThan(0);
+      expect(fetches.mock.calls.length).toBe(afterFirstPress);
+      flushOpen(false);
+      flushOpen(false);
+      fixture.detectChanges();
+
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+    });
   });
 
   function flushArriendoUtilityCreation(): void {

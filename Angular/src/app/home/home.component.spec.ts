@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { HomeComponent } from './home.component';
 import { AuthService } from '../auth.service';
@@ -296,11 +296,99 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
     });
   });
 
+  // 034-ui-flow-polish US1: a tenant whose "Tus conceptos del mes" fails sees the error with Reintentar.
+  describe('HomeComponent - tenant conceptos load failure', () => {
+    let fixture: ComponentFixture<HomeComponent>;
+    let httpMock: HttpTestingController;
+    let fail = true;
+
+    beforeEach(() => {
+      fail = true;
+      TestBed.configureTestingModule({
+        imports: [HomeComponent],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: AuthService, useValue: { isAdmin: () => false } },
+          {
+            provide: OwnerPaymentsService,
+            useValue: {
+              getOwnerPayments: () => (fail ? throwError(() => new HttpErrorResponse({ status: 0 })) : of([])),
+            },
+          },
+        ],
+      });
+
+      fixture = TestBed.createComponent(HomeComponent);
+      httpMock = TestBed.inject(HttpTestingController);
+      fixture.detectChanges();
+      httpMock.expectOne(`${environment.apiUrl}/Deadlines`).flush([]);
+      httpMock.expectOne(`${environment.apiUrl}/Apartments`).flush([]);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => httpMock.verify());
+
+    it('shows the error state with Reintentar, and Reintentar loads the table', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudieron cargar tus conceptos del mes.');
+
+      fail = false;
+      (el.querySelector('[role="alert"] button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+      expect(el.querySelector('table')).not.toBeNull();
+    });
+  });
+
   it('shows an empty state instead of historical rows when the current period has no charges', () => {
     fixture = setupAdminHome(responseWithPeriods(false));
 
     expect(fixture.componentInstance.carteraDelMes()).toEqual([]);
     expect(fixture.nativeElement.querySelector('[data-testid="cartera-empty-state"]')?.textContent.trim())
       .toBe('No hay pagos pendientes para este mes.');
+  });
+
+  // 034-ui-flow-polish US1 FR-005/FR-007: a failed Cartera del mes load shows an error with Reintentar.
+  it('shows the error state with Reintentar when Cartera del mes fails, and Reintentar loads it again once', () => {
+    TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { isAdmin: () => true } },
+      ],
+    });
+    fixture = TestBed.createComponent(HomeComponent);
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    for (const url of ['Deadlines', 'Apartments', 'Users', 'PaymentStatuses']) {
+      httpMock.match(`${environment.apiUrl}/${url}`).forEach((req) => req.flush([]));
+    }
+    httpMock.match(`${environment.apiUrl}/Utilities`).forEach((req) =>
+      req.flush([{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }, { id: 4, name: 'Arriendo' }]),
+    );
+    httpMock.match(`${environment.apiUrl}/Dates`).forEach((req) =>
+      req.flush([{ id: 1, month: MONTH_NAMES[now.getMonth()], year: String(now.getFullYear()) }]),
+    );
+    httpMock.match(`${environment.apiUrl}/PaymentStatuses`).forEach((req) => req.flush([]));
+    httpMock.expectOne(`${environment.apiUrl}/admin/cartera`).flush('boom', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('No se pudo cargar la cartera del mes.');
+    expect(el.querySelector('[data-testid="cartera-empty-state"]')).toBeNull();
+
+    (alert?.querySelector('button') as HTMLButtonElement).click();
+    fixture.componentInstance.retry();
+    httpMock.expectOne(`${environment.apiUrl}/admin/cartera`).flush(responseWithPeriods(true));
+    fixture.detectChanges();
+
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(el.querySelectorAll('tr.mat-mdc-row').length).toBe(3);
   });
 });

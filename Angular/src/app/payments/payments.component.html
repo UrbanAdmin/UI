@@ -106,8 +106,16 @@
 
   @if (noAguaPeriodsYet) {
     <!-- Nothing to show payments for yet - the hint above already explains why. -->
-  } @else if (loadingService.isLoading()) {
+  } @else if (tableState() === 'loading') {
     <app-loading-indicator [loading]="true" />
+  } @else if (tableState() === 'error') {
+    <app-empty-state
+      icon="cloud_off"
+      tone="error"
+      message="No se pudieron cargar los pagos. Verifica tu conexión e intenta de nuevo."
+      actionLabel="Reintentar"
+      (action)="retry()"
+    />
   } @else if (rows$ | async; as rows) {
     @if (rows.length === 0) {
       <app-empty-state icon="payments" message="No hay pagos registrados para este período." />
@@ -178,8 +186,16 @@
     }
   }
 } @else {
-  @if (loadingService.isLoading()) {
+  @if (tableState() === 'loading') {
     <app-loading-indicator [loading]="true" />
+  } @else if (tableState() === 'error') {
+    <app-empty-state
+      icon="cloud_off"
+      tone="error"
+      message="No se pudieron cargar los pagos. Verifica tu conexión e intenta de nuevo."
+      actionLabel="Reintentar"
+      (action)="retry()"
+    />
   } @else if (ownerRows$ | async; as ownerRows) {
     @if (ownerRows.length === 0) {
       <app-empty-state icon="payments" message="No hay pagos registrados para este período." />

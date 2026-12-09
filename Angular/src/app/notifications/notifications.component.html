@@ -1,16 +1,25 @@
 <app-page-header kicker="Vencidos y por vencer" title="Notificaciones" [hint]="hint()" />
 
-@if (loadingService.isLoading()) {
+@if (state().status === 'loading') {
   <app-loading-indicator [loading]="true" />
-} @else if (groups$ | async; as groups) {
-@if (groups.length === 0) {
+} @else if (state().status === 'error') {
+  <app-empty-state
+    icon="cloud_off"
+    tone="error"
+    message="No se pudieron cargar las notificaciones. Verifica tu conexión e intenta de nuevo."
+    actionLabel="Reintentar"
+    (action)="retry()"
+  />
+} @else {
+@let apartmentGroups = groups();
+@if (apartmentGroups.length === 0) {
   <mat-card>
     <mat-card-content>
       <app-empty-state icon="notifications_none" message="No hay notificaciones pendientes." />
     </mat-card-content>
   </mat-card>
 } @else {
-  @for (group of groups; track group.apartment) {
+  @for (group of apartmentGroups; track group.apartment) {
     <mat-card class="apartment-card">
       <div class="apartment-card-head">
         <mat-card-title>Apto {{ group.apartment }} &middot; {{ group.owner }}</mat-card-title>

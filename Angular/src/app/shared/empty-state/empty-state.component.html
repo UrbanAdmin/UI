@@ -1,5 +1,5 @@
-<div class="empty-state">
-  <mat-icon class="empty-state-icon">{{ icon() }}</mat-icon>
+<div class="empty-state" [class.empty-state--error]="tone() === 'error'" [attr.role]="tone() === 'error' ? 'alert' : null">
+  <mat-icon class="empty-state-icon" aria-hidden="true">{{ icon() }}</mat-icon>
   <p class="empty-state-message">{{ message() }}</p>
   @if (actionLabel(); as label) {
     <button mat-flat-button color="primary" (click)="action.emit()">{{ label }}</button>

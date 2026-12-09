@@ -19,3 +19,19 @@
   margin: 0;
   max-width: 320px;
 }
+
+/* 034-ui-flow-polish US1: a load failure, in the theme's terracotta (same family as the mobile error card). */
+.empty-state--error {
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+  border-radius: 22px;
+}
+
+.empty-state--error .empty-state-icon {
+  opacity: 1;
+  color: var(--color-accent-600);
+}
+
+.empty-state--error .empty-state-message {
+  font-weight: 600;
+}

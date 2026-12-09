@@ -18,10 +18,22 @@
   </div>
 }
 
-@if (loadingService.isLoading()) {
+@if (state().status === 'loading') {
   <app-loading-indicator [loading]="true" />
-} @else if (users$ | async; as users) {
-  @if (users.length === 0) {
+} @else if (state().status === 'error') {
+  <app-empty-state
+    icon="cloud_off"
+    tone="error"
+    message="No se pudieron cargar los usuarios. Verifica tu conexión e intenta de nuevo."
+    actionLabel="Reintentar"
+    (action)="retry()"
+  />
+} @else {
+  @let rows = users();
+  @if (refreshFailed()) {
+    <p class="refresh-failed" role="status">No se pudo actualizar.</p>
+  }
+  @if (rows.length === 0) {
     <app-empty-state
       icon="group"
       message="Todavía no hay usuarios registrados."
@@ -30,7 +42,7 @@
     />
   } @else {
     <div class="table-scroll">
-    <table mat-table [dataSource]="users">
+    <table mat-table [dataSource]="rows">
       <ng-container matColumnDef="username">
         <th mat-header-cell *matHeaderCellDef>Usuario</th>
         <td mat-cell *matCellDef="let user">{{ user.username }}</td>

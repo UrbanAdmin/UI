@@ -57,10 +57,7 @@ describe('ManageUsersComponent', () => {
   });
 
   it('lists the users from the backend', () => {
-    let rows: unknown[] | undefined;
-    component.users$.subscribe((users) => (rows = users));
-
-    expect(rows).toEqual(MOCK_USERS);
+    expect(component.users()).toEqual(MOCK_USERS);
   });
 
   it('apartmentNumber resolves an ApartmentOwner apartmentId to its number', () => {
@@ -119,9 +116,7 @@ describe('ManageUsersComponent', () => {
     expect(getReq.request.method).toBe('GET');
     getReq.flush(updatedUsers);
 
-    let rows: unknown[] | undefined;
-    component.users$.subscribe((users) => (rows = users));
-    expect(rows).toEqual(updatedUsers);
+    expect(component.users()).toEqual(updatedUsers);
   });
 
   it('deleteUser asks for confirmation, then DELETEs and refreshes', () => {
@@ -131,11 +126,9 @@ describe('ManageUsersComponent', () => {
 
     httpMock.expectOne(`${environment.apiUrl}/User/2`).flush(null);
 
-    let rows: unknown[] | undefined;
-    component.users$.subscribe((users) => (rows = users));
     httpMock.expectOne(USERS_URL).flush(MOCK_USERS);
 
-    expect(rows?.length).toBe(2);
+    expect(component.users().length).toBe(2);
   });
 
   it('deleteUser does nothing when the confirmation is declined', () => {
@@ -154,5 +147,65 @@ describe('ManageUsersComponent', () => {
     httpMock.expectOne(`${environment.apiUrl}/User/1`).flush('You cannot delete your own account', { status: 400, statusText: 'Bad Request' });
 
     expect(component.deleteError()).toBe('You cannot delete your own account');
+  });
+
+  // 034-ui-flow-polish US1 FR-006: a reload after a change that fails keeps the table and says so.
+  it('keeps the table and shows "No se pudo actualizar." when the reload after a delete fails', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteUser(MOCK_USERS[1]);
+    httpMock.expectOne(`${environment.apiUrl}/User/2`).flush(null);
+    httpMock.expectOne(USERS_URL).flush('boom', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('tr.mat-mdc-row').length).toBe(2);
+    expect(el.textContent).toContain('No se pudo actualizar.');
+  });
+});
+
+// 034-ui-flow-polish US1 FR-005/FR-007: a failed first load shows an error with Reintentar.
+describe('ManageUsersComponent when the load fails', () => {
+  let fixture: ComponentFixture<ManageUsersComponent>;
+  let httpMock: HttpTestingController;
+  const USERS_URL = `${environment.apiUrl}/Users`;
+  const APARTMENTS_URL = `${environment.apiUrl}/Apartments`;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ManageUsersComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: MatDialog, useValue: { open: vi.fn() } }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ManageUsersComponent);
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    httpMock.expectOne(USERS_URL).flush('boom', { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne(APARTMENTS_URL).flush([]);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('shows the error state with Reintentar instead of the empty message or a spinner', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('No se pudieron cargar los usuarios.');
+    expect(alert?.querySelector('button')?.textContent).toContain('Reintentar');
+    expect(el.textContent).not.toContain('Todavía no hay usuarios registrados.');
+    expect(el.querySelector('app-loading-indicator')).toBeNull();
+  });
+
+  it('Reintentar re-requests and shows the data; a second click while it runs does not request again', () => {
+    const button = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"] button') as HTMLButtonElement;
+    button.click();
+    fixture.componentInstance.retry();
+
+    httpMock.expectOne(USERS_URL).flush([{ id: 1, username: 'admin', role: 'Admin', apartmentId: null }]);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(1);
   });
 });

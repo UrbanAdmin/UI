@@ -1,13 +1,13 @@
-import { Component, Signal, computed, inject } from '@angular/core';
+import { Component, Signal, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
-import { Observable, map, shareReplay } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, map, switchMap } from 'rxjs';
 import { ActiveNotificationsService } from './active-notifications.service';
 import { NotificationStatus, ServicePayment } from './notification.model';
 import { monthName } from './month-names';
-import { LoadingService } from '../loading.service';
+import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { StatusChipComponent } from '../shared/status-chip/status-chip.component';
@@ -58,21 +58,35 @@ const STATUS_SEVERITY: Record<NotificationStatus, number> = {
   styleUrl: './notifications.component.css',
 })
 export class NotificationsComponent {
-  protected readonly loadingService = inject(LoadingService);
   displayedColumns: string[] = ['service', 'dueDate', 'status'];
-  readonly groups$: Observable<ApartmentGroup[]>;
-  private readonly groups: Signal<ApartmentGroup[]>;
+
+  // 034-ui-flow-polish US1: loading / ready / error (shared/load-state.ts); "Reintentar" re-runs the load through
+  // reload$. A 401 is left to the auth interceptor (it signs out), so the stream just ends quietly then.
+  private readonly reload$ = new BehaviorSubject<void>(undefined);
+  readonly state: Signal<LoadState<ApartmentGroup[]>>;
+  readonly groups = computed(() => shownData(this.state()) ?? []);
 
   constructor(private activeNotificationsService: ActiveNotificationsService) {
-    // shareReplay(1): both the template's `async` pipe and the hint's
-    // count/apartment signals below subscribe to this.
-    this.groups$ = this.activeNotificationsService
-      .getActiveNotifications()
-      .pipe(
-        map((notifications) => this.groupByApartmentAndPeriod(notifications)),
-        shareReplay(1),
-      );
-    this.groups = toSignal(this.groups$, { initialValue: [] as ApartmentGroup[] });
+    this.state = toSignal(
+      this.reload$.pipe(
+        switchMap(() =>
+          this.activeNotificationsService.getActiveNotifications().pipe(
+            map((notifications) => this.groupByApartmentAndPeriod(notifications)),
+            toLoadState<ApartmentGroup[]>(),
+            catchError(() => EMPTY),
+          ),
+        ),
+      ),
+      { initialValue: { status: 'loading' } as LoadState<ApartmentGroup[]> },
+    );
+  }
+
+  /** "Reintentar": ignored while a request runs (FR-007). */
+  retry(): void {
+    if (this.state().status === 'loading') {
+      return;
+    }
+    this.reload$.next();
   }
 
   private readonly notificationCount = computed(() =>
