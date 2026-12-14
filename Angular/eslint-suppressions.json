@@ -1,0 +1,153 @@
+{
+  "src/app/add-reading-dialog/add-reading-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/add-reading-dialog/add-reading-dialog.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 3
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/agua-billing/agua-billing.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/agua-cycle-dialog/agua-cycle-dialog.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 4
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/apartment-dialog/apartment-dialog.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 3
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/app.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/counter-utilities/counter-utilities.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/electricity-billing/electricity-billing.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 6
+    }
+  },
+  "src/app/electricity-billing/electricity-billing.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/gas-billing/gas-billing.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 8
+    }
+  },
+  "src/app/gas-billing/gas-billing.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/login/login.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 2
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/manage-apartments/manage-apartments.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/manage-users/manage-users.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/notifications/notifications.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 1
+    }
+  },
+  "src/app/payments/payments.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 5
+    }
+  },
+  "src/app/payments/payments.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 4
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/app/shared/reading-table/reading-table.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/shared/receipt-card/receipt-card.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/shared/receipt-card/receipt-card.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/shell/shell.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 3
+    }
+  },
+  "src/app/shell/shell.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 5
+    }
+  },
+  "src/app/user-dialog/user-dialog.component.ts": {
+    "@angular-eslint/prefer-inject": {
+      "count": 2
+    },
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  },
+  "src/app/water-billing/water-billing.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 12
+    }
+  },
+  "src/app/water-billing/water-billing.component.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/app/water-billing/water-billing.component.ts": {
+    "@angular-eslint/prefer-on-push-component-change-detection": {
+      "count": 1
+    }
+  }
+}

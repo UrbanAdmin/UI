@@ -1,0 +1,18 @@
+{
+  "sdk": "10.0.401",
+  "generated": "2026-12-14",
+  "commands": {
+    "android": "dotnet build UrbanAdmin.Tenant.Mobile/UrbanAdmin.Tenant.Mobile.csproj -f net10.0-android --no-incremental -flp:\"v=q;warningsonly;logfile=artifacts/warnings-android.log\"",
+    "tests": "dotnet build UrbanAdmin.Tenant.Mobile.Tests/UrbanAdmin.Tenant.Mobile.Tests.csproj --no-incremental -flp:\"v=q;warningsonly;logfile=artifacts/warnings-tests.log\""
+  },
+  "sections": {
+    "android": [],
+    "tests": [
+      {
+        "file": "Mobile/UrbanAdmin.Tenant.Mobile.Tests/ViewModels/AdminPagosEditFlowTests.cs",
+        "rule": "xUnit2013",
+        "count": 1
+      }
+    ]
+  }
+}
