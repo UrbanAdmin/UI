@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Shared build settings for every .NET project in this repository (036-deterministic-engineering, FR-004, research R5).
+    A project-level setting that differs from these is an exception: record it below with the project and the reason.
+    AnalysisLevel / AnalysisMode are deliberately not set: the SDK's default for the target framework applies, so a newer 10.0 SDK
+    does not add rules. A stricter level or rule is turned on later, one change at a time, with its warnings-baseline.json update.
+    Warnings do not fail the build here; tools/WarningBaseline.cs fails CI on warnings not in warnings-baseline.json.
+  -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <!-- Exceptions (project, setting, reason): none on 2026-12-14. -->
+</Project>

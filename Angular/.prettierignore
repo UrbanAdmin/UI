@@ -1,0 +1,10 @@
+# Build output, caches and dependencies
+dist/
+.angular/
+coverage/
+node_modules/
+out-tsc/
+
+# Generated or recorded by tools, never formatted by hand
+package-lock.json
+eslint-suppressions.json

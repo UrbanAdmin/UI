@@ -27,3 +27,6 @@ GoogleService-Info.plist
 .env.*
 !.env.example
 *.log
+
+# Warning logs from the 036 warnings check (dotnet build -flp:...logfile=artifacts/warnings.log)
+artifacts/

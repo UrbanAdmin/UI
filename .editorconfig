@@ -1,0 +1,30 @@
+# Formatting rules for the UI repository (036-deterministic-engineering, research R2).
+# Check: dotnet format whitespace Mobile --folder --verify-no-changes   Fix: dotnet format whitespace Mobile --folder
+# The Angular app keeps its own Angular/.editorconfig (root = true there) and Prettier.
+# No end_of_line on purpose: git stores LF (.gitattributes) and each clone's working tree follows core.autocrlf.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx}]
+indent_style = space
+indent_size = 4
+
+# Editors only: XAML and project files are not formatted by a tool.
+[*.{xaml,csproj,props,targets,xml}]
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Generated code: never formatted, never reviewed by hand.
+[{**/obj/**,**/bin/**,*.Designer.cs,*.g.cs,*.g.i.cs}]
+generated_code = true

@@ -1,0 +1,62 @@
+# Line endings (036-deterministic-engineering, research R4): text files are stored with LF in the repository; the working tree
+# follows each clone's core.autocrlf. Formatters do not force a working-tree line ending, so Windows and CI checks agree.
+* text=auto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.keystore binary
+*.jks binary
+
+# Review scope (036, research R9): the custom attribute `review` tells reviewers (people and agents) what to do with a path.
+#   review=skip    generated, lock or baseline files: named in a review, not read.
+#   review=always  read in full whatever the size of the change.
+#   (unset)        normal review.
+# Query: git check-attr review -- <path>. The always lines come after the skip lines: git applies the last matching line, so
+# "always" wins on overlap.
+
+# --- review=skip: generated, lock and baseline files ---
+**/package-lock.json review=skip
+**/bin/** review=skip
+**/obj/** review=skip
+**/artifacts/** review=skip
+Angular/dist/** review=skip
+Angular/.angular/** review=skip
+**/node_modules/** review=skip
+*.min.js review=skip
+*.min.css review=skip
+**/warnings-baseline.json review=skip
+Angular/eslint-suppressions.json review=skip
+
+# --- review=always: read in full whatever the size of the change ---
+# CI, deploy and build configuration
+.github/workflows/** review=always
+**/global.json review=always
+**/Directory.Build.props review=always
+.gitattributes review=always
+Angular/.npmrc review=always
+Angular/eslint.config.js review=always
+Mobile/UrbanAdmin.Tenant.Mobile/UrbanAdmin.Tenant.Mobile.csproj review=always
+# Sign-in, tokens and authorization (web)
+Angular/src/app/auth.service.ts review=always
+Angular/src/app/auth.interceptor.ts review=always
+Angular/src/app/auth.guard.ts review=always
+Angular/src/app/admin.guard.ts review=always
+Angular/src/app/login/login.component.ts review=always
+# Sign-in, tokens, fingerprint and stored credentials (mobile)
+Mobile/UrbanAdmin.Tenant.Mobile.Core/Services/ITokenStore.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile.Core/Services/IBiometricAuthenticator.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile.Core/Services/IBiometricCredentialStore.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile.Core/ViewModels/FingerprintSignIn.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile.Core/ViewModels/LoginViewModel.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile/Auth/** review=always
+Mobile/UrbanAdmin.Tenant.Mobile/Services/SecureStorageTokenStore.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile/Services/SecureStorageBiometricCredentialStore.cs review=always
+Mobile/UrbanAdmin.Tenant.Mobile/Services/OscoreBiometricAuthenticator.cs review=always
