@@ -24,6 +24,8 @@ public partial class AccountPage : ContentPage
     {
         base.OnAppearing();
 
+        _ = ShowIdentityAsync();
+
         var available = await _biometricAuthenticator.IsAvailableAsync();
         if (!available)
         {
@@ -38,6 +40,18 @@ public partial class AccountPage : ContentPage
         _isInitializingSwitch = true;
         FingerprintSwitch.IsToggled = _viewModel.IsFingerprintEnabled;
         _isInitializingSwitch = false;
+    }
+
+    // 034-ui-flow-polish US2: the identity card. LoadIdentityAsync never throws; with nothing to show
+    // (no token) the card stays hidden.
+    private async Task ShowIdentityAsync()
+    {
+        await _viewModel.LoadIdentityAsync();
+        PrimaryLineLabel.Text = _viewModel.PrimaryLine;
+        SecondaryLineLabel.Text = _viewModel.SecondaryLine;
+        InitialsLabel.Text = _viewModel.Initials;
+        SemanticProperties.SetDescription(IdentityCard, $"Sesión iniciada como {_viewModel.PrimaryLine}, {_viewModel.SecondaryLine}");
+        IdentityCard.IsVisible = !string.IsNullOrEmpty(_viewModel.PrimaryLine);
     }
 
     private void OnFingerprintToggled(object? sender, ToggledEventArgs e)
@@ -98,8 +112,19 @@ public partial class AccountPage : ContentPage
         ConfirmPanel.IsVisible = false;
     }
 
+    // 034-ui-flow-polish US2: the only sign-out in the app, with the confirmation the header button had.
     private async void OnLogoutTapped(object? sender, EventArgs e)
     {
+        var confirmed = await DisplayAlertAsync(
+            "¿Cerrar sesión?",
+            "Tendrás que ingresar de nuevo para ver tus pagos y avisos.",
+            "Cerrar sesión",
+            "Cancelar");
+        if (!confirmed)
+        {
+            return;
+        }
+
         BusyIndicator.IsVisible = true;
         BusyIndicator.IsRunning = true;
 

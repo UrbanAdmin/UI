@@ -20,7 +20,6 @@
             Margin="22,0"
             Kicker="Administración"
             Title="Comunicados"
-            ShowLogout="False"
             ShowBack="True"
             ActionText="Nuevo"
             ActionClicked="OnAddClicked" />

@@ -17,7 +17,7 @@
     <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
     <ScrollView>
         <VerticalStackLayout Padding="16,0,16,28" Spacing="0">
-            <controls:TenantHeader Kicker="Últimos 90 días" Title="Todas las alertas" ShowLogout="False" ShowBack="True" />
+            <controls:TenantHeader Kicker="Últimos 90 días" Title="Todas las alertas" ShowBack="True" />
 
             <controls:StatePanel x:Name="States" Margin="6,0" RetryRequested="OnRetryRequested" />
 

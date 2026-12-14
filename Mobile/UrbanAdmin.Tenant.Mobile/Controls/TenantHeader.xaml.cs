@@ -1,6 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using UrbanAdmin.Tenant.Mobile.Core.ViewModels;
-
 namespace UrbanAdmin.Tenant.Mobile.Controls;
 
 public partial class TenantHeader : ContentView
@@ -13,11 +10,6 @@ public partial class TenantHeader : ContentView
 
     public static readonly BindableProperty TitleProperty =
         BindableProperty.Create(nameof(Title), typeof(string), typeof(TenantHeader), string.Empty);
-
-    // The tenant screens show a logout icon; the Cuenta tab and the admin screens (which have the
-    // Cuenta tab) hide it.
-    public static readonly BindableProperty ShowLogoutProperty =
-        BindableProperty.Create(nameof(ShowLogout), typeof(bool), typeof(TenantHeader), true);
 
     // Pushed screens (edit forms, the detailed Pagos) show a back arrow instead of a native nav bar.
     public static readonly BindableProperty ShowBackProperty =
@@ -46,12 +38,6 @@ public partial class TenantHeader : ContentView
     {
         get => (string)GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
-    }
-
-    public bool ShowLogout
-    {
-        get => (bool)GetValue(ShowLogoutProperty);
-        set => SetValue(ShowLogoutProperty, value);
     }
 
     public bool ShowBack
@@ -83,30 +69,4 @@ public partial class TenantHeader : ContentView
     }
 
     private void OnActionTapped(object? sender, TappedEventArgs e) => ActionClicked?.Invoke(this, EventArgs.Empty);
-
-    // The same sign-out as the Cuenta tab (AccountViewModel: clears the session and the biometric
-    // credential), preceded by a confirmation, then back to the sign-in screen.
-    private async void OnLogoutTapped(object? sender, TappedEventArgs e)
-    {
-        var services = Handler?.MauiContext?.Services;
-        var account = services?.GetService<AccountViewModel>();
-        if (account is null || Shell.Current is null)
-        {
-            return;
-        }
-
-        var confirmed = await Shell.Current.DisplayAlertAsync(
-            "¿Cerrar sesión?",
-            "Tendrás que ingresar de nuevo para ver tus pagos y avisos.",
-            "Cerrar sesión",
-            "Cancelar");
-        if (!confirmed)
-        {
-            return;
-        }
-
-        await account.LogoutAsync();
-        services?.GetService<AlertsBadgeState>()?.Reset();
-        await Shell.Current.GoToAsync("//Login");
-    }
 }

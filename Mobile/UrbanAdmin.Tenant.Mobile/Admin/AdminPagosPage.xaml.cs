@@ -100,7 +100,6 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
 
         Header.Kicker = "Detalle del mes";
         Header.Title = "Pagos";
-        Header.ShowLogout = false;
         Header.ShowBack = true;
         Header.ActionText = "Editar";
         EditButton.IsVisible = false;

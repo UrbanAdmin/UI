@@ -135,7 +135,6 @@
             Margin="22,0"
             Kicker="Pagos del mes"
             Title="Editar pagos"
-            ShowLogout="False"
             ShowBack="True" />
 
         <ScrollView Grid.Row="1">

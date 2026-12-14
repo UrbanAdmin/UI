@@ -2,8 +2,8 @@
 <!--
   013-tenant-pagos-alertas-redesign: the header shared by the redesigned screens (mockups
   tenant-pagos-timeline / tenant-alertas-cards / admin-comunicados): an optional back arrow (pushed
-  screens), an uppercase kicker, the Caprasimo title, an optional action pill (for example "Agregar")
-  and, on the tenant screens, a round logout button that runs the same sign-out as the Cuenta tab.
+  screens), an uppercase kicker, the Caprasimo title and an optional action pill (for example "Agregar").
+  034-ui-flow-polish US2: no logout here any more; signing out lives only on the Cuenta tab.
 -->
 <ContentView
     x:Class="UrbanAdmin.Tenant.Mobile.Controls.TenantHeader"
@@ -71,32 +71,6 @@
                     FontFamily="FigtreeSemibold"
                     FontSize="13.5"
                     VerticalOptions="Center" />
-            </Border>
-
-            <!-- Logout (tenant screens). -->
-            <Border
-                WidthRequest="44"
-                HeightRequest="44"
-                Padding="0"
-                StrokeShape="RoundRectangle 22"
-                BackgroundColor="Transparent"
-                IsVisible="{Binding Source={x:Reference Root}, Path=ShowLogout}"
-                SemanticProperties.Description="Cerrar sesión"
-                SemanticProperties.Hint="Cierra tu sesión en este dispositivo">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnLogoutTapped" />
-                </Border.GestureRecognizers>
-                <shapes:Path
-                    Data="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9"
-                    Aspect="Uniform"
-                    WidthRequest="20"
-                    HeightRequest="20"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    StrokeThickness="2.2"
-                    StrokeLineCap="Round"
-                    StrokeLineJoin="Round"
-                    Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
             </Border>
         </HorizontalStackLayout>
     </Grid>

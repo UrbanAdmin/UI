@@ -19,6 +19,47 @@
 
             <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" />
 
+            <!-- 034-ui-flow-polish US2: who is signed in (Mockups/ui-flow-polish). Read as one sentence. -->
+            <Border
+                x:Name="IdentityCard"
+                Style="{StaticResource CardBorder}"
+                Padding="18,16"
+                StrokeShape="RoundRectangle 26"
+                IsVisible="False"
+                SemanticProperties.Description="">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border
+                        Grid.Column="0"
+                        WidthRequest="52"
+                        HeightRequest="52"
+                        Padding="0"
+                        Stroke="Transparent"
+                        StrokeShape="RoundRectangle 26"
+                        VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Accent2Deep}, Dark={StaticResource SuccessBgDark}}"
+                        SemanticProperties.Description="">
+                        <Label
+                            x:Name="InitialsLabel"
+                            FontFamily="CaprasimoRegular"
+                            FontSize="20"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            TextColor="{StaticResource SuccessBg}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label
+                            x:Name="PrimaryLineLabel"
+                            FontFamily="CaprasimoRegular"
+                            FontSize="21"
+                            LineBreakMode="WordWrap" />
+                        <Label
+                            x:Name="SecondaryLineLabel"
+                            Style="{StaticResource Muted}"
+                            FontSize="14" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
             <Border Style="{StaticResource CardBorder}" Padding="18,16" StrokeShape="RoundRectangle 26">
                 <VerticalStackLayout Spacing="10">
                     <Label

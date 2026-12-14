@@ -14,7 +14,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="22,0,22,28" Spacing="10">
-            <controls:TenantHeader x:Name="Header" Kicker="Administración" Title="Nuevo comunicado" ShowLogout="False" ShowBack="True" />
+            <controls:TenantHeader x:Name="Header" Kicker="Administración" Title="Nuevo comunicado" ShowBack="True" />
 
             <Border Style="{StaticResource FieldBorder}" StrokeShape="RoundRectangle 999" Padding="20,2">
                 <Entry x:Name="TitleEntry" Placeholder="Título" ReturnType="Next" />
