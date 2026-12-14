@@ -1,0 +1,5 @@
+# One-time reformat commits (036-deterministic-engineering): git blame skips them.
+# Once per clone: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub applies it on its own).
+
+# style(036-deterministic-engineering): one-time reformat with dotnet format and Prettier
+396cfb5dc681724837defc7b6ad3fb48787beb3b
