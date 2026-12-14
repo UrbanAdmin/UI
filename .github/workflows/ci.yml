@@ -20,11 +20,21 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 22.23.2
+          # Pinned in one file (036-deterministic-engineering, FR-008).
+          node-version-file: Angular/.nvmrc
           cache: npm
           cache-dependency-path: Angular/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+      - name: Show formatting differences
+        # Prettier --check names files only; print the lines that differ (FR-010).
+        if: failure()
+        run: npx prettier --write . && git --no-pager diff
+      - name: Lint (new findings fail; existing ones are in eslint-suppressions.json)
+        if: success()
+        run: npm run lint
       - name: Build
         run: npm run build
       - name: Test

@@ -31,13 +31,23 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          # Pinned in one file (036-deterministic-engineering, FR-008).
+          global-json-file: Mobile/global.json
+      - name: Show SDK
+        run: dotnet --version
+      - name: Check formatting
+        run: dotnet format whitespace . --folder --verify-no-changes
       - name: Restore
         run: dotnet restore UrbanAdmin.Tenant.Mobile.Tests/UrbanAdmin.Tenant.Mobile.Tests.csproj
-      - name: Build
-        run: dotnet build UrbanAdmin.Tenant.Mobile.Tests/UrbanAdmin.Tenant.Mobile.Tests.csproj --no-restore
+      - name: Build (warnings logged for the baseline check)
+        id: build
+        run: dotnet build UrbanAdmin.Tenant.Mobile.Tests/UrbanAdmin.Tenant.Mobile.Tests.csproj --no-restore --no-incremental -flp:"v=q;warningsonly;logfile=artifacts/warnings-tests.log"
       - name: Test
         run: dotnet test UrbanAdmin.Tenant.Mobile.Tests/UrbanAdmin.Tenant.Mobile.Tests.csproj --no-build --verbosity normal
+      - name: Check warnings against the baseline
+        # New warnings (not in warnings-baseline.json, section "tests") fail the job with file, line and rule.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --file tools/WarningBaseline.cs -- check artifacts/warnings-tests.log warnings-baseline.json --section tests
 
   build-android:
     runs-on: ubuntu-latest
@@ -49,7 +59,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: Mobile/global.json
+      - name: Show SDK
+        run: dotnet --version
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
       - name: Decode Firebase config (google-services.json)
@@ -66,7 +78,12 @@ jobs:
         # command-line -p:TargetFrameworks override instead: that property is
         # global and propagates into the Core ProjectReference (which is
         # single-targeted, not multi-targeted), breaking its restore.
-        run: dotnet build UrbanAdmin.Tenant.Mobile/UrbanAdmin.Tenant.Mobile.csproj -f net10.0-android
+        id: build
+        run: dotnet build UrbanAdmin.Tenant.Mobile/UrbanAdmin.Tenant.Mobile.csproj -f net10.0-android --no-incremental -flp:"v=q;warningsonly;logfile=artifacts/warnings-android.log"
+      - name: Check warnings against the baseline
+        # Android build only (036 clarification); new warnings fail the job with file, line and rule.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --file tools/WarningBaseline.cs -- check artifacts/warnings-android.log warnings-baseline.json --section android
       - name: Remove decoded Firebase config
         if: always()
         shell: bash
@@ -85,7 +102,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: Mobile/global.json
       - name: Install MAUI workloads
         # macOS keeps all three non-Windows TFMs listed (android;ios;
         # maccatalyst - see the .csproj), so evaluation needs every one of
@@ -119,7 +136,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: Mobile/global.json
       - name: Install MAUI workloads
         run: dotnet workload install maui-android maui-ios maui-maccatalyst
       - name: Decode Firebase config (GoogleService-Info.plist)
