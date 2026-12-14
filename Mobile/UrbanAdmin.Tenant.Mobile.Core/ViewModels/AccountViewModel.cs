@@ -4,8 +4,49 @@ namespace UrbanAdmin.Tenant.Mobile.Core.ViewModels;
 
 // Backs the shared "Cuenta" screen (010-logout-biometric-login) - the app's first screen visible
 // to both roles.
-public class AccountViewModel(ITokenStore tokenStore, IBiometricCredentialStore biometricCredentialStore)
+public class AccountViewModel(
+    ITokenStore tokenStore,
+    IBiometricCredentialStore biometricCredentialStore,
+    ITenantApiClient apiClient)
 {
+    // 034-ui-flow-polish US2: who is signed in, shown at the top of Cuenta.
+    public string PrimaryLine { get; private set; } = string.Empty;
+    public string RoleLabel { get; private set; } = string.Empty;
+    public string SecondaryLine { get; private set; } = string.Empty;
+    public string Initials { get; private set; } = string.Empty;
+
+    // Username and role come from the token; a tenant also loads /tenant/perfil, and a failure there
+    // falls back to the username (FR-017). Never throws.
+    public async Task LoadIdentityAsync()
+    {
+        var token = await tokenStore.GetTokenAsync();
+        if (string.IsNullOrEmpty(token))
+        {
+            (PrimaryLine, RoleLabel, SecondaryLine, Initials) = (string.Empty, string.Empty, string.Empty, string.Empty);
+            return;
+        }
+
+        var role = JwtClaimsReader.GetRole(token);
+        var username = JwtClaimsReader.GetUsername(token);
+        Models.PerfilModel? perfil = null;
+        if (role == AccountIdentity.OwnerRole)
+        {
+            try
+            {
+                perfil = await apiClient.GetPerfilAsync(token);
+            }
+            catch (Exception)
+            {
+                perfil = null;
+            }
+        }
+
+        (PrimaryLine, RoleLabel) = AccountIdentity.Build(role, username, perfil);
+        SecondaryLine = AccountIdentity.SecondaryLine(RoleLabel, username, PrimaryLine);
+        var ownerName = role == AccountIdentity.OwnerRole ? perfil?.OwnerName : null;
+        Initials = AccountIdentity.Initials(string.IsNullOrWhiteSpace(ownerName) ? username : ownerName);
+    }
+
     // Reflects whether a fingerprint sign-in credential is currently stored for this device -
     // loaded via LoadFingerprintStateAsync() (the page calls this on OnAppearing, the same
     // pattern every other ViewModel's LoadAsync follows).

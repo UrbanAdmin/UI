@@ -36,7 +36,14 @@ public static class JwtClaimsReader
         }
     }
 
-    public static string? GetRole(string token)
+    public static string? GetRole(string token) => GetClaim(token, RoleClaimType);
+
+    // 034-ui-flow-polish US2: ClaimTypes.Name, written with its full URI like the role claim; shown on Cuenta.
+    public static string? GetUsername(string token) => GetClaim(token, NameClaimType);
+
+    private const string NameClaimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name";
+
+    private static string? GetClaim(string token, string claimType)
     {
         var parts = token.Split('.');
         if (parts.Length < 2)
@@ -48,7 +55,9 @@ public static class JwtClaimsReader
         {
             var payloadJson = Base64UrlDecode(parts[1]);
             using var document = JsonDocument.Parse(payloadJson);
-            return document.RootElement.TryGetProperty(RoleClaimType, out var role) ? role.GetString() : null;
+            return document.RootElement.TryGetProperty(claimType, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
         }
         catch (Exception ex) when (ex is FormatException or JsonException)
         {

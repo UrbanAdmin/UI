@@ -11,7 +11,7 @@ public class AccountViewModelTests
         var tokenStore = new FakeTokenStore();
         await tokenStore.SaveTokenAsync("fake-jwt");
         var biometricStore = new FakeBiometricCredentialStore();
-        var vm = new AccountViewModel(tokenStore, biometricStore);
+        var vm = new AccountViewModel(tokenStore, biometricStore, new FakeTenantApiClient());
 
         await vm.LogoutAsync();
 
@@ -27,7 +27,7 @@ public class AccountViewModelTests
         var tokenStore = new FakeTokenStore();
         var biometricStore = new FakeBiometricCredentialStore();
         await biometricStore.SaveCredentialAsync("ana", "hunter2");
-        var vm = new AccountViewModel(tokenStore, biometricStore);
+        var vm = new AccountViewModel(tokenStore, biometricStore, new FakeTenantApiClient());
 
         await vm.LogoutAsync();
 
@@ -40,7 +40,7 @@ public class AccountViewModelTests
         var tokenStore = new FakeTokenStore();
         await tokenStore.SaveTokenAsync("fake-jwt");
         var biometricStore = new FakeBiometricCredentialStore();
-        var vm = new AccountViewModel(tokenStore, biometricStore);
+        var vm = new AccountViewModel(tokenStore, biometricStore, new FakeTenantApiClient());
 
         await vm.LogoutAsync();
 
@@ -51,7 +51,7 @@ public class AccountViewModelTests
     [Fact]
     public async Task IsFingerprintEnabled_IsFalseWhenNoCredentialIsStored()
     {
-        var vm = new AccountViewModel(new FakeTokenStore(), new FakeBiometricCredentialStore());
+        var vm = new AccountViewModel(new FakeTokenStore(), new FakeBiometricCredentialStore(), new FakeTenantApiClient());
 
         await vm.LoadFingerprintStateAsync();
 
@@ -63,7 +63,7 @@ public class AccountViewModelTests
     {
         var biometricStore = new FakeBiometricCredentialStore();
         await biometricStore.SaveCredentialAsync("ana", "hunter2");
-        var vm = new AccountViewModel(new FakeTokenStore(), biometricStore);
+        var vm = new AccountViewModel(new FakeTokenStore(), biometricStore, new FakeTenantApiClient());
 
         await vm.LoadFingerprintStateAsync();
 
@@ -74,7 +74,7 @@ public class AccountViewModelTests
     public async Task EnableFingerprintSignInAsync_SavesTheCredentialAndUpdatesState()
     {
         var biometricStore = new FakeBiometricCredentialStore();
-        var vm = new AccountViewModel(new FakeTokenStore(), biometricStore);
+        var vm = new AccountViewModel(new FakeTokenStore(), biometricStore, new FakeTenantApiClient());
 
         var success = await vm.EnableFingerprintSignInAsync("ana", "hunter2");
 
@@ -92,7 +92,7 @@ public class AccountViewModelTests
         await tokenStore.SaveTokenAsync("fake-jwt");
         var biometricStore = new FakeBiometricCredentialStore();
         await biometricStore.SaveCredentialAsync("ana", "hunter2");
-        var vm = new AccountViewModel(tokenStore, biometricStore);
+        var vm = new AccountViewModel(tokenStore, biometricStore, new FakeTenantApiClient());
         await vm.LoadFingerprintStateAsync();
 
         await vm.DisableFingerprintSignInAsync();
@@ -100,5 +100,75 @@ public class AccountViewModelTests
         Assert.False(vm.IsFingerprintEnabled);
         Assert.Null(await biometricStore.GetCredentialAsync());
         Assert.Equal("fake-jwt", await tokenStore.GetTokenAsync());
+    }
+
+    // 034-ui-flow-polish US2 (FR-016/FR-017): Cuenta shows who is signed in.
+    private static string MakeToken(string role, string username)
+    {
+        var json = $$"""{"sub":"7","http://schemas.microsoft.com/ws/2008/06/identity/claims/role":"{{role}}","http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name":"{{username}}"}""";
+        var payload = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return $"header.{payload}.signature";
+    }
+
+    [Fact]
+    public async Task LoadIdentityAsync_ForATenant_UsesThePerfil()
+    {
+        var tokenStore = new FakeTokenStore();
+        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", "owner502"));
+        var api = new FakeTenantApiClient { Perfil = new() { ApartmentNumber = "502", OwnerName = "Laura Gómez" } };
+        var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
+
+        await vm.LoadIdentityAsync();
+
+        Assert.Equal(1, api.GetPerfilCallCount);
+        Assert.Equal("Apto 502 · Laura Gómez", vm.PrimaryLine);
+        Assert.Equal("Propietario", vm.RoleLabel);
+        Assert.Equal("Propietario · owner502", vm.SecondaryLine);
+        Assert.Equal("LG", vm.Initials);
+    }
+
+    [Fact]
+    public async Task LoadIdentityAsync_WhenPerfilFails_FallsBackToUsernameWithoutError()
+    {
+        var tokenStore = new FakeTokenStore();
+        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", "owner502"));
+        var api = new FakeTenantApiClient { ThrowOnPerfil = true };
+        var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
+
+        await vm.LoadIdentityAsync();
+
+        Assert.Equal("owner502", vm.PrimaryLine);
+        Assert.Equal("Propietario", vm.RoleLabel);
+    }
+
+    [Fact]
+    public async Task LoadIdentityAsync_ForAnAdmin_NeverCallsPerfil()
+    {
+        var tokenStore = new FakeTokenStore();
+        await tokenStore.SaveTokenAsync(MakeToken("Admin", "admin"));
+        var api = new FakeTenantApiClient();
+        var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
+
+        await vm.LoadIdentityAsync();
+
+        Assert.Equal(0, api.GetPerfilCallCount);
+        Assert.Equal("admin", vm.PrimaryLine);
+        Assert.Equal("Administración", vm.RoleLabel);
+        Assert.Equal("Administración", vm.SecondaryLine);
+        Assert.Equal("AD", vm.Initials);
+    }
+
+    [Fact]
+    public async Task LoadIdentityAsync_WithNoToken_LeavesEmptyLines()
+    {
+        var api = new FakeTenantApiClient();
+        var vm = new AccountViewModel(new FakeTokenStore(), new FakeBiometricCredentialStore(), api);
+
+        await vm.LoadIdentityAsync();
+
+        Assert.Equal(0, api.GetPerfilCallCount);
+        Assert.Equal(string.Empty, vm.PrimaryLine);
+        Assert.Equal(string.Empty, vm.RoleLabel);
     }
 }

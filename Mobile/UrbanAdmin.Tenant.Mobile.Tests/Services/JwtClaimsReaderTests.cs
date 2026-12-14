@@ -73,4 +73,28 @@ public class JwtClaimsReaderTests
 
         Assert.Null(role);
     }
+
+    // 034-ui-flow-polish US2: the Backend writes ClaimTypes.Name with its full URI, like the role claim.
+    [Fact]
+    public void GetUsername_ReturnsTheNameClaim()
+    {
+        var token = MakeToken("""{"sub":"42","http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name":"owner502"}""");
+
+        Assert.Equal("owner502", JwtClaimsReader.GetUsername(token));
+    }
+
+    [Fact]
+    public void GetUsername_ReturnsNullWhenNameClaimIsMissing()
+    {
+        var token = MakeToken("""{"sub":"42","name":"short-key-is-not-it"}""");
+
+        Assert.Null(JwtClaimsReader.GetUsername(token));
+    }
+
+    [Fact]
+    public void GetUsername_ReturnsNullForAMalformedToken()
+    {
+        Assert.Null(JwtClaimsReader.GetUsername("not-a-jwt"));
+        Assert.Null(JwtClaimsReader.GetUsername("header.%%%.signature"));
+    }
 }
