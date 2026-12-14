@@ -1,0 +1,15 @@
+.confirm-dialog__message {
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+
+mat-dialog-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 44 px touch targets (Constitution VIII / FR-027). */
+.confirm-dialog__button {
+  min-height: 44px;
+  padding-inline: 20px;
+}

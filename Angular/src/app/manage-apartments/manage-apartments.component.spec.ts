@@ -7,6 +7,7 @@ import { of, map } from 'rxjs';
 import { ManageApartmentsComponent } from './manage-apartments.component';
 import { ApartmentsService } from '../shared/apartments.service';
 import { environment } from '../../environments/environment';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 describe('ManageApartmentsComponent', () => {
   let component: ManageApartmentsComponent;
@@ -122,12 +123,22 @@ describe('ManageApartmentsComponent', () => {
     expect(rows).toEqual(updatedApartments.map((a) => ({ id: a.id, number: a.name, owner: a.owner, ...CONTRACT_FIELDS })));
   });
 
-  it('deleteApartment asks for confirmation, then DELETEs and refreshes', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  // 034-ui-flow-polish US2 (FR-018): the in-app confirm dialog, never the browser's window.confirm.
+  it('deleteApartment asks in the app dialog, naming the apartment, then DELETEs and refreshes', () => {
+    const windowConfirm = vi.spyOn(window, 'confirm');
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
 
     component.deleteApartment({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
 
-    expect(confirmSpy).toHaveBeenCalled();
+    const [dialogComponent, config] = dialogOpen.mock.calls[0];
+    expect(dialogComponent).toBe(ConfirmDialogComponent);
+    expect(config.data).toEqual({
+      title: '¿Eliminar el apartamento 201?',
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+      cancelLabel: 'Cancelar',
+    });
+    expect(windowConfirm).not.toHaveBeenCalled();
     httpMock.expectOne(`${environment.apiUrl}/Apartment/2`).flush(null);
 
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
@@ -135,12 +146,16 @@ describe('ManageApartmentsComponent', () => {
     expect(component.apartments().length).toBe(2);
   });
 
-  it('deleteApartment does nothing when the confirmation is declined', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('deleteApartment does nothing when the confirmation is declined or dismissed', () => {
+    const windowConfirm = vi.spyOn(window, 'confirm');
+    dialogOpen.mockReturnValueOnce({ afterClosed: () => of(false) });
+    dialogOpen.mockReturnValueOnce({ afterClosed: () => of(undefined) });
 
+    component.deleteApartment({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
     component.deleteApartment({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
 
     httpMock.expectNone(`${environment.apiUrl}/Apartment/2`);
+    expect(windowConfirm).not.toHaveBeenCalled();
   });
 
   it('renders an Estado column with each apartment\'s status', () => {
@@ -178,7 +193,7 @@ describe('ManageApartmentsComponent', () => {
 
   // 034-ui-flow-polish US1 FR-006: a reload after a change that fails keeps the table and says so.
   it('keeps the table and shows "No se pudo actualizar." when the reload after a delete fails', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
 
     component.deleteApartment({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
     httpMock.expectOne(`${environment.apiUrl}/Apartment/2`).flush(null);

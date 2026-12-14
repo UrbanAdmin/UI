@@ -14,6 +14,7 @@ import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { PageHeaderComponent } from '../shared/page-header/page-header.component';
+import { confirmAction, deleteRequest } from '../shared/confirm-dialog/confirm';
 
 @Component({
   selector: 'app-manage-apartments',
@@ -118,11 +119,15 @@ export class ManageApartmentsComponent {
       });
   }
 
+  /** 034-ui-flow-polish US2 (FR-018): the in-app confirmation, not window.confirm. */
   deleteApartment(apartment: Apartment): void {
-    if (!window.confirm(`¿Eliminar el apartamento ${apartment.number}?`)) {
-      return;
-    }
-    this.apartmentsService.deleteApartment(apartment.id).subscribe(() => this.refresh());
+    confirmAction(this.dialog, deleteRequest(`¿Eliminar el apartamento ${apartment.number}?`)).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      // afterClosed() emits outside NgZone (see openCreateDialog).
+      this.ngZone.run(() => this.apartmentsService.deleteApartment(apartment.id).subscribe(() => this.refresh()));
+    });
   }
 
   private refresh(): void {

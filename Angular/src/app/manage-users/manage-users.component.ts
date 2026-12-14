@@ -18,6 +18,7 @@ import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { PageHeaderComponent } from '../shared/page-header/page-header.component';
+import { confirmAction, deleteRequest } from '../shared/confirm-dialog/confirm';
 
 @Component({
   selector: 'app-manage-users',
@@ -122,15 +123,21 @@ export class ManageUsersComponent {
       });
   }
 
+  /** 034-ui-flow-polish US2 (FR-018): the in-app confirmation, not window.confirm. */
   deleteUser(user: User): void {
-    if (!window.confirm(`¿Eliminar el usuario ${user.username}?`)) {
-      return;
-    }
-    this.deleteError.set(null);
-    this.usersService.deleteUser(user.id).subscribe({
-      next: () => this.refresh(),
-      error: (err: HttpErrorResponse) =>
-        this.deleteError.set(typeof err.error === 'string' ? err.error : 'No se pudo eliminar el usuario'),
+    confirmAction(this.dialog, deleteRequest(`¿Eliminar el usuario ${user.username}?`)).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      // afterClosed() emits outside NgZone (see openCreateDialog).
+      this.ngZone.run(() => {
+        this.deleteError.set(null);
+        this.usersService.deleteUser(user.id).subscribe({
+          next: () => this.refresh(),
+          error: (err: HttpErrorResponse) =>
+            this.deleteError.set(typeof err.error === 'string' ? err.error : 'No se pudo eliminar el usuario'),
+        });
+      });
     });
   }
 

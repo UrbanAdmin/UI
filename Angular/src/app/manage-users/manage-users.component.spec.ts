@@ -7,6 +7,7 @@ import { of, map } from 'rxjs';
 import { ManageUsersComponent } from './manage-users.component';
 import { UsersService } from '../shared/users.service';
 import { environment } from '../../environments/environment';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 describe('ManageUsersComponent', () => {
   let component: ManageUsersComponent;
@@ -119,11 +120,22 @@ describe('ManageUsersComponent', () => {
     expect(component.users()).toEqual(updatedUsers);
   });
 
-  it('deleteUser asks for confirmation, then DELETEs and refreshes', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  // 034-ui-flow-polish US2 (FR-018): the in-app confirm dialog, never the browser's window.confirm.
+  it('deleteUser asks in the app dialog, naming the user, then DELETEs and refreshes', () => {
+    const windowConfirm = vi.spyOn(window, 'confirm');
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
 
     component.deleteUser(MOCK_USERS[1]);
 
+    const [dialogComponent, config] = dialogOpen.mock.calls[0];
+    expect(dialogComponent).toBe(ConfirmDialogComponent);
+    expect(config.data).toEqual({
+      title: `¿Eliminar el usuario ${MOCK_USERS[1].username}?`,
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+      cancelLabel: 'Cancelar',
+    });
+    expect(windowConfirm).not.toHaveBeenCalled();
     httpMock.expectOne(`${environment.apiUrl}/User/2`).flush(null);
 
     httpMock.expectOne(USERS_URL).flush(MOCK_USERS);
@@ -131,16 +143,20 @@ describe('ManageUsersComponent', () => {
     expect(component.users().length).toBe(2);
   });
 
-  it('deleteUser does nothing when the confirmation is declined', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('deleteUser does nothing when the confirmation is declined or dismissed', () => {
+    const windowConfirm = vi.spyOn(window, 'confirm');
+    dialogOpen.mockReturnValueOnce({ afterClosed: () => of(false) });
+    dialogOpen.mockReturnValueOnce({ afterClosed: () => of(undefined) });
 
+    component.deleteUser(MOCK_USERS[1]);
     component.deleteUser(MOCK_USERS[1]);
 
     httpMock.expectNone(`${environment.apiUrl}/User/2`);
+    expect(windowConfirm).not.toHaveBeenCalled();
   });
 
   it('deleteUser surfaces the backend error (e.g. deleting your own account) instead of failing silently', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
 
     component.deleteUser(MOCK_USERS[0]);
 
@@ -151,7 +167,7 @@ describe('ManageUsersComponent', () => {
 
   // 034-ui-flow-polish US1 FR-006: a reload after a change that fails keeps the table and says so.
   it('keeps the table and shows "No se pudo actualizar." when the reload after a delete fails', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
 
     component.deleteUser(MOCK_USERS[1]);
     httpMock.expectOne(`${environment.apiUrl}/User/2`).flush(null);

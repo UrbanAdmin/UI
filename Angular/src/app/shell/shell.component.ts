@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { AsyncPipe } from '@angular/common';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,6 +12,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AuthService } from '../auth.service';
 import { BrandMarkComponent } from '../shared/brand-mark/brand-mark.component';
+import { LOGOUT_REQUEST, confirmAction } from '../shared/confirm-dialog/confirm';
 
 interface NavLink {
   path: string;
@@ -53,6 +55,8 @@ export class ShellComponent {
     private breakpointObserver: BreakpointObserver,
     private authService: AuthService,
     private router: Router,
+    private dialog: MatDialog,
+    private ngZone: NgZone,
   ) {
     this.isMobile$ = this.breakpointObserver
       .observe(Breakpoints.Handset)
@@ -67,9 +71,18 @@ export class ShellComponent {
     return this.authService.isAdmin();
   }
 
+  /** 034-ui-flow-polish US2 (FR-018): asks first, with the mobile app's words. */
   logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    confirmAction(this.dialog, LOGOUT_REQUEST).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      // afterClosed() can emit outside the zone (see manage-apartments); navigate inside it.
+      this.ngZone.run(() => {
+        this.authService.logout();
+        this.router.navigate(['/login']);
+      });
+    });
   }
 
   closeIfOver(sidenav: MatSidenav): void {
