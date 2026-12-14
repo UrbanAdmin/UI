@@ -24,7 +24,10 @@ describe('UtilitiesService', () => {
   });
 
   it('returns the existing utility without POSTing when the name already exists', () => {
-    const existing: UtilityDto[] = [{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }];
+    const existing: UtilityDto[] = [
+      { id: 1, name: 'Agua' },
+      { id: 2, name: 'Luz' },
+    ];
     let result: UtilityDto | undefined;
 
     service.getOrCreateUtility('Agua').subscribe((u) => (result = u));
@@ -44,7 +47,10 @@ describe('UtilitiesService', () => {
     expect(postReq.request.body).toEqual({ name: 'Internet' });
     postReq.flush({ id: 0, name: 'Internet' });
 
-    httpMock.expectOne(utilitiesUrl).flush([{ id: 1, name: 'Agua' }, { id: 4, name: 'Internet' }]);
+    httpMock.expectOne(utilitiesUrl).flush([
+      { id: 1, name: 'Agua' },
+      { id: 4, name: 'Internet' },
+    ]);
 
     expect(result).toEqual({ id: 4, name: 'Internet' });
   });

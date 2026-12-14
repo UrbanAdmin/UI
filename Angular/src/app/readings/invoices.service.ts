@@ -17,7 +17,9 @@ export class InvoicesService {
 
   private fetchAll(): Observable<InvoiceDto[]> {
     if (!this.cache$) {
-      this.cache$ = this.http.get<InvoiceDto[]>(`${environment.apiUrl}/Invoices`).pipe(shareReplay(1));
+      this.cache$ = this.http
+        .get<InvoiceDto[]>(`${environment.apiUrl}/Invoices`)
+        .pipe(shareReplay(1));
     }
     return this.cache$;
   }
@@ -37,14 +39,21 @@ export class InvoicesService {
         if (existing) {
           return of(existing);
         }
-        const write: InvoiceWrite = { Total_counter: '', Total: '', Date_id: dateId, Utility_id: utilityId };
+        const write: InvoiceWrite = {
+          Total_counter: '',
+          Total: '',
+          Date_id: dateId,
+          Utility_id: utilityId,
+        };
         return this.http.post(`${environment.apiUrl}/Invoices`, write).pipe(
           tap(() => (this.cache$ = null)),
           switchMap(() => this.fetchAll()),
           switchMap((refreshed) => {
             const created = refreshed.find((i) => i.utilityId === utilityId && i.dateId === dateId);
             if (!created) {
-              throw new Error(`Failed to create placeholder Invoice for utility ${utilityId}, date ${dateId}`);
+              throw new Error(
+                `Failed to create placeholder Invoice for utility ${utilityId}, date ${dateId}`,
+              );
             }
             return of(created);
           }),
@@ -59,7 +68,12 @@ export class InvoicesService {
   setTotal(utilityId: number, dateId: number, total: string): Observable<number> {
     return this.getOrCreateInvoice(utilityId, dateId).pipe(
       switchMap((invoice) => {
-        const write: InvoiceWrite = { Total_counter: invoice.totalCounter, Total: total, Date_id: dateId, Utility_id: utilityId };
+        const write: InvoiceWrite = {
+          Total_counter: invoice.totalCounter,
+          Total: total,
+          Date_id: dateId,
+          Utility_id: utilityId,
+        };
         return this.http.put(`${environment.apiUrl}/Invoice/${invoice.id}`, write).pipe(
           tap(() => (this.cache$ = null)),
           map(() => invoice.id),
@@ -73,13 +87,18 @@ export class InvoicesService {
   ocrPreviewTotal(file: File): Observable<{ suggestedTotal: string | null }> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{ suggestedTotal: string | null }>(`${environment.apiUrl}/Invoices/OcrPreview`, formData);
+    return this.http.post<{ suggestedTotal: string | null }>(
+      `${environment.apiUrl}/Invoices/OcrPreview`,
+      formData,
+    );
   }
 
   uploadReceipt(invoiceId: number, file: File): Observable<void> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post(`${environment.apiUrl}/Invoice/${invoiceId}/Receipt`, formData).pipe(map(() => undefined));
+    return this.http
+      .post(`${environment.apiUrl}/Invoice/${invoiceId}/Receipt`, formData)
+      .pipe(map(() => undefined));
   }
 
   clearCache(): void {

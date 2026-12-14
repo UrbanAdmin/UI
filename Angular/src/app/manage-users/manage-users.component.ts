@@ -1,4 +1,12 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, NgZone, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  NgZone,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -78,7 +86,9 @@ export class ManageUsersComponent {
       .subscribe({ next: (state) => this.state.set(state), error: () => undefined });
   }
 
-  private readonly apartments = toSignal(this.apartmentsService.getApartments(), { initialValue: [] as Apartment[] });
+  private readonly apartments = toSignal(this.apartmentsService.getApartments(), {
+    initialValue: [] as Apartment[],
+  });
 
   roleLabel(role: string): string {
     return role === 'Admin' ? 'Administrador' : 'Arrendatario';
@@ -125,20 +135,24 @@ export class ManageUsersComponent {
 
   /** 034-ui-flow-polish US2 (FR-018): the in-app confirmation, not window.confirm. */
   deleteUser(user: User): void {
-    confirmAction(this.dialog, deleteRequest(`¿Eliminar el usuario ${user.username}?`)).subscribe((confirmed) => {
-      if (!confirmed) {
-        return;
-      }
-      // afterClosed() emits outside NgZone (see openCreateDialog).
-      this.ngZone.run(() => {
-        this.deleteError.set(null);
-        this.usersService.deleteUser(user.id).subscribe({
-          next: () => this.refresh(),
-          error: (err: HttpErrorResponse) =>
-            this.deleteError.set(typeof err.error === 'string' ? err.error : 'No se pudo eliminar el usuario'),
+    confirmAction(this.dialog, deleteRequest(`¿Eliminar el usuario ${user.username}?`)).subscribe(
+      (confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        // afterClosed() emits outside NgZone (see openCreateDialog).
+        this.ngZone.run(() => {
+          this.deleteError.set(null);
+          this.usersService.deleteUser(user.id).subscribe({
+            next: () => this.refresh(),
+            error: (err: HttpErrorResponse) =>
+              this.deleteError.set(
+                typeof err.error === 'string' ? err.error : 'No se pudo eliminar el usuario',
+              ),
+          });
         });
-      });
-    });
+      },
+    );
   }
 
   private refresh(): void {

@@ -91,19 +91,17 @@ describe('ApartmentsService', () => {
 
     let result: unknown[] | undefined;
     service.getApartments().subscribe((apartments) => (result = apartments));
-    httpMock
-      .expectOne(`${environment.apiUrl}/Apartments`)
-      .flush([
-        {
-          id: 7,
-          name: '501',
-          owner: 'Nueva',
-          contractStartDate: null,
-          hasContract: false,
-          contractFileName: null,
-          status: 'Arrendado',
-        },
-      ]);
+    httpMock.expectOne(`${environment.apiUrl}/Apartments`).flush([
+      {
+        id: 7,
+        name: '501',
+        owner: 'Nueva',
+        contractStartDate: null,
+        hasContract: false,
+        contractFileName: null,
+        status: 'Arrendado',
+      },
+    ]);
 
     expect(result).toEqual([
       {
@@ -125,8 +123,20 @@ describe('ApartmentsService', () => {
     service.updateApartment(3, '301', 'Oscar', null, 'Arrendado').subscribe();
     const putReq = httpMock.expectOne(`${environment.apiUrl}/Apartment/3`);
     expect(putReq.request.method).toBe('PUT');
-    expect(putReq.request.body).toEqual({ Name: '301', Owner: 'Oscar', ContractStartDate: null, Status: 'Arrendado' });
-    putReq.flush({ id: 3, name: '301', owner: 'Oscar', contractStartDate: null, hasContract: false, contractFileName: null });
+    expect(putReq.request.body).toEqual({
+      Name: '301',
+      Owner: 'Oscar',
+      ContractStartDate: null,
+      Status: 'Arrendado',
+    });
+    putReq.flush({
+      id: 3,
+      name: '301',
+      owner: 'Oscar',
+      contractStartDate: null,
+      hasContract: false,
+      contractFileName: null,
+    });
 
     service.getApartments().subscribe();
     httpMock.expectOne(`${environment.apiUrl}/Apartments`).flush([]);
@@ -168,7 +178,12 @@ describe('ApartmentsService', () => {
         id: 1,
         name: '101',
         owner: 'Daniel',
-        ...({ contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' }),
+        ...{
+          contractStartDate: null,
+          hasContract: false,
+          contractFileName: null,
+          status: 'Arrendado',
+        },
       },
     ]);
 

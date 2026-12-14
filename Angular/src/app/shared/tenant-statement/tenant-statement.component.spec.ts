@@ -12,7 +12,9 @@ describe('TenantStatementComponent', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TenantStatementComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [TenantStatementComponent],
+    }).compileComponents();
   });
 
   it('ready: renders the total, every breakdown line, both readings, consumo with unit and %', () => {
@@ -33,15 +35,21 @@ describe('TenantStatementComponent', () => {
     });
 
     const text = fixture.nativeElement.textContent;
-    expect(fixture.nativeElement.querySelector('[data-testid="statement-total"]').textContent).toContain('7.400');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="statement-total"]').textContent,
+    ).toContain('7.400');
     expect(text).toContain('Costo variable');
     expect(text).toContain('6.595');
     expect(text).toContain('Cargo fijo');
     expect(text).toContain('726');
     expect(text).toContain('292,157');
     expect(text).toContain('295,851');
-    expect(fixture.nativeElement.querySelector('[data-testid="statement-consumo"]').textContent).toContain('3,694 m³');
-    expect(fixture.nativeElement.querySelector('[data-testid="statement-percentage"]').textContent).toContain('10,79%');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="statement-consumo"]').textContent,
+    ).toContain('3,694 m³');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="statement-percentage"]').textContent,
+    ).toContain('10,79%');
     expect(text).toContain('Apto 201 · hilda · Arrendado');
   });
 
@@ -92,7 +100,9 @@ describe('TenantStatementComponent', () => {
 
     const text: string = fixture.nativeElement.textContent;
     expect(text).toContain('Pendiente del recibo');
-    expect(fixture.nativeElement.querySelector('[data-testid="statement-consumo"]').textContent).toContain('3,694 m³');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="statement-consumo"]').textContent,
+    ).toContain('3,694 m³');
     expect(text).toContain('292,157');
     expect(text).toContain('295,851');
     expect(fixture.nativeElement.querySelector('[data-testid="statement-total"]')).toBeNull();

@@ -44,7 +44,9 @@ describe('ActiveNotificationsService', () => {
     // Contract due on the 1st: overdue for every "today" past the 1st of the month -
     // and correctly 'due-today', not 'overdue', on the 1st itself.
     const overdueContract = new Date(2020, 0, 1).toISOString();
-    const apartmentsWithContract = [{ id: 1, name: '101', owner: 'TBD', contractStartDate: overdueContract }];
+    const apartmentsWithContract = [
+      { id: 1, name: '101', owner: 'TBD', contractStartDate: overdueContract },
+    ];
     const expectedStatus = today.getDate() === 1 ? 'due-today' : 'overdue';
     let result: { service: string; status: string }[] | undefined;
 

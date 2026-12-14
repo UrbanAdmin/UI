@@ -13,7 +13,11 @@ import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-i
 import { StatusChipComponent } from '../shared/status-chip/status-chip.component';
 import { PageHeaderComponent } from '../shared/page-header/page-header.component';
 
-type ActiveNotification = ServicePayment & { status: NotificationStatus; month: number; year: number };
+type ActiveNotification = ServicePayment & {
+  status: NotificationStatus;
+  month: number;
+  year: number;
+};
 
 interface PeriodGroup {
   month: number;
@@ -113,7 +117,9 @@ export class NotificationsComponent {
           worstStatus: notification.status,
         };
         byApartment.set(notification.apartment, apartmentGroup);
-      } else if (STATUS_SEVERITY[notification.status] < STATUS_SEVERITY[apartmentGroup.worstStatus]) {
+      } else if (
+        STATUS_SEVERITY[notification.status] < STATUS_SEVERITY[apartmentGroup.worstStatus]
+      ) {
         apartmentGroup.worstStatus = notification.status;
       }
 

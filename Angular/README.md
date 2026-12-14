@@ -44,7 +44,7 @@ Two roles, mirrored from the backend JWT's role/`ApartmentId` claims (`AuthServi
 src/app/
   shell/               Top-level layout + navigation
   home/                Landing page / quick-access cards
-  login/                
+  login/
   payments/            Pagos — paid status, amount, deadlines
   counter-utilities/    Lecturas — meter readings
   notifications/        Vencimientos/notifications + shared domain models (ServiceName, PaymentStatus, Deadline...)

@@ -16,7 +16,12 @@ describe('ManageApartmentsComponent', () => {
   let dialogOpen: ReturnType<typeof vi.fn>;
 
   const APARTMENTS_URL = `${environment.apiUrl}/Apartments`;
-  const CONTRACT_FIELDS = { contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' as const };
+  const CONTRACT_FIELDS = {
+    contractStartDate: null,
+    hasContract: false,
+    contractFileName: null,
+    status: 'Arrendado' as const,
+  };
   const MOCK_APARTMENTS = [
     { id: 1, name: '101', owner: 'Eduardo', ...CONTRACT_FIELDS },
     { id: 2, name: '201', owner: 'Hilda', ...CONTRACT_FIELDS },
@@ -104,7 +109,8 @@ describe('ManageApartmentsComponent', () => {
     // can't, since they never leave the zone in the first place.
     const apartmentsService = TestBed.inject(ApartmentsService);
     dialogOpen.mockReturnValue({
-      afterClosed: () => apartmentsService.createApartment('303', 'Nueva', null, 'Arrendado').pipe(map(() => true)),
+      afterClosed: () =>
+        apartmentsService.createApartment('303', 'Nueva', null, 'Arrendado').pipe(map(() => true)),
     });
 
     component.openCreateDialog();
@@ -114,13 +120,23 @@ describe('ManageApartmentsComponent', () => {
     postReq.flush({ success: true });
     fixture.detectChanges();
 
-    const updatedApartments = [...MOCK_APARTMENTS, { id: 3, name: '303', owner: 'Nueva', ...CONTRACT_FIELDS }];
+    const updatedApartments = [
+      ...MOCK_APARTMENTS,
+      { id: 3, name: '303', owner: 'Nueva', ...CONTRACT_FIELDS },
+    ];
     const getReq = httpMock.expectOne(APARTMENTS_URL);
     expect(getReq.request.method).toBe('GET');
     getReq.flush(updatedApartments);
 
     const rows = component.apartments();
-    expect(rows).toEqual(updatedApartments.map((a) => ({ id: a.id, number: a.name, owner: a.owner, ...CONTRACT_FIELDS })));
+    expect(rows).toEqual(
+      updatedApartments.map((a) => ({
+        id: a.id,
+        number: a.name,
+        owner: a.owner,
+        ...CONTRACT_FIELDS,
+      })),
+    );
   });
 
   // 034-ui-flow-polish US2 (FR-018): the in-app confirm dialog, never the browser's window.confirm.
@@ -158,12 +174,12 @@ describe('ManageApartmentsComponent', () => {
     expect(windowConfirm).not.toHaveBeenCalled();
   });
 
-  it('renders an Estado column with each apartment\'s status', () => {
+  it("renders an Estado column with each apartment's status", () => {
     fixture.detectChanges();
 
-    const cells: string[] = Array.from(fixture.nativeElement.querySelectorAll('td.mat-column-status')).map(
-      (el) => (el as HTMLElement).textContent?.trim() ?? '',
-    );
+    const cells: string[] = Array.from(
+      fixture.nativeElement.querySelectorAll('td.mat-column-status'),
+    ).map((el) => (el as HTMLElement).textContent?.trim() ?? '');
 
     expect(cells).toEqual(['Arrendado', 'Arrendado']);
   });
@@ -171,7 +187,17 @@ describe('ManageApartmentsComponent', () => {
   it('shows "Sin arrendatario" instead of a blank Owner cell for a vacant apartment with no owner', () => {
     component.state.set({
       status: 'ready',
-      data: [{ id: 4, number: '401', owner: '', contractStartDate: null, hasContract: false, contractFileName: null, status: 'No arrendado' }],
+      data: [
+        {
+          id: 4,
+          number: '401',
+          owner: '',
+          contractStartDate: null,
+          hasContract: false,
+          contractFileName: null,
+          status: 'No arrendado',
+        },
+      ],
     });
     fixture.detectChanges();
 
@@ -244,15 +270,27 @@ describe('ManageApartmentsComponent when the load fails', () => {
   });
 
   it('Reintentar re-requests and shows the data; a second click while it runs does not request again', () => {
-    const button = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"] button') as HTMLButtonElement;
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="alert"] button',
+    ) as HTMLButtonElement;
     button.click();
     fixture.componentInstance.retry();
 
     httpMock.expectOne(APARTMENTS_URL).flush([
-      { id: 1, name: '101', owner: 'Eduardo', contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' },
+      {
+        id: 1,
+        name: '101',
+        owner: 'Eduardo',
+        contractStartDate: null,
+        hasContract: false,
+        contractFileName: null,
+        status: 'Arrendado',
+      },
     ]);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(1);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(
+      1,
+    );
   });
 });

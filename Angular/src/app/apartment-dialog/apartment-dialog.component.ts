@@ -53,7 +53,9 @@ export class ApartmentDialogComponent {
     this.number = data.apartment?.number ?? '';
     this.owner = data.apartment?.owner ?? '';
     this.status = data.apartment?.status ?? 'Arrendado';
-    this.contractStartDate = data.apartment?.contractStartDate ? new Date(data.apartment.contractStartDate) : null;
+    this.contractStartDate = data.apartment?.contractStartDate
+      ? new Date(data.apartment.contractStartDate)
+      : null;
   }
 
   get isEdit(): boolean {
@@ -90,15 +92,30 @@ export class ApartmentDialogComponent {
   save(): void {
     this.saveError.set(null);
     const existing = this.data.apartment;
-    const contractStartDateIso = this.contractStartDate ? this.contractStartDate.toISOString() : null;
+    const contractStartDateIso = this.contractStartDate
+      ? this.contractStartDate.toISOString()
+      : null;
     const request$ = existing
-      ? this.apartmentsService.updateApartment(existing.id, this.number, this.owner, contractStartDateIso, this.status)
-      : this.apartmentsService.createApartment(this.number, this.owner, contractStartDateIso, this.status);
+      ? this.apartmentsService.updateApartment(
+          existing.id,
+          this.number,
+          this.owner,
+          contractStartDateIso,
+          this.status,
+        )
+      : this.apartmentsService.createApartment(
+          this.number,
+          this.owner,
+          contractStartDateIso,
+          this.status,
+        );
 
     request$.pipe(switchMap(() => this.uploadFileIfSelected(existing))).subscribe({
       next: () => this.dialogRef.close(true),
       error: (err: HttpErrorResponse) => {
-        this.saveError.set(typeof err.error === 'string' ? err.error : 'No se pudo guardar el apartamento');
+        this.saveError.set(
+          typeof err.error === 'string' ? err.error : 'No se pudo guardar el apartamento',
+        );
       },
     });
   }

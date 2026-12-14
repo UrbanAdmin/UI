@@ -125,9 +125,12 @@ export class HomeComponent {
   // i.e. exactly what the Notificaciones screen itself lists. For an
   // ApartmentOwner it already comes back scoped to just their apartment
   // (server-side), same call as Admin.
-  private readonly activeNotifications = toSignal(this.activeNotificationsService.getActiveNotifications(), {
-    initialValue: [],
-  });
+  private readonly activeNotifications = toSignal(
+    this.activeNotificationsService.getActiveNotifications(),
+    {
+      initialValue: [],
+    },
+  );
 
   // toSignal (not the async pipe) so the template can compare the count to
   // 0 directly - `@if (obs$ | async; as x)` treats a resolved value of 0
@@ -169,8 +172,12 @@ export class HomeComponent {
 
   /** Admin hero ("Cartera vencida"): apartments are "al día" when they have
    *  zero active (unpaid, due-or-past-due) notifications of any service. */
-  readonly apartmentsPendientes = computed(() => new Set(this.activeNotifications().map((n) => n.apartmentId)).size);
-  readonly apartmentsAlDia = computed(() => Math.max(0, this.totalApartments() - this.apartmentsPendientes()));
+  readonly apartmentsPendientes = computed(
+    () => new Set(this.activeNotifications().map((n) => n.apartmentId)).size,
+  );
+  readonly apartmentsAlDia = computed(() =>
+    Math.max(0, this.totalApartments() - this.apartmentsPendientes()),
+  );
   readonly carteraVencida = computed(() =>
     this.activeNotifications()
       .filter((n) => n.status === 'overdue')
@@ -194,7 +201,10 @@ export class HomeComponent {
     if (rows.length === 0) {
       return null;
     }
-    return rows.reduce((earliest, n) => (n.dueDate < earliest ? n.dueDate : earliest), rows[0].dueDate);
+    return rows.reduce(
+      (earliest, n) => (n.dueDate < earliest ? n.dueDate : earliest),
+      rows[0].dueDate,
+    );
   });
 
   // "Tus conceptos del mes" (owner): every tracked service's row for the
@@ -212,7 +222,11 @@ export class HomeComponent {
         forkJoin(
           TRACKED_SERVICES.map((service) => {
             const now = new Date();
-            return this.ownerPaymentsService.getOwnerPayments(service, now.getMonth() + 1, now.getFullYear());
+            return this.ownerPaymentsService.getOwnerPayments(
+              service,
+              now.getMonth() + 1,
+              now.getFullYear(),
+            );
           }),
         ).pipe(
           map((groups): CarteraRow[] => groups.flat()),
@@ -231,7 +245,12 @@ export class HomeComponent {
   private readonly carteraState = toSignal(
     this.isAdmin
       ? this.carteraReload$.pipe(
-          switchMap(() => this.carteraService.getCartera().pipe(toLoadState<CarteraDto>(), catchError(() => EMPTY))),
+          switchMap(() =>
+            this.carteraService.getCartera().pipe(
+              toLoadState<CarteraDto>(),
+              catchError(() => EMPTY),
+            ),
+          ),
         )
       : of<LoadState<CarteraDto | null>>({ status: 'ready', data: null }),
     { initialValue: { status: 'loading' } as LoadState<CarteraDto | null> },
@@ -239,7 +258,9 @@ export class HomeComponent {
   private readonly carteraData = computed(() => shownData(this.carteraState()) ?? null);
 
   /** The load state of the table this role sees: "Cartera del mes" (admin) or "Tus conceptos del mes" (tenant). */
-  readonly sectionState = computed(() => (this.isAdmin ? this.carteraState().status : this.conceptosState().status));
+  readonly sectionState = computed(() =>
+    this.isAdmin ? this.carteraState().status : this.conceptosState().status,
+  );
 
   /** "Reintentar": loads the role's table again; ignored while a request runs (FR-007). */
   retry(): void {

@@ -12,7 +12,12 @@ describe('ApartmentDialogComponent', () => {
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let httpMock: HttpTestingController;
 
-  const CONTRACT_FIELDS = { contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' as const };
+  const CONTRACT_FIELDS = {
+    contractStartDate: null,
+    hasContract: false,
+    contractFileName: null,
+    status: 'Arrendado' as const,
+  };
 
   function setup(data: ApartmentDialogData) {
     dialogRef = { close: vi.fn() };
@@ -77,7 +82,9 @@ describe('ApartmentDialogComponent', () => {
     component.number = '501';
     fixture.detectChanges();
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[mat-raised-button]');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[mat-raised-button]',
+    );
     expect(button.disabled).toBe(true);
   });
 
@@ -87,7 +94,9 @@ describe('ApartmentDialogComponent', () => {
     component.status = 'No arrendado';
     fixture.detectChanges();
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[mat-raised-button]');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[mat-raised-button]',
+    );
     expect(button.disabled).toBe(false);
   });
 
@@ -138,7 +147,12 @@ describe('ApartmentDialogComponent', () => {
 
     const req = httpMock.expectOne(`${environment.apiUrl}/Apartment/3`);
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ Name: '301', Owner: 'Nuevo Dueño', ContractStartDate: null, Status: 'Arrendado' });
+    expect(req.request.body).toEqual({
+      Name: '301',
+      Owner: 'Nuevo Dueño',
+      ContractStartDate: null,
+      Status: 'Arrendado',
+    });
     req.flush({ id: 3, name: '301', owner: 'Nuevo Dueño', ...CONTRACT_FIELDS });
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
@@ -149,7 +163,9 @@ describe('ApartmentDialogComponent', () => {
 
     component.save();
 
-    httpMock.expectOne(`${environment.apiUrl}/Apartment/3`).flush({ id: 3, name: '301', owner: 'Oscar', ...CONTRACT_FIELDS });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Apartment/3`)
+      .flush({ id: 3, name: '301', owner: 'Oscar', ...CONTRACT_FIELDS });
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
@@ -161,7 +177,9 @@ describe('ApartmentDialogComponent', () => {
 
     component.save();
 
-    httpMock.expectOne(`${environment.apiUrl}/Apartment/3`).flush({ id: 3, name: '301', owner: 'Oscar', ...CONTRACT_FIELDS });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Apartment/3`)
+      .flush({ id: 3, name: '301', owner: 'Oscar', ...CONTRACT_FIELDS });
     const uploadReq = httpMock.expectOne(`${environment.apiUrl}/Apartments/3/Contract`);
     expect(uploadReq.request.method).toBe('POST');
     expect(uploadReq.request.body instanceof FormData).toBe(true);

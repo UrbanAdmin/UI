@@ -45,8 +45,13 @@ public class LecturasViewModelTests
         {
             Lecturas = new LecturasModel
             {
-                State = "ready", Unit = "m³", PreviousReading = "0", CurrentReading = "30",
-                Consumption = "30", Percentage = "1", Total = "300",
+                State = "ready",
+                Unit = "m³",
+                PreviousReading = "0",
+                CurrentReading = "30",
+                Consumption = "30",
+                Percentage = "1",
+                Total = "300",
                 Breakdown = [new LecturasBreakdownLineModel { Label = "Costo variable", Value = "300" }],
             },
         };

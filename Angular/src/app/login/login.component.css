@@ -78,9 +78,15 @@
   border-radius: var(--radius-pill);
   background: var(--color-accent-2-400);
 }
-.preview-bar--half { max-width: 55%; }
-.preview-bar--low { max-width: 30%; }
-.preview-bar--overdue { background: var(--color-accent); }
+.preview-bar--half {
+  max-width: 55%;
+}
+.preview-bar--low {
+  max-width: 30%;
+}
+.preview-bar--overdue {
+  background: var(--color-accent);
+}
 .preview-label {
   flex: none;
   font-size: 12px;
@@ -99,9 +105,18 @@
   font-size: 11px;
   font-weight: 700;
 }
-.preview-chip--paid { background: var(--color-accent-2-200); color: var(--color-accent-2-700); }
-.preview-chip--soon { background: var(--color-accent-200); color: var(--color-accent-700); }
-.preview-chip--overdue { background: var(--color-accent); color: var(--color-accent-100); }
+.preview-chip--paid {
+  background: var(--color-accent-2-200);
+  color: var(--color-accent-2-700);
+}
+.preview-chip--soon {
+  background: var(--color-accent-200);
+  color: var(--color-accent-700);
+}
+.preview-chip--overdue {
+  background: var(--color-accent);
+  color: var(--color-accent-100);
+}
 
 /* Right form panel. */
 .login-form-pane {

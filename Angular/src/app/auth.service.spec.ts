@@ -49,7 +49,11 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), ...cacheClearingServiceProviders()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        ...cacheClearingServiceProviders(),
+      ],
     });
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);

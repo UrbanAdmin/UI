@@ -6,17 +6,32 @@ import { ReceiptCardComponent } from './receipt-card.component';
 import { ReadingsService } from '../../readings/readings.service';
 import { environment } from '../../../environments/environment';
 
-const MOCK_UTILITIES = [{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }];
+const MOCK_UTILITIES = [
+  { id: 1, name: 'Agua' },
+  { id: 2, name: 'Luz' },
+];
 
 const MONTH_NAMES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 const NOW = new Date();
 const CURRENT_MONTH = NOW.getMonth() + 1;
 const CURRENT_YEAR = NOW.getFullYear();
 const DATE_ID = 5;
-const MOCK_DATES = [{ id: DATE_ID, month: MONTH_NAMES[CURRENT_MONTH - 1], year: String(CURRENT_YEAR) }];
+const MOCK_DATES = [
+  { id: DATE_ID, month: MONTH_NAMES[CURRENT_MONTH - 1], year: String(CURRENT_YEAR) },
+];
 
 describe('ReceiptCardComponent', () => {
   let component: ReceiptCardComponent;
@@ -24,8 +39,23 @@ describe('ReceiptCardComponent', () => {
   let httpMock: HttpTestingController;
 
   async function setup(
-    invoices: { id: number; totalCounter: string; total: string; dateId: number; utilityId: number }[] = [],
-    counterUtilities: { id: number; apartmentId: number; utilityId: number; dateId: number; invoiceId: number; counter: string; difference: string; fee: string }[] = [],
+    invoices: {
+      id: number;
+      totalCounter: string;
+      total: string;
+      dateId: number;
+      utilityId: number;
+    }[] = [],
+    counterUtilities: {
+      id: number;
+      apartmentId: number;
+      utilityId: number;
+      dateId: number;
+      invoiceId: number;
+      counter: string;
+      difference: string;
+      fee: string;
+    }[] = [],
     service: 'Agua' | 'Luz' = 'Agua',
     month = CURRENT_MONTH,
     year = CURRENT_YEAR,
@@ -80,12 +110,42 @@ describe('ReceiptCardComponent', () => {
     expect(component.receiptTotal).toBe('437590');
   });
 
-  it('computes Consumo total as the sum of every apartment\'s Difference for the given Servicio/Mes/Año', async () => {
-    await setup([], [
-      { id: 1, apartmentId: 1, utilityId: 1, dateId: DATE_ID, invoiceId: 5, counter: '1520', difference: '11829', fee: '437590' },
-      { id: 2, apartmentId: 2, utilityId: 1, dateId: DATE_ID, invoiceId: 5, counter: '900', difference: '500', fee: '0' },
-      { id: 3, apartmentId: 1, utilityId: 2, dateId: DATE_ID, invoiceId: 6, counter: '200', difference: '20', fee: '0' }, // different Servicio
-    ]);
+  it("computes Consumo total as the sum of every apartment's Difference for the given Servicio/Mes/Año", async () => {
+    await setup(
+      [],
+      [
+        {
+          id: 1,
+          apartmentId: 1,
+          utilityId: 1,
+          dateId: DATE_ID,
+          invoiceId: 5,
+          counter: '1520',
+          difference: '11829',
+          fee: '437590',
+        },
+        {
+          id: 2,
+          apartmentId: 2,
+          utilityId: 1,
+          dateId: DATE_ID,
+          invoiceId: 5,
+          counter: '900',
+          difference: '500',
+          fee: '0',
+        },
+        {
+          id: 3,
+          apartmentId: 1,
+          utilityId: 2,
+          dateId: DATE_ID,
+          invoiceId: 6,
+          counter: '200',
+          difference: '20',
+          fee: '0',
+        }, // different Servicio
+      ],
+    );
 
     expect(component.consumoTotal).toBe(12329);
     expect(component.consumoTotalFormatted).toContain('m³');
@@ -98,8 +158,26 @@ describe('ReceiptCardComponent', () => {
         { id: 8, totalCounter: '', total: '95000', dateId: DATE_ID, utilityId: 2 }, // Luz
       ],
       [
-        { id: 1, apartmentId: 1, utilityId: 1, dateId: DATE_ID, invoiceId: 5, counter: '1520', difference: '11829', fee: '437590' },
-        { id: 2, apartmentId: 1, utilityId: 2, dateId: DATE_ID, invoiceId: 8, counter: '200', difference: '20', fee: '95000' },
+        {
+          id: 1,
+          apartmentId: 1,
+          utilityId: 1,
+          dateId: DATE_ID,
+          invoiceId: 5,
+          counter: '1520',
+          difference: '11829',
+          fee: '437590',
+        },
+        {
+          id: 2,
+          apartmentId: 1,
+          utilityId: 2,
+          dateId: DATE_ID,
+          invoiceId: 8,
+          counter: '200',
+          difference: '20',
+          fee: '95000',
+        },
       ],
     );
     expect(component.receiptTotal).toBe('437590');
@@ -123,9 +201,18 @@ describe('ReceiptCardComponent', () => {
     TestBed.inject(ReadingsService).clearCache();
     component.reload();
 
-    httpMock
-      .expectOne(`${environment.apiUrl}/CounterUtilities`)
-      .flush([{ id: 1, apartmentId: 1, utilityId: 1, dateId: DATE_ID, invoiceId: 5, counter: '1520', difference: '11829', fee: '437590' }]);
+    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush([
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: DATE_ID,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '11829',
+        fee: '437590',
+      },
+    ]);
 
     expect(component.consumoTotal).toBe(11829);
   });
@@ -137,7 +224,9 @@ describe('ReceiptCardComponent', () => {
     component.onReceiptFileSelected({ target: { files: [file] } } as unknown as Event);
 
     expect(component.receiptFile).toBe(file);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices/OcrPreview`).flush({ suggestedTotal: '95000' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices/OcrPreview`)
+      .flush({ suggestedTotal: '95000' });
 
     expect(component.receiptTotal).toBe('95000');
   });
@@ -147,7 +236,9 @@ describe('ReceiptCardComponent', () => {
     const file = new File(['x'], 'recibo.pdf', { type: 'application/pdf' });
 
     component.onReceiptFileSelected({ target: { files: [file] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices/OcrPreview`).flush(null, { status: 500, statusText: 'Server Error' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices/OcrPreview`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(component.receiptTotal).toBeNull();
     expect(component.receiptOcrError()).toContain('No se pudo leer el recibo automáticamente');
@@ -157,12 +248,19 @@ describe('ReceiptCardComponent', () => {
     await setup([{ id: 5, totalCounter: '', total: '', dateId: DATE_ID, utilityId: 1 }]);
     const file = new File(['x'], 'recibo.pdf', { type: 'application/pdf' });
     component.onReceiptFileSelected({ target: { files: [file] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices/OcrPreview`).flush({ suggestedTotal: '95000' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices/OcrPreview`)
+      .flush({ suggestedTotal: '95000' });
 
     component.saveReceiptTotal();
 
     const putReq = httpMock.expectOne(`${environment.apiUrl}/Invoice/5`);
-    expect(putReq.request.body).toEqual({ Total_counter: '', Total: '95000', Date_id: DATE_ID, Utility_id: 1 });
+    expect(putReq.request.body).toEqual({
+      Total_counter: '',
+      Total: '95000',
+      Date_id: DATE_ID,
+      Utility_id: 1,
+    });
     putReq.flush({});
 
     const receiptReq = httpMock.expectOne(`${environment.apiUrl}/Invoice/5/Receipt`);

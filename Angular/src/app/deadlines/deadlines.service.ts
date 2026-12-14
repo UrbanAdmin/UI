@@ -18,7 +18,9 @@ export class DeadlinesService {
 
   private fetchDeadlines(): Observable<DeadlineDto[]> {
     if (!this.deadlinesCache$) {
-      this.deadlinesCache$ = this.http.get<DeadlineDto[]>(`${environment.apiUrl}/Deadlines`).pipe(shareReplay(1));
+      this.deadlinesCache$ = this.http
+        .get<DeadlineDto[]>(`${environment.apiUrl}/Deadlines`)
+        .pipe(shareReplay(1));
     }
     return this.deadlinesCache$;
   }
@@ -30,8 +32,15 @@ export class DeadlinesService {
     return this.fetchDeadlines();
   }
 
-  getDeadline(service: ServiceName, month: number, year: number): Observable<ServiceDeadline | undefined> {
-    return forkJoin([resolveUtilityDateIds(this.utilitiesService, this.datesService, service, month, year), this.fetchDeadlines()]).pipe(
+  getDeadline(
+    service: ServiceName,
+    month: number,
+    year: number,
+  ): Observable<ServiceDeadline | undefined> {
+    return forkJoin([
+      resolveUtilityDateIds(this.utilitiesService, this.datesService, service, month, year),
+      this.fetchDeadlines(),
+    ]).pipe(
       map(([{ utilityId, dateId }, deadlines]) => {
         const match = deadlines.find((d) => d.utilityId === utilityId && d.dateId === dateId);
         return match ? { service, month, year, dueDate: new Date(match.dueDate) } : undefined;
@@ -40,12 +49,24 @@ export class DeadlinesService {
   }
 
   setDeadline(service: ServiceName, month: number, year: number, dueDate: Date): Observable<void> {
-    return resolveUtilityDateIds(this.utilitiesService, this.datesService, service, month, year).pipe(
+    return resolveUtilityDateIds(
+      this.utilitiesService,
+      this.datesService,
+      service,
+      month,
+      year,
+    ).pipe(
       switchMap(({ utilityId, dateId }) =>
         this.fetchDeadlines().pipe(
           switchMap((deadlines) => {
-            const existing = deadlines.find((d) => d.utilityId === utilityId && d.dateId === dateId);
-            const write: DeadlineWrite = { Utility_Id: utilityId, Date_Id: dateId, DueDate: dueDate.toISOString() };
+            const existing = deadlines.find(
+              (d) => d.utilityId === utilityId && d.dateId === dateId,
+            );
+            const write: DeadlineWrite = {
+              Utility_Id: utilityId,
+              Date_Id: dateId,
+              DueDate: dueDate.toISOString(),
+            };
             const request$ = existing
               ? this.http.put(`${environment.apiUrl}/Deadline/${existing.id}`, write)
               : this.http.post(`${environment.apiUrl}/Deadlines`, write);

@@ -4,7 +4,12 @@ import { Observable, forkJoin, map, switchMap, tap, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { getNotificationStatus } from '../notifications/notification-status';
 import { NotificationStatus } from '../notifications/notification.model';
-import { OwnerPayment, PaymentStatusDto, PaymentStatusWrite, sentinelDueDate } from './owner-payment.model';
+import {
+  OwnerPayment,
+  PaymentStatusDto,
+  PaymentStatusWrite,
+  sentinelDueDate,
+} from './owner-payment.model';
 import { ServiceName } from '../shared/service-name';
 import { ApartmentsService } from '../shared/apartments.service';
 import { UtilitiesService } from '../shared/utilities.service';
@@ -58,7 +63,8 @@ export class OwnerPaymentsService {
       map(([{ utilityId, dateId }, apartments, paymentStatuses, deadline]) =>
         apartments.map((apartment) => {
           const existing = paymentStatuses.find(
-            (p) => p.apartmentId === apartment.id && p.utilityId === utilityId && p.dateId === dateId,
+            (p) =>
+              p.apartmentId === apartment.id && p.utilityId === utilityId && p.dateId === dateId,
           );
           const paid = existing?.paid ?? false;
           const amount = existing?.amount ?? null;
@@ -109,11 +115,14 @@ export class OwnerPaymentsService {
       map(([{ utilityId, dateId }, apartments, paymentStatuses]) =>
         apartments.map((apartment) => {
           const existing = paymentStatuses.find(
-            (p) => p.apartmentId === apartment.id && p.utilityId === utilityId && p.dateId === dateId,
+            (p) =>
+              p.apartmentId === apartment.id && p.utilityId === utilityId && p.dateId === dateId,
           );
           const paid = existing?.paid ?? false;
           const amount = existing?.amount ?? null;
-          const contractStartDate = apartment.contractStartDate ? new Date(apartment.contractStartDate) : null;
+          const contractStartDate = apartment.contractStartDate
+            ? new Date(apartment.contractStartDate)
+            : null;
           const dueDate = rentDueDate(contractStartDate, month, year);
           const status = getNotificationStatus(
             {
@@ -143,15 +152,35 @@ export class OwnerPaymentsService {
     );
   }
 
-  setPaid(apartmentId: number, service: ServiceName, month: number, year: number, paid: boolean): Observable<void> {
-    return resolveUtilityDateIds(this.utilitiesService, this.datesService, service, month, year).pipe(
+  setPaid(
+    apartmentId: number,
+    service: ServiceName,
+    month: number,
+    year: number,
+    paid: boolean,
+  ): Observable<void> {
+    return resolveUtilityDateIds(
+      this.utilitiesService,
+      this.datesService,
+      service,
+      month,
+      year,
+    ).pipe(
       switchMap(({ utilityId, dateId }) =>
         this.fetchPaymentStatuses().pipe(
           switchMap((paymentStatuses) => {
             const existing = paymentStatuses.find(
-              (p) => p.apartmentId === apartmentId && p.utilityId === utilityId && p.dateId === dateId,
+              (p) =>
+                p.apartmentId === apartmentId && p.utilityId === utilityId && p.dateId === dateId,
             );
-            return this.upsertPaymentStatus(apartmentId, utilityId, dateId, paid, existing?.amount ?? null, existing);
+            return this.upsertPaymentStatus(
+              apartmentId,
+              utilityId,
+              dateId,
+              paid,
+              existing?.amount ?? null,
+              existing,
+            );
           }),
         ),
       ),
@@ -162,15 +191,35 @@ export class OwnerPaymentsService {
    *  PaymentStatus row as Paid. For Agua/Luz/Gas, the backend mirrors this
    *  into the matching CounterUtility.Fee so Lecturas' "Cantidad a pagar" shows
    *  the same number (see PaymentStatusCounterUtilityFeeSync). */
-  setAmount(apartmentId: number, service: ServiceName, month: number, year: number, amount: string): Observable<void> {
-    return resolveUtilityDateIds(this.utilitiesService, this.datesService, service, month, year).pipe(
+  setAmount(
+    apartmentId: number,
+    service: ServiceName,
+    month: number,
+    year: number,
+    amount: string,
+  ): Observable<void> {
+    return resolveUtilityDateIds(
+      this.utilitiesService,
+      this.datesService,
+      service,
+      month,
+      year,
+    ).pipe(
       switchMap(({ utilityId, dateId }) =>
         this.fetchPaymentStatuses().pipe(
           switchMap((paymentStatuses) => {
             const existing = paymentStatuses.find(
-              (p) => p.apartmentId === apartmentId && p.utilityId === utilityId && p.dateId === dateId,
+              (p) =>
+                p.apartmentId === apartmentId && p.utilityId === utilityId && p.dateId === dateId,
             );
-            return this.upsertPaymentStatus(apartmentId, utilityId, dateId, existing?.paid ?? false, amount, existing);
+            return this.upsertPaymentStatus(
+              apartmentId,
+              utilityId,
+              dateId,
+              existing?.paid ?? false,
+              amount,
+              existing,
+            );
           }),
         ),
       ),
@@ -185,7 +234,13 @@ export class OwnerPaymentsService {
     amount: string | null,
     existing: PaymentStatusDto | undefined,
   ): Observable<void> {
-    const write: PaymentStatusWrite = { Apartment_Id: apartmentId, Utility_Id: utilityId, Date_Id: dateId, Paid: paid, Amount: amount };
+    const write: PaymentStatusWrite = {
+      Apartment_Id: apartmentId,
+      Utility_Id: utilityId,
+      Date_Id: dateId,
+      Paid: paid,
+      Amount: amount,
+    };
     const request$ = existing
       ? this.http.put(`${environment.apiUrl}/PaymentStatus/${existing.id}`, write)
       : this.http.post(`${environment.apiUrl}/PaymentStatuses`, write);

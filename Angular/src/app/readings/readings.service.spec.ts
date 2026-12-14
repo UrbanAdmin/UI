@@ -13,8 +13,18 @@ const INVOICES_URL = `${environment.apiUrl}/Invoices`;
 const BILLING_PERIODS_URL = `${environment.apiUrl}/Utilities/1/BillingPeriods`;
 
 const MONTH_NAMES_ES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 
 const FULL_YEAR_DATES = Array.from({ length: 12 }, (_, i) => ({
@@ -35,7 +45,9 @@ const DEFAULT_MONTHLY_PERIODS = Array.from({ length: 12 }, (_, i) => ({
 }));
 
 function flushDefaultBillingPeriods(httpMock: HttpTestingController): void {
-  httpMock.expectOne((r) => r.url === BILLING_PERIODS_URL).flush({ utilityId: 1, periods: DEFAULT_MONTHLY_PERIODS });
+  httpMock
+    .expectOne((r) => r.url === BILLING_PERIODS_URL)
+    .flush({ utilityId: 1, periods: DEFAULT_MONTHLY_PERIODS });
 }
 
 describe('ReadingsService', () => {
@@ -55,7 +67,14 @@ describe('ReadingsService', () => {
   });
 
   it('getReadings returns 12 months, gap-filled with null counter/fee/evidence where no CounterUtility row matches', () => {
-    let result: { month: number; counter: string | null; fee: string | null; evidenceFileName: string | null }[] | undefined;
+    let result:
+      | {
+          month: number;
+          counter: string | null;
+          fee: string | null;
+          evidenceFileName: string | null;
+        }[]
+      | undefined;
 
     service.getReadings(1, 'Agua', 2026).subscribe((rows) => (result = rows));
 
@@ -63,7 +82,17 @@ describe('ReadingsService', () => {
     flushDefaultBillingPeriods(httpMock);
     httpMock.expectOne(DATES_URL).flush(FULL_YEAR_DATES);
     const counterUtilities: CounterUtilityDto[] = [
-      { id: 1, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 1, counter: '1520', difference: '15', fee: '12500', photoFileName: 'medidor.jpg' },
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 1,
+        counter: '1520',
+        difference: '15',
+        fee: '12500',
+        photoFileName: 'medidor.jpg',
+      },
     ];
     httpMock.expectOne(COUNTER_UTILITIES_URL).flush(counterUtilities);
 
@@ -85,13 +114,27 @@ describe('ReadingsService', () => {
     service.getReadings(1, 'Agua', 2026).subscribe((rows) => (result = rows));
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 1, name: 'Agua' }]);
-    httpMock.expectOne((r) => r.url === BILLING_PERIODS_URL).flush({
-      utilityId: 1,
-      periods: [
-        { anchorMonth: 9, anchorYear: 2026, secondMonth: 10, secondYear: 2026, label: 'Septiembre–Octubre 2026' },
-        { anchorMonth: 11, anchorYear: 2026, secondMonth: 12, secondYear: 2026, label: 'Noviembre–Diciembre 2026' },
-      ],
-    });
+    httpMock
+      .expectOne((r) => r.url === BILLING_PERIODS_URL)
+      .flush({
+        utilityId: 1,
+        periods: [
+          {
+            anchorMonth: 9,
+            anchorYear: 2026,
+            secondMonth: 10,
+            secondYear: 2026,
+            label: 'Septiembre–Octubre 2026',
+          },
+          {
+            anchorMonth: 11,
+            anchorYear: 2026,
+            secondMonth: 12,
+            secondYear: 2026,
+            label: 'Noviembre–Diciembre 2026',
+          },
+        ],
+      });
     httpMock.expectOne(DATES_URL).flush([
       { id: 9, month: 'Septiembre', year: '2026' },
       { id: 11, month: 'Noviembre', year: '2026' },
@@ -109,7 +152,9 @@ describe('ReadingsService', () => {
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 1, name: 'Agua' }]);
     httpMock.expectOne(DATES_URL).flush(FULL_YEAR_DATES);
-    httpMock.expectOne(INVOICES_URL).flush([{ id: 5, totalCounter: '', total: '', dateId: 3, utilityId: 1 }]);
+    httpMock
+      .expectOne(INVOICES_URL)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 3, utilityId: 1 }]);
     httpMock.expectOne(COUNTER_UTILITIES_URL).flush([]);
 
     const postReq = httpMock.expectOne(COUNTER_UTILITIES_URL);
@@ -126,9 +171,18 @@ describe('ReadingsService', () => {
     // POST's response body echoes the request, not the server-assigned id -
     // recordReading refetches to find it, same as UtilitiesService.getOrCreateUtility.
     postReq.flush({ id: 0 });
-    httpMock
-      .expectOne(COUNTER_UTILITIES_URL)
-      .flush([{ id: 42, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 5, counter: '1520', difference: '0', fee: '0' }]);
+    httpMock.expectOne(COUNTER_UTILITIES_URL).flush([
+      {
+        id: 42,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '0',
+        fee: '0',
+      },
+    ]);
 
     expect(result).toBe(42);
   });
@@ -139,9 +193,20 @@ describe('ReadingsService', () => {
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 1, name: 'Agua' }]);
     httpMock.expectOne(DATES_URL).flush(FULL_YEAR_DATES);
-    httpMock.expectOne(INVOICES_URL).flush([{ id: 5, totalCounter: '', total: '', dateId: 3, utilityId: 1 }]);
+    httpMock
+      .expectOne(INVOICES_URL)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 3, utilityId: 1 }]);
     const existing: CounterUtilityDto[] = [
-      { id: 9, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 5, counter: '1520', difference: '15', fee: '12500' },
+      {
+        id: 9,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '15',
+        fee: '12500',
+      },
     ];
     httpMock.expectOne(COUNTER_UTILITIES_URL).flush(existing);
 
@@ -189,15 +254,51 @@ describe('ReadingsService', () => {
     expect(done).toBe(true);
   });
 
-  it('getTotalDifference sums every apartment\'s Difference for a given Utility+Date, ignoring other periods', () => {
+  it("getTotalDifference sums every apartment's Difference for a given Utility+Date, ignoring other periods", () => {
     let result: number | undefined;
     service.getTotalDifference(1, 3).subscribe((total) => (result = total));
 
     const counterUtilities: CounterUtilityDto[] = [
-      { id: 1, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 5, counter: '1520', difference: '11829', fee: '437590' },
-      { id: 2, apartmentId: 2, utilityId: 1, dateId: 3, invoiceId: 5, counter: '900', difference: '500', fee: '0' },
-      { id: 3, apartmentId: 1, utilityId: 1, dateId: 4, invoiceId: 6, counter: '1600', difference: '80', fee: '0' }, // different Date_Id
-      { id: 4, apartmentId: 1, utilityId: 2, dateId: 3, invoiceId: 7, counter: '200', difference: '20', fee: '0' }, // different Utility_Id
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '11829',
+        fee: '437590',
+      },
+      {
+        id: 2,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '900',
+        difference: '500',
+        fee: '0',
+      },
+      {
+        id: 3,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 4,
+        invoiceId: 6,
+        counter: '1600',
+        difference: '80',
+        fee: '0',
+      }, // different Date_Id
+      {
+        id: 4,
+        apartmentId: 1,
+        utilityId: 2,
+        dateId: 3,
+        invoiceId: 7,
+        counter: '200',
+        difference: '20',
+        fee: '0',
+      }, // different Utility_Id
     ];
     httpMock.expectOne(COUNTER_UTILITIES_URL).flush(counterUtilities);
 
@@ -209,8 +310,26 @@ describe('ReadingsService', () => {
     service.getTotalDifference(1, 3).subscribe((total) => (result = total));
 
     const counterUtilities: CounterUtilityDto[] = [
-      { id: 1, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 5, counter: '1520', difference: '', fee: '0' },
-      { id: 2, apartmentId: 2, utilityId: 1, dateId: 3, invoiceId: 5, counter: '900', difference: '250', fee: '0' },
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '',
+        fee: '0',
+      },
+      {
+        id: 2,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 5,
+        counter: '900',
+        difference: '250',
+        fee: '0',
+      },
     ];
     httpMock.expectOne(COUNTER_UTILITIES_URL).flush(counterUtilities);
 
@@ -232,9 +351,18 @@ describe('ReadingsService', () => {
     // Utilities/Dates/BillingPeriods are unaffected by clearCache (only
     // counterUtilitiesCache$ is invalidated) - already cached from the first
     // getReadings call above.
-    httpMock
-      .expectOne(COUNTER_UTILITIES_URL)
-      .flush([{ id: 1, apartmentId: 1, utilityId: 1, dateId: 3, invoiceId: 1, counter: '1520', difference: '15', fee: '12500' }]);
+    httpMock.expectOne(COUNTER_UTILITIES_URL).flush([
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: 3,
+        invoiceId: 1,
+        counter: '1520',
+        difference: '15',
+        fee: '12500',
+      },
+    ]);
 
     expect(result?.find((r) => r.month === 3)?.counter).toBe('1520');
   });

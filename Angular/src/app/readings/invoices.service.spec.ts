@@ -24,7 +24,9 @@ describe('InvoicesService', () => {
   });
 
   it('returns the existing invoice without POSTing when one already exists for (utilityId, dateId)', () => {
-    const existing: InvoiceDto[] = [{ id: 1, totalCounter: '15', total: '30000', dateId: 1, utilityId: 1 }];
+    const existing: InvoiceDto[] = [
+      { id: 1, totalCounter: '15', total: '30000', dateId: 1, utilityId: 1 },
+    ];
     let result: InvoiceDto | undefined;
 
     service.getOrCreateInvoice(1, 1).subscribe((i) => (result = i));
@@ -41,7 +43,12 @@ describe('InvoicesService', () => {
     httpMock.expectOne(invoicesUrl).flush([]);
     const postReq = httpMock.expectOne(invoicesUrl);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Total_counter: '', Total: '', Date_id: 5, Utility_id: 3 });
+    expect(postReq.request.body).toEqual({
+      Total_counter: '',
+      Total: '',
+      Date_id: 5,
+      Utility_id: 3,
+    });
     postReq.flush({ id: 0, totalCounter: '', total: '', dateId: 5, utilityId: 3 });
 
     httpMock
@@ -53,15 +60,21 @@ describe('InvoicesService', () => {
 
   it('clearCache forces the next getOrCreateInvoice lookup to refetch instead of replaying stale data', () => {
     service.getOrCreateInvoice(1, 1).subscribe();
-    httpMock.expectOne(invoicesUrl).flush([{ id: 1, totalCounter: '15', total: '30000', dateId: 1, utilityId: 1 }]);
+    httpMock
+      .expectOne(invoicesUrl)
+      .flush([{ id: 1, totalCounter: '15', total: '30000', dateId: 1, utilityId: 1 }]);
 
     service.clearCache();
 
     let result: InvoiceDto | undefined;
     service.getOrCreateInvoice(1, 1).subscribe((i) => (result = i));
     httpMock.expectOne(invoicesUrl).flush([]);
-    httpMock.expectOne(invoicesUrl).flush({ id: 0, totalCounter: '', total: '', dateId: 1, utilityId: 1 });
-    httpMock.expectOne(invoicesUrl).flush([{ id: 2, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
+    httpMock
+      .expectOne(invoicesUrl)
+      .flush({ id: 0, totalCounter: '', total: '', dateId: 1, utilityId: 1 });
+    httpMock
+      .expectOne(invoicesUrl)
+      .flush([{ id: 2, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
 
     expect(result).toEqual({ id: 2, totalCounter: '', total: '', dateId: 1, utilityId: 1 });
   });
@@ -71,7 +84,9 @@ describe('InvoicesService', () => {
 
     service.findInvoice(3, 5).subscribe((i) => (result = i));
 
-    httpMock.expectOne(invoicesUrl).flush([{ id: 9, totalCounter: '', total: '95000', dateId: 5, utilityId: 3 }]);
+    httpMock
+      .expectOne(invoicesUrl)
+      .flush([{ id: 9, totalCounter: '', total: '95000', dateId: 5, utilityId: 3 }]);
 
     expect(result).toEqual({ id: 9, totalCounter: '', total: '95000', dateId: 5, utilityId: 3 });
   });
@@ -91,10 +106,17 @@ describe('InvoicesService', () => {
 
     service.setTotal(3, 5, '95000').subscribe((id) => (result = id));
 
-    httpMock.expectOne(invoicesUrl).flush([{ id: 9, totalCounter: '', total: '', dateId: 5, utilityId: 3 }]);
+    httpMock
+      .expectOne(invoicesUrl)
+      .flush([{ id: 9, totalCounter: '', total: '', dateId: 5, utilityId: 3 }]);
     const putReq = httpMock.expectOne(`${environment.apiUrl}/Invoice/9`);
     expect(putReq.request.method).toBe('PUT');
-    expect(putReq.request.body).toEqual({ Total_counter: '', Total: '95000', Date_id: 5, Utility_id: 3 });
+    expect(putReq.request.body).toEqual({
+      Total_counter: '',
+      Total: '95000',
+      Date_id: 5,
+      Utility_id: 3,
+    });
     putReq.flush({});
 
     expect(result).toBe(9);

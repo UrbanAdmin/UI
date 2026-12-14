@@ -19,17 +19,31 @@ import { formatEsDecimal, parseEsDecimal } from '../shared/es-number';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { TenantStatementComponent } from '../shared/tenant-statement/tenant-statement.component';
-import { TenantStatement, TenantStatementBreakdownLine } from '../shared/tenant-statement/tenant-statement.model';
+import {
+  TenantStatement,
+  TenantStatementBreakdownLine,
+} from '../shared/tenant-statement/tenant-statement.model';
 import { formatDateInWords } from '../notifications/month-names';
 import { WaterBillingService } from './water-billing.service';
-import { WaterBillPeriodDto, WaterMeterReadingDto, WaterBillDto, WaterBillWrite } from './water-billing.model';
+import {
+  WaterBillPeriodDto,
+  WaterMeterReadingDto,
+  WaterBillDto,
+  WaterBillWrite,
+} from './water-billing.model';
 
 function emptyBillDraft(): Required<WaterBillWrite> {
   return {
-    totalValue: null, totalM3: null, fixedAqueduct: null, fixedSewer: null,
-    basicResidentialAqueduct: null, superiorResidentialAqueduct: null,
-    basicResidentialSewer: null, superiorResidentialSewer: null,
-    startDate: null, endDate: null,
+    totalValue: null,
+    totalM3: null,
+    fixedAqueduct: null,
+    fixedSewer: null,
+    basicResidentialAqueduct: null,
+    superiorResidentialAqueduct: null,
+    basicResidentialSewer: null,
+    superiorResidentialSewer: null,
+    startDate: null,
+    endDate: null,
   };
 }
 
@@ -90,8 +104,19 @@ export class WaterBillingComponent {
   // 028-tenant-readings-statement: the table is admin-only now (a tenant gets
   // app-tenant-statement instead), so this no longer needs a role branch.
   readonly displayedColumns = [
-    'apartamento', 'lecturaAnterior', 'lecturaActual', 'fechaLectura', 'consumo', 'porcentaje', 'valorAcueducto',
-    'valorAlcantarillado', 'cargoFijo', 'costoNoArrendados', 'costoZonaComun', 'total', 'comentario',
+    'apartamento',
+    'lecturaAnterior',
+    'lecturaActual',
+    'fechaLectura',
+    'consumo',
+    'porcentaje',
+    'valorAcueducto',
+    'valorAlcantarillado',
+    'cargoFijo',
+    'costoNoArrendados',
+    'costoZonaComun',
+    'total',
+    'comentario',
   ];
 
   /** FR-047: the period list is the entry point - 'detail' is the existing guided-flow content for
@@ -255,7 +280,8 @@ export class WaterBillingComponent {
         this.openPeriod(id);
       },
       error: (err: HttpErrorResponse) => {
-        this.newPeriodError = typeof err.error === 'string' ? err.error : 'No se pudo crear el periodo.';
+        this.newPeriodError =
+          typeof err.error === 'string' ? err.error : 'No se pudo crear el periodo.';
       },
     });
   }
@@ -272,7 +298,8 @@ export class WaterBillingComponent {
       .subscribe({
         next: () => this.reload(),
         error: (err: HttpErrorResponse) => {
-          this.periodDateError = typeof err.error === 'string' ? err.error : 'No se pudo guardar la fecha.';
+          this.periodDateError =
+            typeof err.error === 'string' ? err.error : 'No se pudo guardar la fecha.';
         },
       });
   }
@@ -281,29 +308,30 @@ export class WaterBillingComponent {
     if (this.selectedBillId === null) {
       return;
     }
-    forkJoin([this.waterBillingService.getBill(this.selectedBillId), this.apartmentsService.getApartments()]).subscribe(
-      ([bill, apartments]) => {
-        this.bill = bill;
-        this.apartments = apartments;
-        this.billDraft = bill
-          ? {
-              totalValue: bill.totalValue,
-              totalM3: bill.totalM3,
-              fixedAqueduct: bill.fixedAqueduct,
-              fixedSewer: bill.fixedSewer,
-              basicResidentialAqueduct: bill.basicResidentialAqueduct,
-              superiorResidentialAqueduct: bill.superiorResidentialAqueduct,
-              basicResidentialSewer: bill.basicResidentialSewer,
-              superiorResidentialSewer: bill.superiorResidentialSewer,
-              startDate: bill.startDate,
-              endDate: bill.endDate,
-            }
-          : emptyBillDraft();
-        this.periodStartDraft = toDateInputValue(bill?.startDate ?? null);
-        this.periodEndDraft = toDateInputValue(bill?.endDate ?? null);
-        this.rows = this.buildRows(bill, apartments);
-      },
-    );
+    forkJoin([
+      this.waterBillingService.getBill(this.selectedBillId),
+      this.apartmentsService.getApartments(),
+    ]).subscribe(([bill, apartments]) => {
+      this.bill = bill;
+      this.apartments = apartments;
+      this.billDraft = bill
+        ? {
+            totalValue: bill.totalValue,
+            totalM3: bill.totalM3,
+            fixedAqueduct: bill.fixedAqueduct,
+            fixedSewer: bill.fixedSewer,
+            basicResidentialAqueduct: bill.basicResidentialAqueduct,
+            superiorResidentialAqueduct: bill.superiorResidentialAqueduct,
+            basicResidentialSewer: bill.basicResidentialSewer,
+            superiorResidentialSewer: bill.superiorResidentialSewer,
+            startDate: bill.startDate,
+            endDate: bill.endDate,
+          }
+        : emptyBillDraft();
+      this.periodStartDraft = toDateInputValue(bill?.startDate ?? null);
+      this.periodEndDraft = toDateInputValue(bill?.endDate ?? null);
+      this.rows = this.buildRows(bill, apartments);
+    });
   }
 
   private buildRows(bill: WaterBillDto | null, apartments: Apartment[]): WaterReadingRow[] {
@@ -328,7 +356,15 @@ export class WaterBillingComponent {
     const zonaComunReading = bill?.readings.find((r) => r.apartmentId === null) ?? null;
     const zonaComunRow: WaterReadingRow = zonaComunReading
       ? this.toRow(zonaComunReading)
-      : { apartmentId: null, label: ZONA_COMUN_LABEL, status: null, reading: null, previousReading: null, currentReading: null, readingDate: null };
+      : {
+          apartmentId: null,
+          label: ZONA_COMUN_LABEL,
+          status: null,
+          reading: null,
+          previousReading: null,
+          currentReading: null,
+          readingDate: null,
+        };
     return [...apartmentRows, zonaComunRow];
   }
 
@@ -375,14 +411,21 @@ export class WaterBillingComponent {
       // PreviousReading is server-resolved (research.md §9) once a prior period has set it - but on
       // this meter's very first period, the row can already exist (e.g. CurrentReading saved first)
       // with PreviousReading still unset; it stays editable and re-sent until then (FR-006).
-      const write = row.reading.previousReading === null
-        ? { previousReading: parseEsDecimal(row.previousReading), currentReading, readingDate }
-        : { currentReading, readingDate };
+      const write =
+        row.reading.previousReading === null
+          ? { previousReading: parseEsDecimal(row.previousReading), currentReading, readingDate }
+          : { currentReading, readingDate };
       this.waterBillingService.updateReading(row.reading.id, write).subscribe(() => this.reload());
       return;
     }
-    const write = { previousReading: parseEsDecimal(row.previousReading), currentReading, readingDate };
-    this.waterBillingService.createReading(this.bill.id, row.apartmentId, write).subscribe(() => this.reload());
+    const write = {
+      previousReading: parseEsDecimal(row.previousReading),
+      currentReading,
+      readingDate,
+    };
+    this.waterBillingService
+      .createReading(this.bill.id, row.apartmentId, write)
+      .subscribe(() => this.reload());
   }
 
   /** FR-036: a comment on the bill overall (no meter tied to it). */
@@ -407,7 +450,9 @@ export class WaterBillingComponent {
     if (!text || !text.trim()) {
       return;
     }
-    this.waterBillingService.addComment(this.bill.id, text, row.reading.id).subscribe(() => this.reload());
+    this.waterBillingService
+      .addComment(this.bill.id, text, row.reading.id)
+      .subscribe(() => this.reload());
   }
 
   confirm(): void {

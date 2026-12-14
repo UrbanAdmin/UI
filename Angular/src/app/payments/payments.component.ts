@@ -12,7 +12,18 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
-import { BehaviorSubject, EMPTY, Observable, catchError, filter, forkJoin, switchMap, map, of, shareReplay } from 'rxjs';
+import {
+  BehaviorSubject,
+  EMPTY,
+  Observable,
+  catchError,
+  filter,
+  forkJoin,
+  switchMap,
+  map,
+  of,
+  shareReplay,
+} from 'rxjs';
 import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { DeadlinesService } from '../deadlines/deadlines.service';
 import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
@@ -139,7 +150,9 @@ export class PaymentsComponent {
       switchMap((p) =>
         p.service === 'Arriendo'
           ? of(null)
-          : this.deadlinesService.getDeadline(p.service, p.month, p.year).pipe(map((d) => d?.dueDate ?? null)),
+          : this.deadlinesService
+              .getDeadline(p.service, p.month, p.year)
+              .pipe(map((d) => d?.dueDate ?? null)),
       ),
     );
 
@@ -184,7 +197,11 @@ export class PaymentsComponent {
           ? of([] as WaterBillPeriodDto[])
           : this.waterBillingService
               .listPeriods()
-              .pipe(map((list) => [...list.periods].sort((a, b) => (a.startDate < b.startDate ? 1 : -1)))),
+              .pipe(
+                map((list) =>
+                  [...list.periods].sort((a, b) => (a.startDate < b.startDate ? 1 : -1)),
+                ),
+              ),
       ),
       shareReplay(1),
     );
@@ -204,11 +221,16 @@ export class PaymentsComponent {
       if (periods.some((p) => p.id === this.selectedPeriodId)) {
         return; // still a valid choice - just refreshed labels (e.g. newly confirmed), keep it
       }
-      const match = periods.find((p) => this.periodStartsIn(p, this.selectedMonth, this.selectedYear));
+      const match = periods.find((p) =>
+        this.periodStartsIn(p, this.selectedMonth, this.selectedYear),
+      );
       this.applyAguaPeriod((match ?? periods[0]).id);
     });
 
-    this.ownerPeriod$ = new BehaviorSubject<MonthYear>({ month: this.selectedMonth, year: this.selectedYear });
+    this.ownerPeriod$ = new BehaviorSubject<MonthYear>({
+      month: this.selectedMonth,
+      year: this.selectedYear,
+    });
 
     this.ownerRowsState$ = this.ownerPeriod$.pipe(
       switchMap(({ month, year }) =>
@@ -247,7 +269,9 @@ export class PaymentsComponent {
   }
 
   /** The load state of the table this role sees (admin rows or the owner's every-servicio rows). */
-  readonly tableState = computed(() => (this.isReadOnly ? this.ownerState().status : this.adminState().status));
+  readonly tableState = computed(() =>
+    this.isReadOnly ? this.ownerState().status : this.adminState().status,
+  );
 
   /** "Reintentar": loads the same period again; ignored while a request runs (FR-007). */
   retry(): void {
@@ -261,7 +285,14 @@ export class PaymentsComponent {
     }
   }
 
-  readonly displayedColumns: string[] = ['apartment', 'owner', 'dueDate', 'status', 'amount', 'paid'];
+  readonly displayedColumns: string[] = [
+    'apartment',
+    'owner',
+    'dueDate',
+    'status',
+    'amount',
+    'paid',
+  ];
 
   // Admin sub-heading stat ("N pagados de M") for the selected Servicio/Mes/Año.
   readonly paidCount = computed(() => this.adminRows().filter((r) => r.paid).length);
@@ -269,7 +300,9 @@ export class PaymentsComponent {
 
   // Owner hero ("Pendiente este mes") - ownerRows$ already fetches every
   // servicio for the selected month/year, so no extra request is needed.
-  private readonly unpaidOwnerRows = computed(() => this.ownerRowsSnapshot().filter((r) => !r.paid));
+  private readonly unpaidOwnerRows = computed(() =>
+    this.ownerRowsSnapshot().filter((r) => !r.paid),
+  );
   readonly pendienteEsteMes = computed(() =>
     this.unpaidOwnerRows().reduce((sum, r) => sum + (Number(r.amount) || 0), 0),
   );
@@ -303,9 +336,13 @@ export class PaymentsComponent {
       return rows;
     }
     const liveAmounts = new Map(
-      bill.readings.filter((r) => r.apartmentId !== null).map((r) => [r.apartmentId as number, r.finalAmount]),
+      bill.readings
+        .filter((r) => r.apartmentId !== null)
+        .map((r) => [r.apartmentId as number, r.finalAmount]),
     );
-    return rows.map((row) => (row.amount ? row : { ...row, amount: liveAmounts.get(row.apartmentId) ?? row.amount }));
+    return rows.map((row) =>
+      row.amount ? row : { ...row, amount: liveAmounts.get(row.apartmentId) ?? row.amount },
+    );
   }
 
   /** Servicio select's own change handler: Agua defers to the Periodo picker's own plumbing
@@ -368,7 +405,13 @@ export class PaymentsComponent {
 
   onAmountChange(row: OwnerRow, amount: string): void {
     this.ownerPaymentsService
-      .setAmount(row.apartmentId, this.selectedService, this.selectedMonth, this.selectedYear, amount)
+      .setAmount(
+        row.apartmentId,
+        this.selectedService,
+        this.selectedMonth,
+        this.selectedYear,
+        amount,
+      )
       .subscribe(() => this.onPeriodChange());
   }
 

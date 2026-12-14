@@ -31,10 +31,16 @@ export function toLoadState<T>(previous?: T): OperatorFunction<T, LoadState<T>> 
           return throwError(() => err);
         }
         return of<LoadState<T>>(
-          hasPrevious ? { status: 'ready', data: previous as T, refreshFailed: true } : { status: 'error' },
+          hasPrevious
+            ? { status: 'ready', data: previous as T, refreshFailed: true }
+            : { status: 'error' },
         );
       }),
-      startWith<LoadState<T>>(hasPrevious ? { status: 'ready', data: previous as T, refreshing: true } : { status: 'loading' }),
+      startWith<LoadState<T>>(
+        hasPrevious
+          ? { status: 'ready', data: previous as T, refreshing: true }
+          : { status: 'loading' },
+      ),
     );
 }
 

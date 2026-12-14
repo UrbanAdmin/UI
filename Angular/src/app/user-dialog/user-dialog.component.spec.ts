@@ -14,7 +14,15 @@ describe('UserDialogComponent', () => {
 
   const APARTMENTS_URL = `${environment.apiUrl}/Apartments`;
   const MOCK_APARTMENTS = [
-    { id: 1, name: '101', owner: 'Eduardo', contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' },
+    {
+      id: 1,
+      name: '101',
+      owner: 'Eduardo',
+      contractStartDate: null,
+      hasContract: false,
+      contractFileName: null,
+      status: 'Arrendado',
+    },
   ];
 
   function setup(data: UserDialogData) {
@@ -72,7 +80,12 @@ describe('UserDialogComponent', () => {
 
     const req = httpMock.expectOne(`${environment.apiUrl}/Users`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ Username: 'owner101', Password: 'Password1!', Role: 'ApartmentOwner', ApartmentId: 1 });
+    expect(req.request.body).toEqual({
+      Username: 'owner101',
+      Password: 'Password1!',
+      Role: 'ApartmentOwner',
+      ApartmentId: 1,
+    });
     req.flush({ success: true, userId: 2, error: null });
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
@@ -99,7 +112,11 @@ describe('UserDialogComponent', () => {
     component.save();
 
     const req = httpMock.expectOne(`${environment.apiUrl}/User/2`);
-    expect(req.request.body).toEqual({ Role: 'ApartmentOwner', ApartmentId: 1, NewPassword: 'BrandNewPassword1!' });
+    expect(req.request.body).toEqual({
+      Role: 'ApartmentOwner',
+      ApartmentId: 1,
+      NewPassword: 'BrandNewPassword1!',
+    });
     req.flush({ success: true, error: null });
   });
 
@@ -111,7 +128,9 @@ describe('UserDialogComponent', () => {
 
     component.save();
 
-    httpMock.expectOne(`${environment.apiUrl}/Users`).flush('Username is already taken', { status: 400, statusText: 'Bad Request' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Users`)
+      .flush('Username is already taken', { status: 400, statusText: 'Bad Request' });
 
     expect(component.errorMessage).toBe('Username is already taken');
     expect(dialogRef.close).not.toHaveBeenCalled();

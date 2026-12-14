@@ -23,8 +23,7 @@ describe('HomeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
@@ -47,9 +46,12 @@ describe('HomeComponent', () => {
     // getOrCreateUtility/getOrCreateDate find an existing row instead of
     // falling back to a POST-create round trip this setup doesn't mock.
     const now = new Date();
-    httpMock
-      .expectOne(`${environment.apiUrl}/Utilities`)
-      .flush([{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }, { id: 4, name: 'Arriendo' }]);
+    httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush([
+      { id: 1, name: 'Agua' },
+      { id: 2, name: 'Luz' },
+      { id: 3, name: 'Gas' },
+      { id: 4, name: 'Arriendo' },
+    ]);
     httpMock
       .expectOne(`${environment.apiUrl}/Dates`)
       .flush([{ id: 1, month: MONTH_NAMES[now.getMonth()], year: String(now.getFullYear()) }]);
@@ -119,22 +121,15 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
       period(
         currentMonth,
         currentYear,
+        includeCurrentCharges ? [charge('101', 'Gas', 42000, 12, null)] : [],
         includeCurrentCharges
-          ? [charge('101', 'Gas', 42000, 12, null)]
-          : [],
-        includeCurrentCharges
-          ? [
-              charge('101', 'Agua', 30000, 0, 1),
-              charge('202', 'Luz', 22000, 0, 0),
-            ]
+          ? [charge('101', 'Agua', 30000, 0, 1), charge('202', 'Luz', 22000, 0, 0)]
           : [],
       ),
       period(nextMonth.getMonth() + 1, nextMonth.getFullYear(), [
         charge('202', 'Gas', 51000, 0, null),
       ]),
-      period(currentMonth, currentYear - 1, [
-        charge('303', 'Agua', 18000, 12, null),
-      ]),
+      period(currentMonth, currentYear - 1, [charge('303', 'Agua', 18000, 12, null)]),
     ];
     const years = [...new Set(periods.map((item) => item.year))].sort();
 
@@ -177,9 +172,12 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
     // Wave 2: currentMonthByService's own fan-out (now owner-only, but still unconditional) -
     // Utilities/Dates/PaymentStatuses each resolve once, pre-seeded so nothing falls back to a
     // POST-create round trip this setup doesn't mock.
-    httpMock
-      .expectOne(`${environment.apiUrl}/Utilities`)
-      .flush([{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }, { id: 4, name: 'Arriendo' }]);
+    httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush([
+      { id: 1, name: 'Agua' },
+      { id: 2, name: 'Luz' },
+      { id: 3, name: 'Gas' },
+      { id: 4, name: 'Arriendo' },
+    ]);
     httpMock
       .expectOne(`${environment.apiUrl}/Dates`)
       .flush([{ id: 1, month: MONTH_NAMES[now.getMonth()], year: String(now.getFullYear()) }]);
@@ -314,7 +312,8 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
           {
             provide: OwnerPaymentsService,
             useValue: {
-              getOwnerPayments: () => (fail ? throwError(() => new HttpErrorResponse({ status: 0 })) : of([])),
+              getOwnerPayments: () =>
+                fail ? throwError(() => new HttpErrorResponse({ status: 0 })) : of([]),
             },
           },
         ],
@@ -332,7 +331,9 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
 
     it('shows the error state with Reintentar, and Reintentar loads the table', () => {
       const el: HTMLElement = fixture.nativeElement;
-      expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudieron cargar tus conceptos del mes.');
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+        'No se pudieron cargar tus conceptos del mes.',
+      );
 
       fail = false;
       (el.querySelector('[role="alert"] button') as HTMLButtonElement).click();
@@ -347,8 +348,11 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
     fixture = setupAdminHome(responseWithPeriods(false));
 
     expect(fixture.componentInstance.carteraDelMes()).toEqual([]);
-    expect(fixture.nativeElement.querySelector('[data-testid="cartera-empty-state"]')?.textContent.trim())
-      .toBe('No hay pagos pendientes para este mes.');
+    expect(
+      fixture.nativeElement
+        .querySelector('[data-testid="cartera-empty-state"]')
+        ?.textContent.trim(),
+    ).toBe('No hay pagos pendientes para este mes.');
   });
 
   // 034-ui-flow-polish US1 FR-005/FR-007: a failed Cartera del mes load shows an error with Reintentar.
@@ -369,13 +373,22 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
       httpMock.match(`${environment.apiUrl}/${url}`).forEach((req) => req.flush([]));
     }
     httpMock.match(`${environment.apiUrl}/Utilities`).forEach((req) =>
-      req.flush([{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }, { id: 4, name: 'Arriendo' }]),
+      req.flush([
+        { id: 1, name: 'Agua' },
+        { id: 2, name: 'Luz' },
+        { id: 3, name: 'Gas' },
+        { id: 4, name: 'Arriendo' },
+      ]),
     );
-    httpMock.match(`${environment.apiUrl}/Dates`).forEach((req) =>
-      req.flush([{ id: 1, month: MONTH_NAMES[now.getMonth()], year: String(now.getFullYear()) }]),
-    );
+    httpMock
+      .match(`${environment.apiUrl}/Dates`)
+      .forEach((req) =>
+        req.flush([{ id: 1, month: MONTH_NAMES[now.getMonth()], year: String(now.getFullYear()) }]),
+      );
     httpMock.match(`${environment.apiUrl}/PaymentStatuses`).forEach((req) => req.flush([]));
-    httpMock.expectOne(`${environment.apiUrl}/admin/cartera`).flush('boom', { status: 500, statusText: 'Server Error' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/admin/cartera`)
+      .flush('boom', { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;

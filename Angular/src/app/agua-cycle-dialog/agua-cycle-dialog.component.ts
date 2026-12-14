@@ -21,7 +21,15 @@ export interface AguaCycleDialogData {
   templateUrl: './agua-cycle-dialog.component.html',
   styleUrls: ['./agua-cycle-dialog.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
 })
 export class AguaCycleDialogComponent {
   readonly monthNames = MONTH_NAMES;
@@ -71,7 +79,10 @@ export class AguaCycleDialogComponent {
     const now = new Date();
     const currentMonth = now.getMonth() + 1;
     const currentYear = now.getFullYear();
-    return this.fromYear < currentYear || (this.fromYear === currentYear && this.fromMonth < currentMonth);
+    return (
+      this.fromYear < currentYear ||
+      (this.fromYear === currentYear && this.fromMonth < currentMonth)
+    );
   }
 
   save(): void {
@@ -97,7 +108,9 @@ export class AguaCycleDialogComponent {
             next: () => this.dialogRef.close(true),
             error: (err) => {
               this.saving = false;
-              this.errorMessage.set(typeof err?.error === 'string' ? err.error : 'No se pudo guardar el ciclo.');
+              this.errorMessage.set(
+                typeof err?.error === 'string' ? err.error : 'No se pudo guardar el ciclo.',
+              );
             },
           });
       },

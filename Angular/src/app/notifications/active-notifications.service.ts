@@ -9,7 +9,11 @@ import { DeadlinesService } from '../deadlines/deadlines.service';
 import { OwnerPaymentsService } from '../owner-payments/owner-payments.service';
 import { monthNumber } from './month-names';
 
-export type ActiveNotification = ServicePayment & { status: NotificationStatus; month: number; year: number };
+export type ActiveNotification = ServicePayment & {
+  status: NotificationStatus;
+  month: number;
+  year: number;
+};
 
 /** Composes DeadlinesService + OwnerPaymentsService into the one cross-
  *  service, cross-apartment view Notificaciones/Inicio actually need: every

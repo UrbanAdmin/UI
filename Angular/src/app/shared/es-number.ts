@@ -28,7 +28,10 @@ export function parseEsDecimal(raw: string | null | undefined): string | null {
  *  (e.g. "516.425" -> "516,425", "12516.425" -> "12.516,425"). `maximumFractionDigits` trims a
  *  long, unrounded decimal down to a readable number of digits for DISPLAY only - the underlying
  *  stored value (e.g. an unrounded consumption percentage, FR-025) is never rounded by this. */
-export function formatEsDecimal(value: string | number | null | undefined, maximumFractionDigits = 3): string {
+export function formatEsDecimal(
+  value: string | number | null | undefined,
+  maximumFractionDigits = 3,
+): string {
   if (value === null || value === undefined || value === '') {
     return '';
   }
@@ -41,7 +44,10 @@ export function formatEsDecimal(value: string | number | null | undefined, maxim
 
 /** Same idea, rendered as a percentage: multiplies by 100, appends "%", es-CO decimal comma - e.g.
  *  a stored "0.177777777777..." consumption percentage becomes "17,78%". */
-export function formatEsPercentage(value: string | number | null | undefined, maximumFractionDigits = 2): string {
+export function formatEsPercentage(
+  value: string | number | null | undefined,
+  maximumFractionDigits = 2,
+): string {
   if (value === null || value === undefined || value === '') {
     return '';
   }
@@ -49,5 +55,7 @@ export function formatEsPercentage(value: string | number | null | undefined, ma
   if (Number.isNaN(numeric)) {
     return String(value);
   }
-  return new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits }).format(numeric);
+  return new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits }).format(
+    numeric,
+  );
 }

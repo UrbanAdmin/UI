@@ -87,7 +87,9 @@ export class AddReadingDialogComponent {
       },
       error: () => {
         this.ocrLoading = false;
-        this.ocrError.set('No se pudo leer el medidor automáticamente. Ingresa la lectura manualmente.');
+        this.ocrError.set(
+          'No se pudo leer el medidor automáticamente. Ingresa la lectura manualmente.',
+        );
       },
     });
   }

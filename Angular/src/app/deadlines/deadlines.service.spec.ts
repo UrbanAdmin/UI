@@ -31,7 +31,9 @@ describe('DeadlinesService', () => {
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 1, name: 'Agua' }]);
     httpMock.expectOne(DATES_URL).flush([{ id: 5, month: 'Septiembre', year: '2026' }]);
-    httpMock.expectOne(DEADLINES_URL).flush([{ id: 9, utilityId: 1, dateId: 5, dueDate: '2026-09-15T00:00:00' }]);
+    httpMock
+      .expectOne(DEADLINES_URL)
+      .flush([{ id: 9, utilityId: 1, dateId: 5, dueDate: '2026-09-15T00:00:00' }]);
 
     expect(result?.dueDate.toDateString()).toBe(new Date('2026-09-15T00:00:00').toDateString());
   });
@@ -46,7 +48,11 @@ describe('DeadlinesService', () => {
 
     const postReq = httpMock.expectOne(DEADLINES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Utility_Id: 1, Date_Id: 5, DueDate: newDate.toISOString() });
+    expect(postReq.request.body).toEqual({
+      Utility_Id: 1,
+      Date_Id: 5,
+      DueDate: newDate.toISOString(),
+    });
     postReq.flush({ id: 0 });
   });
 
@@ -54,7 +60,9 @@ describe('DeadlinesService', () => {
     let result: { id: number }[] | undefined;
     service.getAllDeadlines().subscribe((rows) => (result = rows));
 
-    httpMock.expectOne(DEADLINES_URL).flush([{ id: 1, utilityId: 3, dateId: 10, dueDate: '2026-01-15T00:00:00' }]);
+    httpMock
+      .expectOne(DEADLINES_URL)
+      .flush([{ id: 1, utilityId: 3, dateId: 10, dueDate: '2026-01-15T00:00:00' }]);
 
     expect(result?.length).toBe(1);
   });

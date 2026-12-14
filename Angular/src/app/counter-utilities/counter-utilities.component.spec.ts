@@ -31,8 +31,16 @@ describe('CounterUtilitiesComponent', () => {
       providers: [{ provide: AuthService, useValue: { isApartmentOwner: () => isReadOnly } }],
     })
       .overrideComponent(CounterUtilitiesComponent, {
-        remove: { imports: [GasBillingComponent, AguaBillingComponent, ElectricityBillingComponent] },
-        add: { imports: [StubGasBillingComponent, StubAguaBillingComponent, StubElectricityBillingComponent] },
+        remove: {
+          imports: [GasBillingComponent, AguaBillingComponent, ElectricityBillingComponent],
+        },
+        add: {
+          imports: [
+            StubGasBillingComponent,
+            StubAguaBillingComponent,
+            StubElectricityBillingComponent,
+          ],
+        },
       })
       .compileComponents();
 
@@ -63,9 +71,9 @@ describe('CounterUtilitiesComponent', () => {
 
   it('clicking the Gas pill swaps to app-gas-billing', async () => {
     await setup();
-    const gasPill: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('.pill')).find(
-      (el) => (el as HTMLButtonElement).textContent?.trim() === 'Gas',
-    ) as HTMLButtonElement;
+    const gasPill: HTMLButtonElement = Array.from(
+      fixture.nativeElement.querySelectorAll('.pill'),
+    ).find((el) => (el as HTMLButtonElement).textContent?.trim() === 'Gas') as HTMLButtonElement;
 
     gasPill.click();
     fixture.detectChanges();

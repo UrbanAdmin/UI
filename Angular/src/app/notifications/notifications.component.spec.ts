@@ -32,7 +32,9 @@ describe('NotificationsComponent', () => {
     httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
 
-    httpMock.expectOne(DEADLINES_URL).flush([{ id: 1, utilityId: 1, dateId: 1, dueDate: '2026-01-15T00:00:00' }]);
+    httpMock
+      .expectOne(DEADLINES_URL)
+      .flush([{ id: 1, utilityId: 1, dateId: 1, dueDate: '2026-01-15T00:00:00' }]);
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 1, name: 'Agua' }]);
     httpMock.expectOne(DATES_URL).flush([{ id: 1, month: 'Enero', year: '2026' }]);
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
@@ -58,13 +60,15 @@ describe('NotificationsComponent', () => {
   });
 
   it('should sub-group each apartment by month/year', async () => {
-    const groups = await new Promise<{ periods: { month: number; year: number; items: { month: number; year: number }[] }[] }[]>(
-      (resolve) => resolve(component.groups() as never),
-    );
+    const groups = await new Promise<
+      { periods: { month: number; year: number; items: { month: number; year: number }[] }[] }[]
+    >((resolve) => resolve(component.groups() as never));
     const groupWithPeriods = groups.find((g) => g.periods.length > 0);
     expect(groupWithPeriods).toBeTruthy();
     for (const period of groupWithPeriods!.periods) {
-      expect(period.items.every((i) => i.month === period.month && i.year === period.year)).toBe(true);
+      expect(period.items.every((i) => i.month === period.month && i.year === period.year)).toBe(
+        true,
+      );
     }
   });
 
@@ -81,13 +85,21 @@ describe('NotificationsComponent', () => {
   });
 
   it("should pick the apartment's most urgent status as worstStatus, not just the first item", async () => {
-    const groups = await new Promise<{ worstStatus: string; periods: { items: { status: string }[] }[] }[]>(
-      (resolve) => resolve(component.groups() as never),
-    );
+    const groups = await new Promise<
+      { worstStatus: string; periods: { items: { status: string }[] }[] }[]
+    >((resolve) => resolve(component.groups() as never));
     for (const group of groups) {
       const statuses = group.periods.flatMap((p) => p.items.map((i) => i.status));
-      const severity: Record<string, number> = { overdue: 0, 'due-today': 1, 'due-soon': 2, 'not-due': 3, paid: 4 };
-      const expectedWorst = statuses.reduce((worst, s) => (severity[s] < severity[worst] ? s : worst));
+      const severity: Record<string, number> = {
+        overdue: 0,
+        'due-today': 1,
+        'due-soon': 2,
+        'not-due': 3,
+        paid: 4,
+      };
+      const expectedWorst = statuses.reduce((worst, s) =>
+        severity[s] < severity[worst] ? s : worst,
+      );
       expect(group.worstStatus).toBe(expectedWorst);
     }
   });
@@ -103,14 +115,21 @@ describe('NotificationsComponent when the load fails', () => {
     httpMock.expectOne(DEADLINES_URL).flush('boom', { status: 500, statusText: 'Server Error' });
     httpMock
       .match(() => true)
-      .forEach((req) => !req.cancelled && req.flush(req.request.url === APARTMENTS_URL ? MOCK_APARTMENTS : []));
+      .forEach(
+        (req) =>
+          !req.cancelled && req.flush(req.request.url === APARTMENTS_URL ? MOCK_APARTMENTS : []),
+      );
   }
 
   // Lookups the services cache (apartments, utilities, dates) may not be requested again on the retry.
   function succeedLoad(): void {
-    httpMock.expectOne(DEADLINES_URL).flush([{ id: 1, utilityId: 1, dateId: 1, dueDate: '2026-01-15T00:00:00' }]);
+    httpMock
+      .expectOne(DEADLINES_URL)
+      .flush([{ id: 1, utilityId: 1, dateId: 1, dueDate: '2026-01-15T00:00:00' }]);
     httpMock.match(UTILITIES_URL).forEach((req) => req.flush([{ id: 1, name: 'Agua' }]));
-    httpMock.match(DATES_URL).forEach((req) => req.flush([{ id: 1, month: 'Enero', year: '2026' }]));
+    httpMock
+      .match(DATES_URL)
+      .forEach((req) => req.flush([{ id: 1, month: 'Enero', year: '2026' }]));
     httpMock.match(APARTMENTS_URL).forEach((req) => req.flush(MOCK_APARTMENTS));
     httpMock.expectOne(PAYMENT_STATUSES_URL).flush([]);
   }
@@ -143,11 +162,17 @@ describe('NotificationsComponent when the load fails', () => {
   });
 
   it('Reintentar re-requests and shows the data; a second click while it runs does not request again', () => {
-    ((fixture.nativeElement as HTMLElement).querySelector('[role="alert"] button') as HTMLButtonElement).click();
+    (
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[role="alert"] button',
+      ) as HTMLButtonElement
+    ).click();
     component.retry();
     succeedLoad();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('[data-testid="notification-row"]').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('[data-testid="notification-row"]').length).toBe(
+      2,
+    );
   });
 });

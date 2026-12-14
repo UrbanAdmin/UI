@@ -60,11 +60,17 @@ describe('OwnerPaymentsService', () => {
 
     const postReq = httpMock.expectOne(PAYMENT_STATUSES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Apartment_Id: 2, Utility_Id: 2, Date_Id: 5, Paid: true, Amount: null });
+    expect(postReq.request.body).toEqual({
+      Apartment_Id: 2,
+      Utility_Id: 2,
+      Date_Id: 5,
+      Paid: true,
+      Amount: null,
+    });
     postReq.flush({ id: 0 });
   });
 
-  it('setPaid preserves an existing row\'s Amount when only toggling Paid', () => {
+  it("setPaid preserves an existing row's Amount when only toggling Paid", () => {
     service.setPaid(2, 'Luz', 9, 2026, true).subscribe();
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 2, name: 'Luz' }]);
@@ -75,7 +81,13 @@ describe('OwnerPaymentsService', () => {
 
     const putReq = httpMock.expectOne(`${environment.apiUrl}/PaymentStatus/7`);
     expect(putReq.request.method).toBe('PUT');
-    expect(putReq.request.body).toEqual({ Apartment_Id: 2, Utility_Id: 2, Date_Id: 5, Paid: true, Amount: '500000' });
+    expect(putReq.request.body).toEqual({
+      Apartment_Id: 2,
+      Utility_Id: 2,
+      Date_Id: 5,
+      Paid: true,
+      Amount: '500000',
+    });
     putReq.flush({ id: 7 });
   });
 
@@ -88,11 +100,17 @@ describe('OwnerPaymentsService', () => {
 
     const postReq = httpMock.expectOne(PAYMENT_STATUSES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Apartment_Id: 4, Utility_Id: 4, Date_Id: 12, Paid: false, Amount: '500000' });
+    expect(postReq.request.body).toEqual({
+      Apartment_Id: 4,
+      Utility_Id: 4,
+      Date_Id: 12,
+      Paid: false,
+      Amount: '500000',
+    });
     postReq.flush({ id: 0 });
   });
 
-  it('setAmount preserves an existing row\'s Paid state when only changing Amount', () => {
+  it("setAmount preserves an existing row's Paid state when only changing Amount", () => {
     service.setAmount(4, 'Arriendo', 3, 2026, '600000').subscribe();
 
     httpMock.expectOne(UTILITIES_URL).flush([{ id: 4, name: 'Arriendo' }]);
@@ -103,11 +121,17 @@ describe('OwnerPaymentsService', () => {
 
     const putReq = httpMock.expectOne(`${environment.apiUrl}/PaymentStatus/8`);
     expect(putReq.request.method).toBe('PUT');
-    expect(putReq.request.body).toEqual({ Apartment_Id: 4, Utility_Id: 4, Date_Id: 12, Paid: true, Amount: '600000' });
+    expect(putReq.request.body).toEqual({
+      Apartment_Id: 4,
+      Utility_Id: 4,
+      Date_Id: 12,
+      Paid: true,
+      Amount: '600000',
+    });
     putReq.flush({ id: 8 });
   });
 
-  it('getOwnerPayments carries each row\'s Amount from the matching PaymentStatus, null when none exists', () => {
+  it("getOwnerPayments carries each row's Amount from the matching PaymentStatus, null when none exists", () => {
     let result: { apartmentId: number; amount: string | null }[] | undefined;
     service.getOwnerPayments('Gas', 6, 2026).subscribe((rows) => (result = rows));
 
@@ -123,7 +147,7 @@ describe('OwnerPaymentsService', () => {
     expect(result?.find((r) => r.apartmentId === 2)?.amount).toBeNull();
   });
 
-  it('getOwnerPayments for Arriendo derives each row\'s own due date from its contract start date, skipping Deadlines', () => {
+  it("getOwnerPayments for Arriendo derives each row's own due date from its contract start date, skipping Deadlines", () => {
     const apartmentsWithContracts = [
       { id: 1, name: '101', owner: 'TBD', contractStartDate: '2026-01-10T00:00:00' },
       { id: 2, name: '201', owner: 'Bryan', contractStartDate: '2026-01-31T00:00:00' },

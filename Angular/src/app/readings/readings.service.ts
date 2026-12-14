@@ -45,14 +45,19 @@ export class ReadingsService {
         this.billingPeriodsService.getBillingPeriods(utility.id, year).pipe(
           switchMap((periods) =>
             forkJoin([
-              forkJoin(periods.map((p) => this.datesService.getOrCreateDate(p.anchorMonth, p.anchorYear))),
+              forkJoin(
+                periods.map((p) => this.datesService.getOrCreateDate(p.anchorMonth, p.anchorYear)),
+              ),
               this.fetchCounterUtilities(),
             ]).pipe(
               map(([dates, counterUtilities]) =>
                 periods.map((period, index) => {
                   const date = dates[index];
                   const match = counterUtilities.find(
-                    (cu) => cu.apartmentId === apartmentId && cu.utilityId === utility.id && cu.dateId === date.id,
+                    (cu) =>
+                      cu.apartmentId === apartmentId &&
+                      cu.utilityId === utility.id &&
+                      cu.dateId === date.id,
                   );
                   return {
                     month: period.anchorMonth,
@@ -91,7 +96,10 @@ export class ReadingsService {
         ]).pipe(
           switchMap(([invoice, all]) => {
             const existing = all.find(
-              (cu) => cu.apartmentId === apartmentId && cu.utilityId === utility.id && cu.dateId === date.id,
+              (cu) =>
+                cu.apartmentId === apartmentId &&
+                cu.utilityId === utility.id &&
+                cu.dateId === date.id,
             );
             // Difference/Fee are server-computed (see Backend's
             // DifferenceCalculator/RecalculateFeesForPeriodHandler) - these
@@ -107,17 +115,22 @@ export class ReadingsService {
             };
 
             if (existing) {
-              return this.http.put(`${environment.apiUrl}/CounterUtility/${existing.id}`, write).pipe(
-                tap(() => (this.counterUtilitiesCache$ = null)),
-                map(() => existing.id),
-              );
+              return this.http
+                .put(`${environment.apiUrl}/CounterUtility/${existing.id}`, write)
+                .pipe(
+                  tap(() => (this.counterUtilitiesCache$ = null)),
+                  map(() => existing.id),
+                );
             }
             return this.http.post(`${environment.apiUrl}/CounterUtilities`, write).pipe(
               tap(() => (this.counterUtilitiesCache$ = null)),
               switchMap(() => this.fetchCounterUtilities()),
               map((refreshed) => {
                 const created = refreshed.find(
-                  (cu) => cu.apartmentId === apartmentId && cu.utilityId === utility.id && cu.dateId === date.id,
+                  (cu) =>
+                    cu.apartmentId === apartmentId &&
+                    cu.utilityId === utility.id &&
+                    cu.dateId === date.id,
                 );
                 if (!created) {
                   throw new Error('Failed to create CounterUtility reading');
@@ -149,13 +162,18 @@ export class ReadingsService {
   ocrPreviewCounter(file: File): Observable<{ suggestedCounter: string | null }> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{ suggestedCounter: string | null }>(`${environment.apiUrl}/CounterUtilities/OcrPreview`, formData);
+    return this.http.post<{ suggestedCounter: string | null }>(
+      `${environment.apiUrl}/CounterUtilities/OcrPreview`,
+      formData,
+    );
   }
 
   uploadCounterUtilityPhoto(counterUtilityId: number, file: File): Observable<void> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post(`${environment.apiUrl}/CounterUtility/${counterUtilityId}/Photo`, formData).pipe(map(() => undefined));
+    return this.http
+      .post(`${environment.apiUrl}/CounterUtility/${counterUtilityId}/Photo`, formData)
+      .pipe(map(() => undefined));
   }
 
   clearCache(): void {

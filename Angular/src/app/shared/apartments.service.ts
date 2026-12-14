@@ -11,22 +11,20 @@ export class ApartmentsService {
 
   getApartments(): Observable<Apartment[]> {
     if (!this.cache$) {
-      this.cache$ = this.http
-        .get<ApartmentDto[]>(`${environment.apiUrl}/Apartments`)
-        .pipe(
-          map((dtos) =>
-            dtos.map((dto) => ({
-              id: dto.id,
-              number: dto.name,
-              owner: dto.owner,
-              contractStartDate: dto.contractStartDate,
-              hasContract: dto.hasContract,
-              contractFileName: dto.contractFileName,
-              status: dto.status,
-            })),
-          ),
-          shareReplay(1),
-        );
+      this.cache$ = this.http.get<ApartmentDto[]>(`${environment.apiUrl}/Apartments`).pipe(
+        map((dtos) =>
+          dtos.map((dto) => ({
+            id: dto.id,
+            number: dto.name,
+            owner: dto.owner,
+            contractStartDate: dto.contractStartDate,
+            hasContract: dto.hasContract,
+            contractFileName: dto.contractFileName,
+            status: dto.status,
+          })),
+        ),
+        shareReplay(1),
+      );
     }
     return this.cache$;
   }
@@ -87,7 +85,9 @@ export class ApartmentsService {
   }
 
   downloadContract(id: number): Observable<Blob> {
-    return this.http.get(`${environment.apiUrl}/Apartments/${id}/Contract`, { responseType: 'blob' });
+    return this.http.get(`${environment.apiUrl}/Apartments/${id}/Contract`, {
+      responseType: 'blob',
+    });
   }
 
   clearCache(): void {

@@ -100,10 +100,19 @@
 }
 /* Cycle the ramp tints across the fixed card order so the dashboard reads as
    more than one flat color, matching the approved reference's quick-access list. */
-.quick-access-card:nth-child(2) .card-icon-disc { background: var(--color-accent-200); color: var(--color-accent-700); }
-.quick-access-card:nth-child(3) .card-icon-disc { background: var(--color-accent-300); color: var(--color-accent-800); }
+.quick-access-card:nth-child(2) .card-icon-disc {
+  background: var(--color-accent-200);
+  color: var(--color-accent-700);
+}
+.quick-access-card:nth-child(3) .card-icon-disc {
+  background: var(--color-accent-300);
+  color: var(--color-accent-800);
+}
 .quick-access-card:nth-child(4) .card-icon-disc,
-.quick-access-card:nth-child(5) .card-icon-disc { background: var(--color-neutral-200); color: var(--color-neutral-700); }
+.quick-access-card:nth-child(5) .card-icon-disc {
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-700);
+}
 
 .card-icon {
   font-size: 20px;
@@ -176,7 +185,8 @@ th.mat-mdc-header-cell {
   color: var(--color-neutral-600);
 }
 
-td.mat-mdc-cell, th.mat-mdc-header-cell {
+td.mat-mdc-cell,
+th.mat-mdc-header-cell {
   border-bottom-color: var(--color-divider);
 }
 

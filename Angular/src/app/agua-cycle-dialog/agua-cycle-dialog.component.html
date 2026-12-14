@@ -2,12 +2,13 @@
 <mat-dialog-content>
   @if (currentCycleStartMonth !== null) {
     <p class="cycle-info">
-      Ciclo actual: empieza en {{ monthNames[currentCycleStartMonth - 1] }}{{ cutoffDay ? ', día ' + cutoffDay : '' }}.
+      Ciclo actual: empieza en {{ monthNames[currentCycleStartMonth - 1]
+      }}{{ cutoffDay ? ', día ' + cutoffDay : '' }}.
     </p>
   } @else {
     <p class="cycle-info">
-      Agua todavía se factura mes a mes. Configura el ciclo de dos meses para que coincida con la factura real de
-      la empresa de acueducto.
+      Agua todavía se factura mes a mes. Configura el ciclo de dos meses para que coincida con la
+      factura real de la empresa de acueducto.
     </p>
   }
 
@@ -23,7 +24,15 @@
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Día de corte (opcional)</mat-label>
-      <input matInput type="number" min="1" max="31" [(ngModel)]="cutoffDay" name="cutoffDay" data-testid="cutoff-day" />
+      <input
+        matInput
+        type="number"
+        min="1"
+        max="31"
+        [(ngModel)]="cutoffDay"
+        name="cutoffDay"
+        data-testid="cutoff-day"
+      />
       <mat-hint>Solo de referencia - no cambia a qué mes pertenece una lectura o factura.</mat-hint>
     </mat-form-field>
 
@@ -49,7 +58,10 @@
     @if (isPast) {
       <div class="error" data-testid="past-date-error">
         <mat-icon>error_outline</mat-icon>
-        <span>La fecha efectiva no puede ser anterior al mes actual: cambiaría periodos ya registrados.</span>
+        <span
+          >La fecha efectiva no puede ser anterior al mes actual: cambiaría periodos ya
+          registrados.</span
+        >
       </div>
     } @else if (errorMessage(); as error) {
       <div class="error" data-testid="save-error">
@@ -63,7 +75,13 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button (click)="cancel()">Cancelar</button>
-  <button mat-raised-button color="primary" (click)="save()" [disabled]="isPast || saving" data-testid="save-cycle">
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="save()"
+    [disabled]="isPast || saving"
+    data-testid="save-cycle"
+  >
     Guardar
   </button>
 </mat-dialog-actions>

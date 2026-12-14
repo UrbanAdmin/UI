@@ -21,7 +21,11 @@ import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-i
 import { TenantStatementComponent } from '../shared/tenant-statement/tenant-statement.component';
 import { TenantStatement } from '../shared/tenant-statement/tenant-statement.model';
 import { ElectricityBillingService } from './electricity-billing.service';
-import { ElectricityBillDto, ElectricityBillWrite, ElectricityMeterReadingDto } from './electricity-billing.model';
+import {
+  ElectricityBillDto,
+  ElectricityBillWrite,
+  ElectricityMeterReadingDto,
+} from './electricity-billing.model';
 
 function emptyBillDraft(): Required<ElectricityBillWrite> {
   return { totalConsumptionKwh: null, electricityConsumptionValue: null, aseoValue: null };
@@ -77,8 +81,15 @@ export class ElectricityBillingComponent {
   readonly years: number[];
   readonly isReadOnly = this.authService.isApartmentOwner();
   readonly displayedColumns = [
-    'apartamento', 'lecturaAnterior', 'lecturaActual', 'consumo', 'porcentaje',
-    'costoElectrico', 'aseo', 'total', 'comentario',
+    'apartamento',
+    'lecturaAnterior',
+    'lecturaActual',
+    'consumo',
+    'porcentaje',
+    'costoElectrico',
+    'aseo',
+    'total',
+    'comentario',
   ];
 
   selectedMonth: number = new Date().getMonth() + 1;
@@ -180,23 +191,27 @@ export class ElectricityBillingComponent {
     if (this.dateId === null) {
       return;
     }
-    forkJoin([this.electricityBillingService.getBill(this.dateId), this.apartmentsService.getApartments()]).subscribe(
-      ([bill, apartments]) => {
-        this.bill = bill;
-        this.apartments = apartments;
-        this.billDraft = bill
-          ? {
-              totalConsumptionKwh: bill.totalConsumptionKwh,
-              electricityConsumptionValue: bill.electricityConsumptionValue,
-              aseoValue: bill.aseoValue,
-            }
-          : emptyBillDraft();
-        this.rows = this.buildRows(bill, apartments);
-      },
-    );
+    forkJoin([
+      this.electricityBillingService.getBill(this.dateId),
+      this.apartmentsService.getApartments(),
+    ]).subscribe(([bill, apartments]) => {
+      this.bill = bill;
+      this.apartments = apartments;
+      this.billDraft = bill
+        ? {
+            totalConsumptionKwh: bill.totalConsumptionKwh,
+            electricityConsumptionValue: bill.electricityConsumptionValue,
+            aseoValue: bill.aseoValue,
+          }
+        : emptyBillDraft();
+      this.rows = this.buildRows(bill, apartments);
+    });
   }
 
-  private buildRows(bill: ElectricityBillDto | null, apartments: Apartment[]): ElectricityReadingRow[] {
+  private buildRows(
+    bill: ElectricityBillDto | null,
+    apartments: Apartment[],
+  ): ElectricityReadingRow[] {
     if (this.isReadOnly) {
       // The server already scopes this to just the caller's own apartment (FR-034) - never Zona Común.
       return (bill?.readings ?? []).map((r) => this.toRow(r));
@@ -217,7 +232,14 @@ export class ElectricityBillingComponent {
     const zonaComunReading = bill?.readings.find((r) => r.apartmentId === null) ?? null;
     const zonaComunRow: ElectricityReadingRow = zonaComunReading
       ? this.toRow(zonaComunReading)
-      : { apartmentId: null, label: ZONA_COMUN_LABEL, status: null, reading: null, previousReading: null, currentReading: null };
+      : {
+          apartmentId: null,
+          label: ZONA_COMUN_LABEL,
+          status: null,
+          reading: null,
+          previousReading: null,
+          currentReading: null,
+        };
     return [...apartmentRows, zonaComunRow];
   }
 
@@ -260,10 +282,13 @@ export class ElectricityBillingComponent {
       // PreviousReading is server-resolved (research.md §3) once a prior period has set it - but on
       // this meter's very first period, the row can already exist (e.g. CurrentReading saved first)
       // with PreviousReading still unset; it stays editable and re-sent until then (FR-007).
-      const write = row.reading.previousReading === null
-        ? { previousReading: parseEsDecimal(row.previousReading), currentReading }
-        : { currentReading };
-      this.electricityBillingService.updateReading(row.reading.id, write).subscribe(() => this.reload());
+      const write =
+        row.reading.previousReading === null
+          ? { previousReading: parseEsDecimal(row.previousReading), currentReading }
+          : { currentReading };
+      this.electricityBillingService
+        .updateReading(row.reading.id, write)
+        .subscribe(() => this.reload());
       return;
     }
     const write = { previousReading: parseEsDecimal(row.previousReading), currentReading };
@@ -271,10 +296,14 @@ export class ElectricityBillingComponent {
       // The bill itself doesn't exist yet - create it (with no totals filled in) so the reading has
       // somewhere to attach; the admin can fill in the bill's own fields in any order (FR-040).
       this.electricityBillingService.createBill(this.dateId, {}).subscribe((billId) => {
-        this.electricityBillingService.createReading(billId, row.apartmentId, write).subscribe(() => this.reload());
+        this.electricityBillingService
+          .createReading(billId, row.apartmentId, write)
+          .subscribe(() => this.reload());
       });
     } else {
-      this.electricityBillingService.createReading(this.bill.id, row.apartmentId, write).subscribe(() => this.reload());
+      this.electricityBillingService
+        .createReading(this.bill.id, row.apartmentId, write)
+        .subscribe(() => this.reload());
     }
   }
 
@@ -310,7 +339,9 @@ export class ElectricityBillingComponent {
     if (!text || !text.trim()) {
       return;
     }
-    this.electricityBillingService.addComment(this.bill.id, text, row.reading.id).subscribe(() => this.reload());
+    this.electricityBillingService
+      .addComment(this.bill.id, text, row.reading.id)
+      .subscribe(() => this.reload());
   }
 
   confirm(): void {

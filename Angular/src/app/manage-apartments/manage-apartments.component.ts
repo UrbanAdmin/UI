@@ -1,4 +1,12 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, NgZone, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  NgZone,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -37,7 +45,14 @@ export class ManageApartmentsComponent {
   private readonly apartmentsService = inject(ApartmentsService);
   private readonly dialog = inject(MatDialog);
   private readonly ngZone = inject(NgZone);
-  readonly displayedColumns: string[] = ['number', 'owner', 'status', 'contractStartDate', 'contract', 'actions'];
+  readonly displayedColumns: string[] = [
+    'number',
+    'owner',
+    'status',
+    'contractStartDate',
+    'contract',
+    'actions',
+  ];
 
   // 034-ui-flow-polish US1: loading / ready / error in one signal (shared/load-state.ts). A reload after a
   // create/edit/delete keeps the table and flags refreshFailed when it fails (FR-006).
@@ -121,12 +136,17 @@ export class ManageApartmentsComponent {
 
   /** 034-ui-flow-polish US2 (FR-018): the in-app confirmation, not window.confirm. */
   deleteApartment(apartment: Apartment): void {
-    confirmAction(this.dialog, deleteRequest(`¿Eliminar el apartamento ${apartment.number}?`)).subscribe((confirmed) => {
+    confirmAction(
+      this.dialog,
+      deleteRequest(`¿Eliminar el apartamento ${apartment.number}?`),
+    ).subscribe((confirmed) => {
       if (!confirmed) {
         return;
       }
       // afterClosed() emits outside NgZone (see openCreateDialog).
-      this.ngZone.run(() => this.apartmentsService.deleteApartment(apartment.id).subscribe(() => this.refresh()));
+      this.ngZone.run(() =>
+        this.apartmentsService.deleteApartment(apartment.id).subscribe(() => this.refresh()),
+      );
     });
   }
 

@@ -3,7 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 
 import { ElectricityBillingService } from './electricity-billing.service';
-import { ElectricityBillDto, ElectricityBillSummaryDto, ConfirmElectricityBillResult } from './electricity-billing.model';
+import {
+  ElectricityBillDto,
+  ElectricityBillSummaryDto,
+  ConfirmElectricityBillResult,
+} from './electricity-billing.model';
 import { environment } from '../../environments/environment';
 
 const ELECTRICITY_BILLS_URL = `${environment.apiUrl}/ElectricityBills`;
@@ -29,7 +33,9 @@ describe('ElectricityBillingService', () => {
     let result: ElectricityBillSummaryDto[] | undefined;
     service.listBills().subscribe((r) => (result = r));
 
-    httpMock.expectOne(ELECTRICITY_BILLS_URL).flush([{ dateId: 1, month: 'Enero', year: '2027', confirmed: false }]);
+    httpMock
+      .expectOne(ELECTRICITY_BILLS_URL)
+      .flush([{ dateId: 1, month: 'Enero', year: '2027', confirmed: false }]);
 
     expect(result?.length).toBe(1);
   });
@@ -39,11 +45,26 @@ describe('ElectricityBillingService', () => {
     service.getBill(1).subscribe((r) => (result = r));
 
     const bill: ElectricityBillDto = {
-      id: 1, dateId: 1, totalConsumptionKwh: '1200', electricityConsumptionValue: '612000', aseoValue: '90000',
-      totalAmount: '702000', nonRentedElectricityCost: '0', commonAreaElectricityCost: '0',
-      percentagePasses: true, percentageDifference: '0', meterVsBillPasses: true, meterVsBillDifference: '0',
-      allocationPasses: true, allocationDifference: '0', finalPasses: true, finalDifference: '0',
-      confirmed: false, confirmedAt: null, readings: [], comments: [],
+      id: 1,
+      dateId: 1,
+      totalConsumptionKwh: '1200',
+      electricityConsumptionValue: '612000',
+      aseoValue: '90000',
+      totalAmount: '702000',
+      nonRentedElectricityCost: '0',
+      commonAreaElectricityCost: '0',
+      percentagePasses: true,
+      percentageDifference: '0',
+      meterVsBillPasses: true,
+      meterVsBillDifference: '0',
+      allocationPasses: true,
+      allocationDifference: '0',
+      finalPasses: true,
+      finalDifference: '0',
+      confirmed: false,
+      confirmedAt: null,
+      readings: [],
+      comments: [],
     };
     httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/1`).flush(bill);
 
@@ -55,7 +76,9 @@ describe('ElectricityBillingService', () => {
     let errored = false;
     service.getBill(999).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/999`).flush('not found', { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${ELECTRICITY_BILLS_URL}/999`)
+      .flush('not found', { status: 404, statusText: 'Not Found' });
 
     expect(result).toBeNull();
     expect(errored).toBe(false);
@@ -90,7 +113,11 @@ describe('ElectricityBillingService', () => {
     service.createReading(7, 101, { currentReading: '4820' }).subscribe((r) => (id = r));
 
     const req = httpMock.expectOne(ELECTRICITY_READINGS_URL);
-    expect(req.request.body).toEqual({ electricityBillId: 7, apartmentId: 101, currentReading: '4820' });
+    expect(req.request.body).toEqual({
+      electricityBillId: 7,
+      apartmentId: 101,
+      currentReading: '4820',
+    });
     req.flush({ id: 42 });
 
     expect(id).toBe(42);
@@ -106,7 +133,9 @@ describe('ElectricityBillingService', () => {
 
   it('updateReading PUTs the write fields', () => {
     let done = false;
-    service.updateReading(42, { previousReading: '4500', currentReading: '4820' }).subscribe(() => (done = true));
+    service
+      .updateReading(42, { previousReading: '4500', currentReading: '4820' })
+      .subscribe(() => (done = true));
 
     const req = httpMock.expectOne(`${ELECTRICITY_READINGS_URL}/42`);
     expect(req.request.method).toBe('PUT');
@@ -119,7 +148,9 @@ describe('ElectricityBillingService', () => {
     let result: ConfirmElectricityBillResult | undefined;
     service.confirmBill(7).subscribe((r) => (result = r));
 
-    httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`).flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`)
+      .flush(null, { status: 204, statusText: 'No Content' });
 
     expect(result?.success).toBe(true);
   });
@@ -129,10 +160,12 @@ describe('ElectricityBillingService', () => {
     let errored = false;
     service.confirmBill(7).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`).flush(
-      { blockedMeterLabels: ['101', 'Zona Común'], hasZeroArrendado: false },
-      { status: 409, statusText: 'Conflict' },
-    );
+    httpMock
+      .expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`)
+      .flush(
+        { blockedMeterLabels: ['101', 'Zona Común'], hasZeroArrendado: false },
+        { status: 409, statusText: 'Conflict' },
+      );
 
     expect(errored).toBe(false);
     expect(result?.success).toBe(false);
@@ -144,10 +177,12 @@ describe('ElectricityBillingService', () => {
     let result: ConfirmElectricityBillResult | undefined;
     service.confirmBill(7).subscribe((r) => (result = r));
 
-    httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`).flush(
-      { blockedMeterLabels: [], hasZeroArrendado: true },
-      { status: 409, statusText: 'Conflict' },
-    );
+    httpMock
+      .expectOne(`${ELECTRICITY_BILLS_URL}/7/Confirm`)
+      .flush(
+        { blockedMeterLabels: [], hasZeroArrendado: true },
+        { status: 409, statusText: 'Conflict' },
+      );
 
     expect(result?.hasZeroArrendadoError).toBe(true);
   });
@@ -171,7 +206,10 @@ describe('ElectricityBillingService', () => {
 
     const req = httpMock.expectOne(`${ELECTRICITY_BILLS_URL}/7/Comments`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ electricityMeterReadingId: null, text: 'Comentario general' });
+    expect(req.request.body).toEqual({
+      electricityMeterReadingId: null,
+      text: 'Comentario general',
+    });
     req.flush({ id: 1 });
 
     expect(done).toBe(true);

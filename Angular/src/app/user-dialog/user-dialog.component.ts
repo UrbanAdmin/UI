@@ -44,7 +44,9 @@ export class UserDialogComponent {
 
   private readonly apartmentsService = inject(ApartmentsService);
   private readonly usersService = inject(UsersService);
-  readonly apartments = toSignal(this.apartmentsService.getApartments(), { initialValue: [] as Apartment[] });
+  readonly apartments = toSignal(this.apartmentsService.getApartments(), {
+    initialValue: [] as Apartment[],
+  });
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: UserDialogData,
@@ -81,7 +83,8 @@ export class UserDialogComponent {
     request$.subscribe({
       next: () => this.dialogRef.close(true),
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = typeof err.error === 'string' ? err.error : 'No se pudo guardar el usuario';
+        this.errorMessage =
+          typeof err.error === 'string' ? err.error : 'No se pudo guardar el usuario';
       },
     });
   }

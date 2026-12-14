@@ -16,20 +16,41 @@ export class UsersService {
     return this.cache$;
   }
 
-  createUser(username: string, password: string, role: string, apartmentId: number | null): Observable<void> {
+  createUser(
+    username: string,
+    password: string,
+    role: string,
+    apartmentId: number | null,
+  ): Observable<void> {
     return this.http
-      .post(`${environment.apiUrl}/Users`, { Username: username, Password: password, Role: role, ApartmentId: apartmentId })
+      .post(`${environment.apiUrl}/Users`, {
+        Username: username,
+        Password: password,
+        Role: role,
+        ApartmentId: apartmentId,
+      })
       .pipe(
         tap(() => (this.cache$ = null)),
         map(() => undefined),
       );
   }
 
-  updateUser(id: number, role: string, apartmentId: number | null, newPassword: string | null): Observable<void> {
-    return this.http.put(`${environment.apiUrl}/User/${id}`, { Role: role, ApartmentId: apartmentId, NewPassword: newPassword }).pipe(
-      tap(() => (this.cache$ = null)),
-      map(() => undefined),
-    );
+  updateUser(
+    id: number,
+    role: string,
+    apartmentId: number | null,
+    newPassword: string | null,
+  ): Observable<void> {
+    return this.http
+      .put(`${environment.apiUrl}/User/${id}`, {
+        Role: role,
+        ApartmentId: apartmentId,
+        NewPassword: newPassword,
+      })
+      .pipe(
+        tap(() => (this.cache$ = null)),
+        map(() => undefined),
+      );
   }
 
   deleteUser(id: number): Observable<void> {

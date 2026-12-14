@@ -17,7 +17,12 @@ describe('ManageUsersComponent', () => {
 
   const USERS_URL = `${environment.apiUrl}/Users`;
   const APARTMENTS_URL = `${environment.apiUrl}/Apartments`;
-  const CONTRACT_FIELDS = { contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' as const };
+  const CONTRACT_FIELDS = {
+    contractStartDate: null,
+    hasContract: false,
+    contractFileName: null,
+    status: 'Arrendado' as const,
+  };
   const MOCK_APARTMENTS = [
     { id: 1, name: '101', owner: 'Eduardo', ...CONTRACT_FIELDS },
     { id: 2, name: '201', owner: 'Hilda', ...CONTRACT_FIELDS },
@@ -102,7 +107,8 @@ describe('ManageUsersComponent', () => {
     // this doesn't shortcut past that sequencing with `of(true)`.
     const usersService = TestBed.inject(UsersService);
     dialogOpen.mockReturnValue({
-      afterClosed: () => usersService.createUser('newuser', 'Password1!', 'ApartmentOwner', 1).pipe(map(() => true)),
+      afterClosed: () =>
+        usersService.createUser('newuser', 'Password1!', 'ApartmentOwner', 1).pipe(map(() => true)),
     });
 
     component.openCreateDialog();
@@ -112,7 +118,10 @@ describe('ManageUsersComponent', () => {
     postReq.flush({ success: true, userId: 3, error: null });
     fixture.detectChanges();
 
-    const updatedUsers = [...MOCK_USERS, { id: 3, username: 'newuser', role: 'ApartmentOwner', apartmentId: 1 }];
+    const updatedUsers = [
+      ...MOCK_USERS,
+      { id: 3, username: 'newuser', role: 'ApartmentOwner', apartmentId: 1 },
+    ];
     const getReq = httpMock.expectOne(USERS_URL);
     expect(getReq.request.method).toBe('GET');
     getReq.flush(updatedUsers);
@@ -160,7 +169,9 @@ describe('ManageUsersComponent', () => {
 
     component.deleteUser(MOCK_USERS[0]);
 
-    httpMock.expectOne(`${environment.apiUrl}/User/1`).flush('You cannot delete your own account', { status: 400, statusText: 'Bad Request' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/User/1`)
+      .flush('You cannot delete your own account', { status: 400, statusText: 'Bad Request' });
 
     expect(component.deleteError()).toBe('You cannot delete your own account');
   });
@@ -190,7 +201,11 @@ describe('ManageUsersComponent when the load fails', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ManageUsersComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: MatDialog, useValue: { open: vi.fn() } }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: { open: vi.fn() } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageUsersComponent);
@@ -215,13 +230,19 @@ describe('ManageUsersComponent when the load fails', () => {
   });
 
   it('Reintentar re-requests and shows the data; a second click while it runs does not request again', () => {
-    const button = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"] button') as HTMLButtonElement;
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="alert"] button',
+    ) as HTMLButtonElement;
     button.click();
     fixture.componentInstance.retry();
 
-    httpMock.expectOne(USERS_URL).flush([{ id: 1, username: 'admin', role: 'Admin', apartmentId: null }]);
+    httpMock
+      .expectOne(USERS_URL)
+      .flush([{ id: 1, username: 'admin', role: 'Admin', apartmentId: null }]);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(1);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row').length).toBe(
+      1,
+    );
   });
 });

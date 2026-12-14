@@ -1,4 +1,5 @@
-export type WaterValidationError = 'MissingReading' | 'ReadingBelowPrevious' | 'ReadingDateOutsidePeriod';
+export type WaterValidationError =
+  'MissingReading' | 'ReadingBelowPrevious' | 'ReadingDateOutsidePeriod';
 
 export interface WaterMeterReadingDto {
   id: number;

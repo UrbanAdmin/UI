@@ -8,7 +8,7 @@ import { LoadingService } from './loading.service';
   imports: [RouterOutlet, MatProgressBarModule],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './app.component.css'
+  styleUrl: './app.component.css',
 })
 export class AppComponent {
   private readonly loadingService = inject(LoadingService);

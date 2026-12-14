@@ -10,14 +10,23 @@ import { ApartmentDto } from '../apartment.model';
 import { ServiceName } from '../service-name';
 import { environment } from '../../../environments/environment';
 
-const CONTRACT_FIELDS = { contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' as const };
+const CONTRACT_FIELDS = {
+  contractStartDate: null,
+  hasContract: false,
+  contractFileName: null,
+  status: 'Arrendado' as const,
+};
 
 const MOCK_APARTMENTS: ApartmentDto[] = [
   { id: 1, name: '101', owner: 'TBD', ...CONTRACT_FIELDS },
   { id: 2, name: '201', owner: 'Bryan', ...CONTRACT_FIELDS },
 ];
 
-const MOCK_UTILITIES = [{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }];
+const MOCK_UTILITIES = [
+  { id: 1, name: 'Agua' },
+  { id: 2, name: 'Luz' },
+  { id: 3, name: 'Gas' },
+];
 
 function defaultMonthlyPeriods(year: number) {
   return Array.from({ length: 12 }, (_, i) => ({
@@ -30,8 +39,18 @@ function defaultMonthlyPeriods(year: number) {
 }
 
 const MONTH_NAMES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 const CURRENT_YEAR = String(new Date().getFullYear());
 // getReadings() fetches a FULL year of billing periods for both the current
@@ -86,7 +105,9 @@ describe('ReadingTableComponent', () => {
     const utilityId = utilityIdFor(service);
     httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush(MOCK_UTILITIES);
     httpMock
-      .expectOne(`${environment.apiUrl}/Utilities/${utilityId}/BillingPeriods?year=${Number(CURRENT_YEAR) - 1}`)
+      .expectOne(
+        `${environment.apiUrl}/Utilities/${utilityId}/BillingPeriods?year=${Number(CURRENT_YEAR) - 1}`,
+      )
       .flush({ utilityId, periods: defaultMonthlyPeriods(Number(CURRENT_YEAR) - 1) });
     httpMock
       .expectOne(`${environment.apiUrl}/Utilities/${utilityId}/BillingPeriods?year=${CURRENT_YEAR}`)
@@ -117,7 +138,9 @@ describe('ReadingTableComponent', () => {
 
   it('getRows$ returns only the previous and current period, cached across repeated calls', () => {
     let rows: { month: number }[] | undefined;
-    component.getRows$({ id: 1, number: '101', owner: 'TBD', ...CONTRACT_FIELDS }).subscribe((r) => (rows = r));
+    component
+      .getRows$({ id: 1, number: '101', owner: 'TBD', ...CONTRACT_FIELDS })
+      .subscribe((r) => (rows = r));
 
     const currentMonth = new Date().getMonth() + 1;
     const previousMonth = currentMonth === 1 ? 12 : currentMonth - 1;
@@ -152,21 +175,41 @@ describe('ReadingTableComponent', () => {
     expect(dialogOpen).toHaveBeenCalledWith(
       AddReadingDialogComponent,
       expect.objectContaining({
-        data: { apartmentId: apartment.id, apartment: apartment.number, owner: apartment.owner, service: 'Agua' },
+        data: {
+          apartmentId: apartment.id,
+          apartment: apartment.number,
+          owner: apartment.owner,
+          service: 'Agua',
+        },
       }),
     );
   });
 
   it('openAddReadingDialog passes the existing month/counter through when editing a row', () => {
     const apartment = { id: 2, number: '201', owner: 'Bryan', ...CONTRACT_FIELDS };
-    const existing = { month: 5, year: 2026, counter: '1520', evidenceFileName: null, fee: '12500', monthLabel: 'Mayo' };
+    const existing = {
+      month: 5,
+      year: 2026,
+      counter: '1520',
+      evidenceFileName: null,
+      fee: '12500',
+      monthLabel: 'Mayo',
+    };
 
     component.openAddReadingDialog(apartment, existing);
 
     expect(dialogOpen).toHaveBeenCalledWith(
       AddReadingDialogComponent,
       expect.objectContaining({
-        data: { apartmentId: apartment.id, apartment: apartment.number, owner: apartment.owner, service: 'Agua', month: 5, year: 2026, counter: '1520' },
+        data: {
+          apartmentId: apartment.id,
+          apartment: apartment.number,
+          owner: apartment.owner,
+          service: 'Agua',
+          month: 5,
+          year: 2026,
+          counter: '1520',
+        },
       }),
     );
   });

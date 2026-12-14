@@ -1,7 +1,11 @@
 <app-page-header
   [kicker]="'Servicio · ' + selectedService"
   title="Lecturas"
-  [hint]="isReadOnly ? 'Tu consumo mes a mes y la parte del recibo que te corresponde.' : 'Registra el total del recibo y la lectura de cada contador; el sistema reparte el valor por consumo.'"
+  [hint]="
+    isReadOnly
+      ? 'Tu consumo mes a mes y la parte del recibo que te corresponde.'
+      : 'Registra el total del recibo y la lectura de cada contador; el sistema reparte el valor por consumo.'
+  "
 />
 
 <div class="service-pills-wrap">

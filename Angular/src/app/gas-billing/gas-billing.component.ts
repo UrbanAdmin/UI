@@ -25,8 +25,13 @@ import { GasApartmentReadingDto, GasBillDto, GasBillWrite } from './gas-billing.
 
 function emptyBillDraft(): Required<GasBillWrite> {
   return {
-    totalConsumption: null, unitPrice: null, consumoGasSubtotal: null,
-    fixedCharge: null, otherConcepts: null, ajusteDecena: null, totalAmount: null,
+    totalConsumption: null,
+    unitPrice: null,
+    consumoGasSubtotal: null,
+    fixedCharge: null,
+    otherConcepts: null,
+    ajusteDecena: null,
+    totalAmount: null,
   };
 }
 
@@ -73,8 +78,16 @@ export class GasBillingComponent {
   readonly years: number[];
   readonly isReadOnly = this.authService.isApartmentOwner();
   readonly displayedColumns = [
-    'apartamento', 'nuevoInquilino', 'lecturaAnterior', 'lecturaActual',
-    'consumo', 'porcentaje', 'costoVariable', 'cargoFijo', 'total', 'comentario',
+    'apartamento',
+    'nuevoInquilino',
+    'lecturaAnterior',
+    'lecturaActual',
+    'consumo',
+    'porcentaje',
+    'costoVariable',
+    'cargoFijo',
+    'total',
+    'comentario',
   ];
 
   selectedMonth: number = new Date().getMonth() + 1;
@@ -173,24 +186,25 @@ export class GasBillingComponent {
     if (this.dateId === null) {
       return;
     }
-    forkJoin([this.gasBillingService.getBill(this.dateId), this.apartmentsService.getApartments()]).subscribe(
-      ([bill, apartments]) => {
-        this.bill = bill;
-        this.apartments = apartments;
-        this.billDraft = bill
-          ? {
-              totalConsumption: bill.totalConsumption,
-              unitPrice: bill.unitPrice,
-              consumoGasSubtotal: bill.consumoGasSubtotal,
-              fixedCharge: bill.fixedCharge,
-              otherConcepts: bill.otherConcepts,
-              ajusteDecena: bill.ajusteDecena,
-              totalAmount: bill.totalAmount,
-            }
-          : emptyBillDraft();
-        this.rows = this.buildRows(bill, apartments);
-      },
-    );
+    forkJoin([
+      this.gasBillingService.getBill(this.dateId),
+      this.apartmentsService.getApartments(),
+    ]).subscribe(([bill, apartments]) => {
+      this.bill = bill;
+      this.apartments = apartments;
+      this.billDraft = bill
+        ? {
+            totalConsumption: bill.totalConsumption,
+            unitPrice: bill.unitPrice,
+            consumoGasSubtotal: bill.consumoGasSubtotal,
+            fixedCharge: bill.fixedCharge,
+            otherConcepts: bill.otherConcepts,
+            ajusteDecena: bill.ajusteDecena,
+            totalAmount: bill.totalAmount,
+          }
+        : emptyBillDraft();
+      this.rows = this.buildRows(bill, apartments);
+    });
   }
 
   private buildRows(bill: GasBillDto | null, apartments: Apartment[]): GasReadingRow[] {
@@ -260,10 +274,14 @@ export class GasBillingComponent {
       // The bill itself doesn't exist yet - create it (with no totals filled in) so the reading has
       // somewhere to attach; the admin can fill in the bill's own fields in any order (FR-031a).
       this.gasBillingService.createBill(this.dateId, {}).subscribe((billId) => {
-        this.gasBillingService.createReading(billId, row.apartmentId, write).subscribe(() => this.reload());
+        this.gasBillingService
+          .createReading(billId, row.apartmentId, write)
+          .subscribe(() => this.reload());
       });
     } else {
-      this.gasBillingService.createReading(this.bill.id, row.apartmentId, write).subscribe(() => this.reload());
+      this.gasBillingService
+        .createReading(this.bill.id, row.apartmentId, write)
+        .subscribe(() => this.reload());
     }
   }
 
@@ -313,7 +331,9 @@ export class GasBillingComponent {
     if (!text || !text.trim()) {
       return;
     }
-    this.gasBillingService.addComment(this.bill.id, text, row.reading.id).subscribe(() => this.reload());
+    this.gasBillingService
+      .addComment(this.bill.id, text, row.reading.id)
+      .subscribe(() => this.reload());
   }
 
   confirm(): void {

@@ -29,7 +29,9 @@ describe('GasBillingService', () => {
     let result: GasBillSummaryDto[] | undefined;
     service.listBills().subscribe((r) => (result = r));
 
-    httpMock.expectOne(GAS_BILLS_URL).flush([{ dateId: 1, month: 'Enero', year: '2027', confirmed: false }]);
+    httpMock
+      .expectOne(GAS_BILLS_URL)
+      .flush([{ dateId: 1, month: 'Enero', year: '2027', confirmed: false }]);
 
     expect(result?.length).toBe(1);
   });
@@ -39,11 +41,24 @@ describe('GasBillingService', () => {
     service.getBill(1).subscribe((r) => (result = r));
 
     const bill: GasBillDto = {
-      id: 1, dateId: 1, totalConsumption: '45', unitPrice: '3800', consumoGasSubtotal: null,
-      fixedCharge: '18000', otherConcepts: null, ajusteDecena: null, totalAmount: '191500',
-      administrationAmount: '0', percentagePasses: true, percentageDifference: '0',
-      totalPasses: true, totalDifference: '0', confirmed: false, confirmedAt: null,
-      readings: [], comments: [],
+      id: 1,
+      dateId: 1,
+      totalConsumption: '45',
+      unitPrice: '3800',
+      consumoGasSubtotal: null,
+      fixedCharge: '18000',
+      otherConcepts: null,
+      ajusteDecena: null,
+      totalAmount: '191500',
+      administrationAmount: '0',
+      percentagePasses: true,
+      percentageDifference: '0',
+      totalPasses: true,
+      totalDifference: '0',
+      confirmed: false,
+      confirmedAt: null,
+      readings: [],
+      comments: [],
     };
     httpMock.expectOne(`${GAS_BILLS_URL}/1`).flush(bill);
 
@@ -55,7 +70,9 @@ describe('GasBillingService', () => {
     let errored = false;
     service.getBill(999).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${GAS_BILLS_URL}/999`).flush('not found', { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${GAS_BILLS_URL}/999`)
+      .flush('not found', { status: 404, statusText: 'Not Found' });
 
     expect(result).toBeNull();
     expect(errored).toBe(false);
@@ -87,10 +104,17 @@ describe('GasBillingService', () => {
 
   it('createReading POSTs the gasBillId, apartmentId and the write fields', () => {
     let id: number | undefined;
-    service.createReading(7, 101, { isNewTenant: false, currentReading: '30' }).subscribe((r) => (id = r));
+    service
+      .createReading(7, 101, { isNewTenant: false, currentReading: '30' })
+      .subscribe((r) => (id = r));
 
     const req = httpMock.expectOne(GAS_READINGS_URL);
-    expect(req.request.body).toEqual({ gasBillId: 7, apartmentId: 101, isNewTenant: false, currentReading: '30' });
+    expect(req.request.body).toEqual({
+      gasBillId: 7,
+      apartmentId: 101,
+      isNewTenant: false,
+      currentReading: '30',
+    });
     req.flush({ id: 42 });
 
     expect(id).toBe(42);
@@ -98,7 +122,9 @@ describe('GasBillingService', () => {
 
   it('updateReading PUTs the write fields', () => {
     let done = false;
-    service.updateReading(42, { isNewTenant: true, initialReading: '500', currentReading: '510' }).subscribe(() => (done = true));
+    service
+      .updateReading(42, { isNewTenant: true, initialReading: '500', currentReading: '510' })
+      .subscribe(() => (done = true));
 
     const req = httpMock.expectOne(`${GAS_READINGS_URL}/42`);
     expect(req.request.method).toBe('PUT');
@@ -111,7 +137,9 @@ describe('GasBillingService', () => {
     let result: ConfirmGasBillResult | undefined;
     service.confirmBill(7).subscribe((r) => (result = r));
 
-    httpMock.expectOne(`${GAS_BILLS_URL}/7/Confirm`).flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne(`${GAS_BILLS_URL}/7/Confirm`)
+      .flush(null, { status: 204, statusText: 'No Content' });
 
     expect(result?.success).toBe(true);
   });
@@ -121,7 +149,9 @@ describe('GasBillingService', () => {
     let errored = false;
     service.confirmBill(7).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${GAS_BILLS_URL}/7/Confirm`).flush(['101', '105'], { status: 409, statusText: 'Conflict' });
+    httpMock
+      .expectOne(`${GAS_BILLS_URL}/7/Confirm`)
+      .flush(['101', '105'], { status: 409, statusText: 'Conflict' });
 
     expect(errored).toBe(false);
     expect(result?.success).toBe(false);

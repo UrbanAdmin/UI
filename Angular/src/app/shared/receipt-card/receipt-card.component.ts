@@ -25,7 +25,15 @@ import { ReadingsService } from '../../readings/readings.service';
   templateUrl: './receipt-card.component.html',
   styleUrl: './receipt-card.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, CopCurrencyInputDirective, LoadingIndicatorComponent],
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    CopCurrencyInputDirective,
+    LoadingIndicatorComponent,
+  ],
 })
 export class ReceiptCardComponent {
   readonly service = input.required<ServiceName>();
@@ -80,24 +88,26 @@ export class ReceiptCardComponent {
    *  selected Servicio/Mes/Año, so switching back to (or reopening) a period
    *  that was already billed doesn't show a misleading blank field. */
   private loadExistingReceiptTotal(): void {
-    forkJoin([this.utilitiesService.getUtilities(), this.datesService.getDates()]).subscribe(([utilities, dates]) => {
-      const utility = utilities.find((u) => u.name === this.service());
-      const date = dates.find(
-        (d) => d.month === this.monthNames[this.month() - 1] && d.year === String(this.year()),
-      );
-      if (!utility || !date) {
-        this.receiptTotal = null;
-        this.consumoTotal = null;
-        return;
-      }
+    forkJoin([this.utilitiesService.getUtilities(), this.datesService.getDates()]).subscribe(
+      ([utilities, dates]) => {
+        const utility = utilities.find((u) => u.name === this.service());
+        const date = dates.find(
+          (d) => d.month === this.monthNames[this.month() - 1] && d.year === String(this.year()),
+        );
+        if (!utility || !date) {
+          this.receiptTotal = null;
+          this.consumoTotal = null;
+          return;
+        }
 
-      this.invoicesService.findInvoice(utility.id, date.id).subscribe((invoice) => {
-        this.receiptTotal = invoice?.total || null;
-      });
-      this.readingsService.getTotalDifference(utility.id, date.id).subscribe((total) => {
-        this.consumoTotal = total > 0 ? total : null;
-      });
-    });
+        this.invoicesService.findInvoice(utility.id, date.id).subscribe((invoice) => {
+          this.receiptTotal = invoice?.total || null;
+        });
+        this.readingsService.getTotalDifference(utility.id, date.id).subscribe((total) => {
+          this.consumoTotal = total > 0 ? total : null;
+        });
+      },
+    );
   }
 
   onReceiptFileSelected(event: Event): void {
@@ -119,7 +129,9 @@ export class ReceiptCardComponent {
       },
       error: () => {
         this.receiptOcrLoading = false;
-        this.receiptOcrError.set('No se pudo leer el recibo automáticamente. Ingresa el total manualmente.');
+        this.receiptOcrError.set(
+          'No se pudo leer el recibo automáticamente. Ingresa el total manualmente.',
+        );
       },
     });
   }
@@ -136,7 +148,9 @@ export class ReceiptCardComponent {
     ]).subscribe(([utility, date]) => {
       this.invoicesService.setTotal(utility.id, date.id, total).subscribe((invoiceId) => {
         if (this.receiptFile) {
-          this.invoicesService.uploadReceipt(invoiceId, this.receiptFile).subscribe(() => (this.receiptFile = null));
+          this.invoicesService
+            .uploadReceipt(invoiceId, this.receiptFile)
+            .subscribe(() => (this.receiptFile = null));
         }
       });
     });

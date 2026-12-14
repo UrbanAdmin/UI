@@ -24,7 +24,7 @@ import { BrandMarkComponent } from '../shared/brand-mark/brand-mark.component';
     MatCardModule,
     MatIconModule,
     BrandMarkComponent,
-]
+  ],
 })
 export class LoginComponent {
   username = '';
@@ -33,7 +33,10 @@ export class LoginComponent {
   loading = false;
   showPassword = false;
 
-  constructor(private router: Router, private authService: AuthService) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+  ) {}
 
   onSubmit() {
     this.loading = true;

@@ -73,7 +73,8 @@ mat-tab-group {
   color: var(--color-neutral-600);
 }
 
-.table-container td.mat-mdc-cell, .table-container th.mat-mdc-header-cell {
+.table-container td.mat-mdc-cell,
+.table-container th.mat-mdc-header-cell {
   border-bottom-color: var(--color-divider);
 }
 
@@ -107,7 +108,7 @@ mat-tab-group {
 }
 
 .button-container-inline button {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 @media (max-width: 600px) {

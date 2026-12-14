@@ -23,7 +23,12 @@ export function confirmAction(dialog: MatDialog, request: ConfirmRequest): Obser
 
 /** The question asked before a delete (apartments, users). */
 export function deleteRequest(title: string): ConfirmRequest {
-  return { title, message: 'Esta acción no se puede deshacer.', confirmLabel: 'Eliminar', cancelLabel: 'Cancelar' };
+  return {
+    title,
+    message: 'Esta acción no se puede deshacer.',
+    confirmLabel: 'Eliminar',
+    cancelLabel: 'Cancelar',
+  };
 }
 
 /** The question asked before signing out; the same words as the mobile app. */

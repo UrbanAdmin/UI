@@ -34,7 +34,9 @@ describe('ConfirmDialogComponent', () => {
   }
 
   function button(label: string): HTMLButtonElement {
-    const found = Array.from(overlay.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
+    const found = Array.from(overlay.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === label,
+    );
     if (!found) {
       throw new Error(`No button "${label}"`);
     }
@@ -48,7 +50,9 @@ describe('ConfirmDialogComponent', () => {
     expect(overlay.textContent).toContain('Esta acción no se puede deshacer.');
     expect(button('Eliminar')).toBeTruthy();
     expect(button('Cancelar')).toBeTruthy();
-    expect(overlay.querySelector('[role="alertdialog"], mat-dialog-container, [role="dialog"]')).toBeTruthy();
+    expect(
+      overlay.querySelector('[role="alertdialog"], mat-dialog-container, [role="dialog"]'),
+    ).toBeTruthy();
   });
 
   it('resolves true only from the confirm button', async () => {

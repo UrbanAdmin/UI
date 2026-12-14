@@ -11,7 +11,9 @@ export class UtilitiesService {
 
   private fetchAll(): Observable<UtilityDto[]> {
     if (!this.cache$) {
-      this.cache$ = this.http.get<UtilityDto[]>(`${environment.apiUrl}/Utilities`).pipe(shareReplay(1));
+      this.cache$ = this.http
+        .get<UtilityDto[]>(`${environment.apiUrl}/Utilities`)
+        .pipe(shareReplay(1));
     }
     return this.cache$;
   }

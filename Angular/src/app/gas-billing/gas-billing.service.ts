@@ -21,9 +21,13 @@ export class GasBillingService {
   /** Resolves to null (not an error) when no bill is recorded for this period yet, or - for an
    *  apartment owner - when it exists but isn't confirmed yet (FR-028c: same as "not recorded"). */
   getBill(dateId: number): Observable<GasBillDto | null> {
-    return this.http.get<GasBillDto>(`${environment.apiUrl}/GasBills/${dateId}`).pipe(
-      catchError((err: HttpErrorResponse) => (err.status === 404 ? of(null) : throwError(() => err))),
-    );
+    return this.http
+      .get<GasBillDto>(`${environment.apiUrl}/GasBills/${dateId}`)
+      .pipe(
+        catchError((err: HttpErrorResponse) =>
+          err.status === 404 ? of(null) : throwError(() => err),
+        ),
+      );
   }
 
   createBill(dateId: number, write: GasBillWrite): Observable<number> {
@@ -36,14 +40,24 @@ export class GasBillingService {
     return this.http.put(`${environment.apiUrl}/GasBills/${id}`, write).pipe(map(() => undefined));
   }
 
-  createReading(gasBillId: number, apartmentId: number, write: GasApartmentReadingWrite): Observable<number> {
+  createReading(
+    gasBillId: number,
+    apartmentId: number,
+    write: GasApartmentReadingWrite,
+  ): Observable<number> {
     return this.http
-      .post<{ id: number }>(`${environment.apiUrl}/GasApartmentReadings`, { gasBillId, apartmentId, ...write })
+      .post<{ id: number }>(`${environment.apiUrl}/GasApartmentReadings`, {
+        gasBillId,
+        apartmentId,
+        ...write,
+      })
       .pipe(map((r) => r.id));
   }
 
   updateReading(id: number, write: GasApartmentReadingWrite): Observable<void> {
-    return this.http.put(`${environment.apiUrl}/GasApartmentReadings/${id}`, write).pipe(map(() => undefined));
+    return this.http
+      .put(`${environment.apiUrl}/GasApartmentReadings/${id}`, write)
+      .pipe(map(() => undefined));
   }
 
   uploadPhoto(readingId: number, file: File): Observable<void> {
@@ -54,7 +68,11 @@ export class GasBillingService {
       .pipe(map(() => undefined));
   }
 
-  addComment(gasBillId: number, text: string, gasApartmentReadingId: number | null): Observable<void> {
+  addComment(
+    gasBillId: number,
+    text: string,
+    gasApartmentReadingId: number | null,
+  ): Observable<void> {
     return this.http
       .post(`${environment.apiUrl}/GasBills/${gasBillId}/Comments`, { gasApartmentReadingId, text })
       .pipe(map(() => undefined));

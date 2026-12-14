@@ -58,9 +58,13 @@ describe('AguaCycleDialogComponent', () => {
   });
 
   it('fetches the current cycle on init and defaults the start month to it', () => {
-    httpMock
-      .expectOne(CYCLE_URL)
-      .flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromMonth: 9, effectiveFromYear: 2026 });
+    httpMock.expectOne(CYCLE_URL).flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromMonth: 9,
+      effectiveFromYear: 2026,
+    });
 
     expect(component.currentCycleStartMonth).toBe(9);
     expect(component.startMonth).toBe(9);
@@ -72,10 +76,15 @@ describe('AguaCycleDialogComponent', () => {
     expect(component.cutoffDay).toBeNull();
   });
 
-  it('fetches the current cycle\'s cutoff day on init, for reference only', () => {
-    httpMock
-      .expectOne(CYCLE_URL)
-      .flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromMonth: 9, effectiveFromYear: 2026, cutoffDay: 10 });
+  it("fetches the current cycle's cutoff day on init, for reference only", () => {
+    httpMock.expectOne(CYCLE_URL).flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromMonth: 9,
+      effectiveFromYear: 2026,
+      cutoffDay: 10,
+    });
 
     expect(component.cutoffDay).toBe(10);
   });
@@ -122,7 +131,12 @@ describe('AguaCycleDialogComponent', () => {
 
     const postReq = httpMock.expectOne(CYCLE_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, cutoffDay: null });
+    expect(postReq.request.body).toEqual({
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 77,
+      cutoffDay: null,
+    });
     postReq.flush({
       utilityId: 2,
       periodLengthMonths: 2,
@@ -151,7 +165,12 @@ describe('AguaCycleDialogComponent', () => {
       .flush([{ id: 77, month: monthName(effectiveDate.month), year: String(effectiveDate.year) }]);
 
     const postReq = httpMock.expectOne(CYCLE_URL);
-    expect(postReq.request.body).toEqual({ periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 77, cutoffDay: 10 });
+    expect(postReq.request.body).toEqual({
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 77,
+      cutoffDay: 10,
+    });
     postReq.flush({
       utilityId: 2,
       periodLengthMonths: 2,
@@ -173,10 +192,15 @@ describe('AguaCycleDialogComponent', () => {
     component.fromYear = now.getFullYear();
     component.save();
 
-    httpMock.expectOne(DATES_URL).flush([{ id: 5, month: monthName(component.fromMonth), year: String(component.fromYear) }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: 5, month: monthName(component.fromMonth), year: String(component.fromYear) }]);
 
     const postReq = httpMock.expectOne(CYCLE_URL);
-    postReq.flush('La fecha efectiva no puede ser anterior al mes actual.', { status: 400, statusText: 'Bad Request' });
+    postReq.flush('La fecha efectiva no puede ser anterior al mes actual.', {
+      status: 400,
+      statusText: 'Bad Request',
+    });
 
     expect(component.errorMessage()).toBe('La fecha efectiva no puede ser anterior al mes actual.');
     expect(dialogRef.close).not.toHaveBeenCalled();

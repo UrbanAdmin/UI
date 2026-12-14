@@ -359,8 +359,14 @@ public class AdminPagosEditFlowTests
     private static AdminPagoRowModel PagoRow(long apt, string number, string utility, string? amount, bool paid, long? id = 1) =>
         new()
         {
-            ApartmentId = apt, ApartmentNumber = number, Owner = "Ana", Utility = utility, Amount = amount, Paid = paid,
-            DueDate = new DateTime(2026, 9, 10), PaymentStatusId = id,
+            ApartmentId = apt,
+            ApartmentNumber = number,
+            Owner = "Ana",
+            Utility = utility,
+            Amount = amount,
+            Paid = paid,
+            DueDate = new DateTime(2026, 9, 10),
+            PaymentStatusId = id,
         };
 
     [Fact]

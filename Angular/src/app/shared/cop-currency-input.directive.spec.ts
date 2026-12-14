@@ -25,7 +25,9 @@ describe('CopCurrencyInputDirective', () => {
     host = fixture.componentInstance;
     fixture.detectChanges();
     input = fixture.debugElement.query(By.css('input')).nativeElement;
-    directive = fixture.debugElement.query(By.directive(CopCurrencyInputDirective)).injector.get(CopCurrencyInputDirective);
+    directive = fixture.debugElement
+      .query(By.directive(CopCurrencyInputDirective))
+      .injector.get(CopCurrencyInputDirective);
   });
 
   it('renders an initial value formatted as Colombian pesos', () => {
@@ -34,7 +36,14 @@ describe('CopCurrencyInputDirective', () => {
     // input/focus/blur-driven behavior below already covers the DOM-facing
     // half end-to-end.
     directive.value = '437590';
-    directive.ngOnChanges({ value: { currentValue: '437590', previousValue: null, firstChange: false, isFirstChange: () => false } });
+    directive.ngOnChanges({
+      value: {
+        currentValue: '437590',
+        previousValue: null,
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
 
     expect(input.value).toBe('$ 437.590');
   });
@@ -45,7 +54,14 @@ describe('CopCurrencyInputDirective', () => {
 
   it('shows the raw digits (no formatting) once the field is focused, for easy editing', () => {
     directive.value = '437590';
-    directive.ngOnChanges({ value: { currentValue: '437590', previousValue: null, firstChange: false, isFirstChange: () => false } });
+    directive.ngOnChanges({
+      value: {
+        currentValue: '437590',
+        previousValue: null,
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
 
     input.dispatchEvent(new Event('focus'));
 

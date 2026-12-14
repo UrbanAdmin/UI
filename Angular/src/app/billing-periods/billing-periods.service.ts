@@ -20,9 +20,12 @@ export class BillingPeriodsService {
     let cached = this.billingPeriodsCache.get(key);
     if (!cached) {
       cached = this.http
-        .get<{ utilityId: number; periods: BillingPeriod[] }>(`${environment.apiUrl}/Utilities/${utilityId}/BillingPeriods`, {
-          params: { year },
-        })
+        .get<{ utilityId: number; periods: BillingPeriod[] }>(
+          `${environment.apiUrl}/Utilities/${utilityId}/BillingPeriods`,
+          {
+            params: { year },
+          },
+        )
         .pipe(
           map((r) => r.periods),
           // Without this, a failing request errors the shared cached
@@ -34,7 +37,10 @@ export class BillingPeriodsService {
           // Backend itself returns degrades Lecturas to its pre-feature,
           // one-row-per-month behavior instead of breaking outright.
           catchError((err) => {
-            console.error(`GET .../Utilities/${utilityId}/BillingPeriods failed - falling back to one period per calendar month`, err);
+            console.error(
+              `GET .../Utilities/${utilityId}/BillingPeriods failed - falling back to one period per calendar month`,
+              err,
+            );
             return of(this.defaultMonthlyPeriods(year));
           }),
           shareReplay(1),
@@ -73,15 +79,17 @@ export class BillingPeriodsService {
    *  resolves a 204 No Content body as null on its own - no explicit status
    *  handling needed here. */
   getBillingCycle(utilityId: number): Observable<BillingCycleDto | null> {
-    return this.http.get<BillingCycleDto | null>(`${environment.apiUrl}/Utilities/${utilityId}/BillingCycle`);
+    return this.http.get<BillingCycleDto | null>(
+      `${environment.apiUrl}/Utilities/${utilityId}/BillingCycle`,
+    );
   }
 
   /** Always inserts a new cycle row server-side (never updates in place) -
    *  clears the cached billing-period lists so the next read reflects it. */
   setBillingCycle(utilityId: number, write: BillingCycleWrite): Observable<BillingCycleDto> {
-    return this.http.post<BillingCycleDto>(`${environment.apiUrl}/Utilities/${utilityId}/BillingCycle`, write).pipe(
-      tap(() => this.billingPeriodsCache.clear()),
-    );
+    return this.http
+      .post<BillingCycleDto>(`${environment.apiUrl}/Utilities/${utilityId}/BillingCycle`, write)
+      .pipe(tap(() => this.billingPeriodsCache.clear()));
   }
 
   clearCache(): void {

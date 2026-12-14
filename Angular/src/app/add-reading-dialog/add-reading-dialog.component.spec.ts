@@ -72,7 +72,9 @@ describe('AddReadingDialogComponent', () => {
     const file = new File(['content'], 'medidor.png', { type: 'image/png' });
 
     component.onFileSelected({ target: { files: [file] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`).error(new ProgressEvent('error'));
+    httpMock
+      .expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`)
+      .error(new ProgressEvent('error'));
 
     expect(component.ocrLoading).toBe(false);
     expect(component.ocrError()).toBeTruthy();
@@ -81,14 +83,18 @@ describe('AddReadingDialogComponent', () => {
   it('onFileSelected clears a previous OCR error when a new file is selected', () => {
     const badFile = new File(['content'], 'bad.png', { type: 'image/png' });
     component.onFileSelected({ target: { files: [badFile] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`).error(new ProgressEvent('error'));
+    httpMock
+      .expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`)
+      .error(new ProgressEvent('error'));
     expect(component.ocrError()).toBeTruthy();
 
     const goodFile = new File(['content'], 'good.png', { type: 'image/png' });
     component.onFileSelected({ target: { files: [goodFile] } } as unknown as Event);
 
     expect(component.ocrError()).toBeNull();
-    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`).flush({ suggestedCounter: '1523' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`)
+      .flush({ suggestedCounter: '1523' });
   });
 
   it('onFileSelected does not overwrite the counter when OCR finds no digits', () => {
@@ -96,7 +102,9 @@ describe('AddReadingDialogComponent', () => {
     component.counter = '999';
 
     component.onFileSelected({ target: { files: [file] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`).flush({ suggestedCounter: null });
+    httpMock
+      .expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`)
+      .flush({ suggestedCounter: null });
 
     expect(component.counter).toBe('999');
   });
@@ -108,13 +116,26 @@ describe('AddReadingDialogComponent', () => {
     component.save();
 
     httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush([{ id: 1, name: 'Agua' }]);
-    httpMock.expectOne(`${environment.apiUrl}/Dates`).flush([{ id: 1, month: 'Mayo', year: String(new Date().getFullYear()) }]);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices`).flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Dates`)
+      .flush([{ id: 1, month: 'Mayo', year: String(new Date().getFullYear()) }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices`)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush([]);
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush({ id: 0 });
-    httpMock
-      .expectOne(`${environment.apiUrl}/CounterUtilities`)
-      .flush([{ id: 42, apartmentId: 2, utilityId: 1, dateId: 1, invoiceId: 5, counter: '777', difference: '0', fee: '0' }]);
+    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush([
+      {
+        id: 42,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 1,
+        invoiceId: 5,
+        counter: '777',
+        difference: '0',
+        fee: '0',
+      },
+    ]);
 
     httpMock.expectNone(`${environment.apiUrl}/CounterUtility/42/Photo`);
     expect(dialogRef.close).toHaveBeenCalledWith(true);
@@ -123,19 +144,34 @@ describe('AddReadingDialogComponent', () => {
   it('save with a counter and a photo records the reading then uploads the photo before closing', () => {
     const file = new File(['content'], 'medidor.png', { type: 'image/png' });
     component.onFileSelected({ target: { files: [file] } } as unknown as Event);
-    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`).flush({ suggestedCounter: '1523' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/CounterUtilities/OcrPreview`)
+      .flush({ suggestedCounter: '1523' });
     component.month = 5;
 
     component.save();
 
     httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush([{ id: 1, name: 'Agua' }]);
-    httpMock.expectOne(`${environment.apiUrl}/Dates`).flush([{ id: 1, month: 'Mayo', year: String(new Date().getFullYear()) }]);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices`).flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Dates`)
+      .flush([{ id: 1, month: 'Mayo', year: String(new Date().getFullYear()) }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices`)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush([]);
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush({ id: 0 });
-    httpMock
-      .expectOne(`${environment.apiUrl}/CounterUtilities`)
-      .flush([{ id: 42, apartmentId: 2, utilityId: 1, dateId: 1, invoiceId: 5, counter: '1523', difference: '0', fee: '0' }]);
+    httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush([
+      {
+        id: 42,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 1,
+        invoiceId: 5,
+        counter: '1523',
+        difference: '0',
+        fee: '0',
+      },
+    ]);
 
     const photoReq = httpMock.expectOne(`${environment.apiUrl}/CounterUtility/42/Photo`);
     expect(photoReq.request.body instanceof FormData).toBe(true);
@@ -151,7 +187,14 @@ describe('AddReadingDialogComponent (editing an existing reading)', () => {
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let httpMock: HttpTestingController;
 
-  const editData = { apartmentId: 2, apartment: '201', owner: 'Bryan', service: 'Agua' as const, month: 5, counter: '1520' };
+  const editData = {
+    apartmentId: 2,
+    apartment: '201',
+    owner: 'Bryan',
+    service: 'Agua' as const,
+    month: 5,
+    counter: '1520',
+  };
 
   beforeEach(async () => {
     dialogRef = { close: vi.fn() };
@@ -183,7 +226,9 @@ describe('AddReadingDialogComponent (editing an existing reading)', () => {
   });
 
   it('locks the month select so editing cannot accidentally target a different period', () => {
-    const monthSelect: HTMLElement = fixture.nativeElement.querySelector('mat-select[name="month"]');
+    const monthSelect: HTMLElement = fixture.nativeElement.querySelector(
+      'mat-select[name="month"]',
+    );
     expect(monthSelect.getAttribute('aria-disabled')).toBe('true');
   });
 
@@ -196,8 +241,21 @@ describe('AddReadingDialogComponent (editing an existing reading)', () => {
     httpMock
       .expectOne(`${environment.apiUrl}/Dates`)
       .flush([{ id: 1, month: 'Mayo', year: String(new Date().getFullYear()) }]);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices`).flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
-    const existing = [{ id: 42, apartmentId: 2, utilityId: 1, dateId: 1, invoiceId: 5, counter: '1520', difference: '15', fee: '12500' }];
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices`)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 1, utilityId: 1 }]);
+    const existing = [
+      {
+        id: 42,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 1,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '15',
+        fee: '12500',
+      },
+    ];
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush(existing);
 
     const putReq = httpMock.expectOne(`${environment.apiUrl}/CounterUtility/42`);
@@ -222,7 +280,15 @@ describe('AddReadingDialogComponent (editing a reading from a previous year, e.g
   let httpMock: HttpTestingController;
 
   const previousYear = new Date().getFullYear() - 1;
-  const editData = { apartmentId: 2, apartment: '201', owner: 'Bryan', service: 'Agua' as const, month: 12, year: previousYear, counter: '1520' };
+  const editData = {
+    apartmentId: 2,
+    apartment: '201',
+    owner: 'Bryan',
+    service: 'Agua' as const,
+    month: 12,
+    year: previousYear,
+    counter: '1520',
+  };
 
   beforeEach(async () => {
     dialogRef = { close: vi.fn() };
@@ -251,21 +317,34 @@ describe('AddReadingDialogComponent (editing a reading from a previous year, e.g
     expect(component.year).toBe(previousYear);
   });
 
-  it('save resolves the Date using the reading\'s own year, not the current one', () => {
+  it("save resolves the Date using the reading's own year, not the current one", () => {
     component.counter = '1600';
 
     component.save();
 
     httpMock.expectOne(`${environment.apiUrl}/Utilities`).flush([{ id: 1, name: 'Agua' }]);
-    httpMock.expectOne(`${environment.apiUrl}/Dates`).flush([{ id: 9, month: 'Diciembre', year: String(previousYear) }]);
-    httpMock.expectOne(`${environment.apiUrl}/Invoices`).flush([{ id: 5, totalCounter: '', total: '', dateId: 9, utilityId: 1 }]);
-    const existing = [{ id: 42, apartmentId: 2, utilityId: 1, dateId: 9, invoiceId: 5, counter: '1520', difference: '15', fee: '12500' }];
+    httpMock
+      .expectOne(`${environment.apiUrl}/Dates`)
+      .flush([{ id: 9, month: 'Diciembre', year: String(previousYear) }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Invoices`)
+      .flush([{ id: 5, totalCounter: '', total: '', dateId: 9, utilityId: 1 }]);
+    const existing = [
+      {
+        id: 42,
+        apartmentId: 2,
+        utilityId: 1,
+        dateId: 9,
+        invoiceId: 5,
+        counter: '1520',
+        difference: '15',
+        fee: '12500',
+      },
+    ];
     httpMock.expectOne(`${environment.apiUrl}/CounterUtilities`).flush(existing);
 
     const putReq = httpMock.expectOne(`${environment.apiUrl}/CounterUtility/42`);
-    expect(putReq.request.body).toEqual(
-      expect.objectContaining({ Date_Id: 9, Counter: '1600' }),
-    );
+    expect(putReq.request.body).toEqual(expect.objectContaining({ Date_Id: 9, Counter: '1600' }));
     putReq.flush({});
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);

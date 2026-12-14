@@ -6,7 +6,10 @@ import { LoadState, toLoadState } from './load-state';
 // 034-ui-flow-polish US1 (FR-005..FR-007, research R8): what a list screen shows while it loads, when it fails,
 // and when a reload fails while data is already on screen.
 describe('toLoadState', () => {
-  function collect<T>(source: Observable<LoadState<T>>): { states: LoadState<T>[]; error: unknown } {
+  function collect<T>(source: Observable<LoadState<T>>): {
+    states: LoadState<T>[];
+    error: unknown;
+  } {
     const result: { states: LoadState<T>[]; error: unknown } = { states: [], error: undefined };
     source.subscribe({ next: (s) => result.states.push(s), error: (e) => (result.error = e) });
     return result;
@@ -23,7 +26,9 @@ describe('toLoadState', () => {
   });
 
   it('emits loading then error when the request fails', () => {
-    const { states, error } = collect(throwError(() => new HttpErrorResponse({ status: 0 })).pipe(toLoadState<number[]>()));
+    const { states, error } = collect(
+      throwError(() => new HttpErrorResponse({ status: 0 })).pipe(toLoadState<number[]>()),
+    );
 
     expect(states).toEqual([{ status: 'loading' }, { status: 'error' }]);
     expect(error).toBeUndefined();

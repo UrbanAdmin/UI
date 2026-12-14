@@ -1,4 +1,8 @@
-<div class="empty-state" [class.empty-state--error]="tone() === 'error'" [attr.role]="tone() === 'error' ? 'alert' : null">
+<div
+  class="empty-state"
+  [class.empty-state--error]="tone() === 'error'"
+  [attr.role]="tone() === 'error' ? 'alert' : null"
+>
   <mat-icon class="empty-state-icon" aria-hidden="true">{{ icon() }}</mat-icon>
   <p class="empty-state-message">{{ message() }}</p>
   @if (actionLabel(); as label) {

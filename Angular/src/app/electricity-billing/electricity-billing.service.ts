@@ -21,9 +21,13 @@ export class ElectricityBillingService {
   /** Resolves to null (not an error) when no bill is recorded for this period yet, or - for an
    *  apartment owner - when it exists but isn't confirmed yet (FR-035: same as "not recorded"). */
   getBill(dateId: number): Observable<ElectricityBillDto | null> {
-    return this.http.get<ElectricityBillDto>(`${environment.apiUrl}/ElectricityBills/${dateId}`).pipe(
-      catchError((err: HttpErrorResponse) => (err.status === 404 ? of(null) : throwError(() => err))),
-    );
+    return this.http
+      .get<ElectricityBillDto>(`${environment.apiUrl}/ElectricityBills/${dateId}`)
+      .pipe(
+        catchError((err: HttpErrorResponse) =>
+          err.status === 404 ? of(null) : throwError(() => err),
+        ),
+      );
   }
 
   createBill(dateId: number, write: ElectricityBillWrite): Observable<number> {
@@ -33,18 +37,30 @@ export class ElectricityBillingService {
   }
 
   updateBill(id: number, write: ElectricityBillWrite): Observable<void> {
-    return this.http.put(`${environment.apiUrl}/ElectricityBills/${id}`, write).pipe(map(() => undefined));
+    return this.http
+      .put(`${environment.apiUrl}/ElectricityBills/${id}`, write)
+      .pipe(map(() => undefined));
   }
 
   /** apartmentId null creates/targets the building's single Zona Común row (research.md §2). */
-  createReading(electricityBillId: number, apartmentId: number | null, write: ElectricityMeterReadingWrite): Observable<number> {
+  createReading(
+    electricityBillId: number,
+    apartmentId: number | null,
+    write: ElectricityMeterReadingWrite,
+  ): Observable<number> {
     return this.http
-      .post<{ id: number }>(`${environment.apiUrl}/ElectricityMeterReadings`, { electricityBillId, apartmentId, ...write })
+      .post<{ id: number }>(`${environment.apiUrl}/ElectricityMeterReadings`, {
+        electricityBillId,
+        apartmentId,
+        ...write,
+      })
       .pipe(map((r) => r.id));
   }
 
   updateReading(id: number, write: ElectricityMeterReadingWrite): Observable<void> {
-    return this.http.put(`${environment.apiUrl}/ElectricityMeterReadings/${id}`, write).pipe(map(() => undefined));
+    return this.http
+      .put(`${environment.apiUrl}/ElectricityMeterReadings/${id}`, write)
+      .pipe(map(() => undefined));
   }
 
   uploadPhoto(readingId: number, file: File): Observable<void> {
@@ -55,9 +71,16 @@ export class ElectricityBillingService {
       .pipe(map(() => undefined));
   }
 
-  addComment(electricityBillId: number, text: string, electricityMeterReadingId: number | null): Observable<void> {
+  addComment(
+    electricityBillId: number,
+    text: string,
+    electricityMeterReadingId: number | null,
+  ): Observable<void> {
     return this.http
-      .post(`${environment.apiUrl}/ElectricityBills/${electricityBillId}/Comments`, { electricityMeterReadingId, text })
+      .post(`${environment.apiUrl}/ElectricityBills/${electricityBillId}/Comments`, {
+        electricityMeterReadingId,
+        text,
+      })
       .pipe(map(() => undefined));
   }
 
@@ -65,10 +88,17 @@ export class ElectricityBillingService {
    *  need a separate error handler just to show FR-020/FR-039's blocking message. */
   confirmBill(id: number): Observable<ConfirmElectricityBillResult> {
     return this.http.post(`${environment.apiUrl}/ElectricityBills/${id}/Confirm`, {}).pipe(
-      map(() => ({ success: true, blockedMeterLabels: [] as string[], hasZeroArrendadoError: false })),
+      map(() => ({
+        success: true,
+        blockedMeterLabels: [] as string[],
+        hasZeroArrendadoError: false,
+      })),
       catchError((err: HttpErrorResponse) => {
         if (err.status === 409) {
-          const body = err.error as { blockedMeterLabels?: string[]; hasZeroArrendado?: boolean } | null;
+          const body = err.error as {
+            blockedMeterLabels?: string[];
+            hasZeroArrendado?: boolean;
+          } | null;
           return of({
             success: false,
             blockedMeterLabels: body?.blockedMeterLabels ?? [],

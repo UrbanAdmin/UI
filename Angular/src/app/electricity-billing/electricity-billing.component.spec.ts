@@ -7,15 +7,30 @@ import { AuthService } from '../auth.service';
 import { environment } from '../../environments/environment';
 import { ElectricityBillDto } from './electricity-billing.model';
 
-const CONTRACT_FIELDS = { contractStartDate: null, hasContract: false, contractFileName: null, status: 'Arrendado' as const };
+const CONTRACT_FIELDS = {
+  contractStartDate: null,
+  hasContract: false,
+  contractFileName: null,
+  status: 'Arrendado' as const,
+};
 const MOCK_APARTMENTS = [
   { id: 1, name: '101', owner: 'TBD', ...CONTRACT_FIELDS },
   { id: 2, name: '102', owner: 'Bryan', ...CONTRACT_FIELDS },
 ];
 
 const MONTH_NAMES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 const NOW = new Date();
 const CURRENT_MONTH = MONTH_NAMES[NOW.getMonth()];
@@ -26,13 +41,19 @@ const MOCK_DATES = [{ id: DATE_ID, month: CURRENT_MONTH, year: CURRENT_YEAR }];
 describe('ElectricityBillingComponent', () => {
   let httpMock: HttpTestingController;
 
-  async function setup(isApartmentOwner: boolean, bill: ElectricityBillDto | null): Promise<ComponentFixture<ElectricityBillingComponent>> {
+  async function setup(
+    isApartmentOwner: boolean,
+    bill: ElectricityBillDto | null,
+  ): Promise<ComponentFixture<ElectricityBillingComponent>> {
     await TestBed.configureTestingModule({
       imports: [ElectricityBillingComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { isApartmentOwner: () => isApartmentOwner, getOwnApartmentId: () => 1 } },
+        {
+          provide: AuthService,
+          useValue: { isApartmentOwner: () => isApartmentOwner, getOwnApartmentId: () => 1 },
+        },
       ],
     }).compileComponents();
 
@@ -43,7 +64,9 @@ describe('ElectricityBillingComponent', () => {
     httpMock.expectOne(`${environment.apiUrl}/Dates`).flush(MOCK_DATES);
     fixture.detectChanges();
 
-    httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`).flush(bill, bill ? {} : { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`)
+      .flush(bill, bill ? {} : { status: 404, statusText: 'Not Found' });
     httpMock.expectOne(`${environment.apiUrl}/Apartments`).flush(MOCK_APARTMENTS);
     fixture.detectChanges();
 
@@ -76,11 +99,16 @@ describe('ElectricityBillingComponent', () => {
 
     const createReadingReq = httpMock.expectOne(`${environment.apiUrl}/ElectricityMeterReadings`);
     expect(createReadingReq.request.body).toEqual({
-      electricityBillId: 7, apartmentId: 1, previousReading: '0', currentReading: '30',
+      electricityBillId: 7,
+      apartmentId: 1,
+      previousReading: '0',
+      currentReading: '30',
     });
     createReadingReq.flush({ id: 99 });
 
-    httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`).flush(null, { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`)
+      .flush(null, { status: 404, statusText: 'Not Found' });
   });
 
   it('creates the Zona Común reading with apartmentId null', async () => {
@@ -97,22 +125,48 @@ describe('ElectricityBillingComponent', () => {
     expect(createReadingReq.request.body.apartmentId).toBeNull();
     createReadingReq.flush({ id: 1 });
 
-    httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`).flush(null, { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`)
+      .flush(null, { status: 404, statusText: 'Not Found' });
   });
 
   function readyBill(overrides: Partial<ElectricityBillDto> = {}): ElectricityBillDto {
     return {
-      id: 7, dateId: DATE_ID, totalConsumptionKwh: '100', electricityConsumptionValue: '1000', aseoValue: '600',
-      totalAmount: '1600', nonRentedElectricityCost: '0', commonAreaElectricityCost: '0',
-      percentagePasses: true, percentageDifference: '0', meterVsBillPasses: true, meterVsBillDifference: '0',
-      allocationPasses: true, allocationDifference: '0', finalPasses: true, finalDifference: '0',
-      confirmed: false, confirmedAt: null,
+      id: 7,
+      dateId: DATE_ID,
+      totalConsumptionKwh: '100',
+      electricityConsumptionValue: '1000',
+      aseoValue: '600',
+      totalAmount: '1600',
+      nonRentedElectricityCost: '0',
+      commonAreaElectricityCost: '0',
+      percentagePasses: true,
+      percentageDifference: '0',
+      meterVsBillPasses: true,
+      meterVsBillDifference: '0',
+      allocationPasses: true,
+      allocationDifference: '0',
+      finalPasses: true,
+      finalDifference: '0',
+      confirmed: false,
+      confirmedAt: null,
       readings: [
         {
-          id: 99, apartmentId: 1, label: '101', status: 'Arrendado',
-          previousReading: '0', currentReading: '100', consumption: '100', consumptionPercentage: '1',
-          allocatedElectricityCost: '1000', aseoShare: '600', nonRentedCostShare: '0', commonAreaCostShare: '0',
-          finalAmount: '1600', validationError: null, photoFileName: null,
+          id: 99,
+          apartmentId: 1,
+          label: '101',
+          status: 'Arrendado',
+          previousReading: '0',
+          currentReading: '100',
+          consumption: '100',
+          consumptionPercentage: '1',
+          allocatedElectricityCost: '1000',
+          aseoShare: '600',
+          nonRentedCostShare: '0',
+          commonAreaCostShare: '0',
+          finalAmount: '1600',
+          validationError: null,
+          photoFileName: null,
         },
       ],
       comments: [],
@@ -125,7 +179,9 @@ describe('ElectricityBillingComponent', () => {
 
     const row = fixture.componentInstance.rows.find((r) => r.apartmentId === 1);
     expect(row?.reading?.finalAmount).toBe('1600');
-    const aseoCell = fixture.nativeElement.querySelectorAll('table.readings-table tbody tr')[0].querySelectorAll('td')[6];
+    const aseoCell = fixture.nativeElement
+      .querySelectorAll('table.readings-table tbody tr')[0]
+      .querySelectorAll('td')[6];
     expect(aseoCell.textContent).toContain('600');
   });
 
@@ -133,23 +189,48 @@ describe('ElectricityBillingComponent', () => {
     const bill = readyBill({
       readings: [
         {
-          id: 99, apartmentId: 1, label: '101', status: 'Arrendado',
-          previousReading: '0', currentReading: '75', consumption: '75', consumptionPercentage: '0.75',
-          allocatedElectricityCost: '750', aseoShare: '600', nonRentedCostShare: '250', commonAreaCostShare: '0',
-          finalAmount: '1600', validationError: null, photoFileName: null,
+          id: 99,
+          apartmentId: 1,
+          label: '101',
+          status: 'Arrendado',
+          previousReading: '0',
+          currentReading: '75',
+          consumption: '75',
+          consumptionPercentage: '0.75',
+          allocatedElectricityCost: '750',
+          aseoShare: '600',
+          nonRentedCostShare: '250',
+          commonAreaCostShare: '0',
+          finalAmount: '1600',
+          validationError: null,
+          photoFileName: null,
         },
         {
-          id: 100, apartmentId: 2, label: '102', status: 'No arrendado',
-          previousReading: '0', currentReading: '25', consumption: '25', consumptionPercentage: '0.25',
-          allocatedElectricityCost: '250', aseoShare: '0', nonRentedCostShare: '0', commonAreaCostShare: '0',
-          finalAmount: '0', validationError: null, photoFileName: null,
+          id: 100,
+          apartmentId: 2,
+          label: '102',
+          status: 'No arrendado',
+          previousReading: '0',
+          currentReading: '25',
+          consumption: '25',
+          consumptionPercentage: '0.25',
+          allocatedElectricityCost: '250',
+          aseoShare: '0',
+          nonRentedCostShare: '0',
+          commonAreaCostShare: '0',
+          finalAmount: '0',
+          validationError: null,
+          photoFileName: null,
         },
       ],
       nonRentedElectricityCost: '250',
     });
     const fixture = await setup(false, bill);
 
-    const rowCells = (idx: number) => fixture.nativeElement.querySelectorAll('table.readings-table tbody tr')[idx].querySelectorAll('td');
+    const rowCells = (idx: number) =>
+      fixture.nativeElement
+        .querySelectorAll('table.readings-table tbody tr')
+        [idx].querySelectorAll('td');
     expect(rowCells(1)[6].textContent.trim()).toBe('—'); // No arrendado's Aseo column
     expect(rowCells(1)[7].textContent).toContain('redistribuido a Arrendado');
     expect(rowCells(0)[7].textContent).toContain('no arr.'); // Arrendado's breakdown note mentions the redistributed share
@@ -161,24 +242,50 @@ describe('ElectricityBillingComponent', () => {
     const bill = readyBill({
       readings: [
         {
-          id: 99, apartmentId: 1, label: '101', status: 'No arrendado',
-          previousReading: '0', currentReading: '0', consumption: '0', consumptionPercentage: '0',
-          allocatedElectricityCost: '0', aseoShare: '0', nonRentedCostShare: '0', commonAreaCostShare: '0',
-          finalAmount: '0', validationError: null, photoFileName: null,
+          id: 99,
+          apartmentId: 1,
+          label: '101',
+          status: 'No arrendado',
+          previousReading: '0',
+          currentReading: '0',
+          consumption: '0',
+          consumptionPercentage: '0',
+          allocatedElectricityCost: '0',
+          aseoShare: '0',
+          nonRentedCostShare: '0',
+          commonAreaCostShare: '0',
+          finalAmount: '0',
+          validationError: null,
+          photoFileName: null,
         },
         {
-          id: 100, apartmentId: 2, label: '102', status: 'No arrendado',
-          previousReading: '0', currentReading: '100', consumption: '100', consumptionPercentage: '1',
-          allocatedElectricityCost: '1000', aseoShare: '0', nonRentedCostShare: '0', commonAreaCostShare: '0',
-          finalAmount: '0', validationError: null, photoFileName: null,
+          id: 100,
+          apartmentId: 2,
+          label: '102',
+          status: 'No arrendado',
+          previousReading: '0',
+          currentReading: '100',
+          consumption: '100',
+          consumptionPercentage: '1',
+          allocatedElectricityCost: '1000',
+          aseoShare: '0',
+          nonRentedCostShare: '0',
+          commonAreaCostShare: '0',
+          finalAmount: '0',
+          validationError: null,
+          photoFileName: null,
         },
       ],
     });
     const fixture = await setup(false, bill);
 
     expect(fixture.componentInstance.hasZeroArrendado).toBe(true);
-    expect(fixture.nativeElement.querySelector('[data-testid="zero-arrendado-banner"]')).toBeTruthy();
-    const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="confirm-button"]');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="zero-arrendado-banner"]'),
+    ).toBeTruthy();
+    const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="confirm-button"]',
+    );
     expect(confirmButton.disabled).toBe(true);
   });
 
@@ -193,10 +300,12 @@ describe('ElectricityBillingComponent', () => {
     const fixture = await setup(false, readyBill());
 
     fixture.componentInstance.confirm();
-    httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/7/Confirm`).flush(
-      { blockedMeterLabels: [], hasZeroArrendado: true },
-      { status: 409, statusText: 'Conflict' },
-    );
+    httpMock
+      .expectOne(`${environment.apiUrl}/ElectricityBills/7/Confirm`)
+      .flush(
+        { blockedMeterLabels: [], hasZeroArrendado: true },
+        { status: 409, statusText: 'Conflict' },
+      );
 
     expect(fixture.componentInstance.confirmSucceeded).toBe(false);
     expect(fixture.componentInstance.confirmMessage).toContain('No hay apartamentos arrendados');
@@ -212,35 +321,63 @@ describe('ElectricityBillingComponent', () => {
   it('shows all four verifiers with a pass chip when they pass', async () => {
     const fixture = await setup(false, readyBill());
 
-    expect(fixture.nativeElement.querySelector('[data-testid="verifier-percentage-chip"]').textContent).toContain('Cumple');
-    expect(fixture.nativeElement.querySelector('[data-testid="verifier-kwh-chip"]').textContent).toContain('Cumple');
-    expect(fixture.nativeElement.querySelector('[data-testid="verifier-allocation-chip"]').textContent).toContain('Cumple');
-    expect(fixture.nativeElement.querySelector('[data-testid="verifier-final-chip"]').textContent).toContain('Cumple');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="verifier-percentage-chip"]').textContent,
+    ).toContain('Cumple');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="verifier-kwh-chip"]').textContent,
+    ).toContain('Cumple');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="verifier-allocation-chip"]').textContent,
+    ).toContain('Cumple');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="verifier-final-chip"]').textContent,
+    ).toContain('Cumple');
   });
 
   it('shows a fail chip with the exact difference when a verifier fails', async () => {
     const fixture = await setup(false, readyBill({ finalPasses: false, finalDifference: '150' }));
 
-    const chip: HTMLElement = fixture.nativeElement.querySelector('[data-testid="verifier-final-chip"]');
+    const chip: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="verifier-final-chip"]',
+    );
     expect(chip.textContent).toContain('Falla');
     expect(fixture.nativeElement.textContent).toContain('150');
   });
 
   it('shows the redistribution cards with the bill-level totals', async () => {
-    const fixture = await setup(false, readyBill({ nonRentedElectricityCost: '12000', commonAreaElectricityCost: '8000' }));
+    const fixture = await setup(
+      false,
+      readyBill({ nonRentedElectricityCost: '12000', commonAreaElectricityCost: '8000' }),
+    );
 
-    expect(fixture.nativeElement.querySelector('[data-testid="non-rented-cost"]').textContent).toContain('12.000');
-    expect(fixture.nativeElement.querySelector('[data-testid="common-area-cost"]').textContent).toContain('8.000');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="non-rented-cost"]').textContent,
+    ).toContain('12.000');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="common-area-cost"]').textContent,
+    ).toContain('8.000');
   });
 
   it('disables Confirm and reports every blocked meter when a reading has a validation error', async () => {
     const bill = readyBill({
       readings: [
         {
-          id: 99, apartmentId: 1, label: '101', status: 'Arrendado',
-          previousReading: '0', currentReading: null, consumption: null, consumptionPercentage: null,
-          allocatedElectricityCost: null, aseoShare: '0', nonRentedCostShare: '0', commonAreaCostShare: '0',
-          finalAmount: null, validationError: 'MissingReading', photoFileName: null,
+          id: 99,
+          apartmentId: 1,
+          label: '101',
+          status: 'Arrendado',
+          previousReading: '0',
+          currentReading: null,
+          consumption: null,
+          consumptionPercentage: null,
+          allocatedElectricityCost: null,
+          aseoShare: '0',
+          nonRentedCostShare: '0',
+          commonAreaCostShare: '0',
+          finalAmount: null,
+          validationError: 'MissingReading',
+          photoFileName: null,
         },
       ],
     });
@@ -248,7 +385,9 @@ describe('ElectricityBillingComponent', () => {
 
     expect(fixture.componentInstance.hasBlockingErrors).toBe(true);
     expect(fixture.componentInstance.blockedMeterLabels).toEqual(['101']);
-    const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="confirm-button"]');
+    const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="confirm-button"]',
+    );
     expect(confirmButton.disabled).toBe(true);
   });
 
@@ -256,7 +395,9 @@ describe('ElectricityBillingComponent', () => {
     const fixture = await setup(false, readyBill());
 
     fixture.componentInstance.confirm();
-    httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/7/Confirm`).flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/ElectricityBills/7/Confirm`)
+      .flush(null, { status: 204, statusText: 'No Content' });
 
     httpMock.expectOne(`${environment.apiUrl}/ElectricityBills/${DATE_ID}`).flush(readyBill());
 
@@ -264,7 +405,16 @@ describe('ElectricityBillingComponent', () => {
   });
 
   it('lets the admin add a bill-level comment, and it persists after a reload', async () => {
-    const bill = readyBill({ comments: [{ id: 1, electricityMeterReadingId: null, text: 'Existente', createdAt: '2027-01-01T00:00:00Z' }] });
+    const bill = readyBill({
+      comments: [
+        {
+          id: 1,
+          electricityMeterReadingId: null,
+          text: 'Existente',
+          createdAt: '2027-01-01T00:00:00Z',
+        },
+      ],
+    });
     const fixture = await setup(false, bill);
     expect(fixture.componentInstance.bill?.comments.length).toBe(1);
 
@@ -311,7 +461,9 @@ describe('ElectricityBillingComponent', () => {
     const fixture = await setup(true, bill);
 
     expect(fixture.nativeElement.querySelector('.verifiers-heading')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="verifier-percentage-chip"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="verifier-percentage-chip"]'),
+    ).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="non-rented-cost"]')).toBeNull();
   });
 

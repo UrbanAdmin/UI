@@ -44,9 +44,10 @@ describe('DatesService', () => {
     expect(postReq.request.body).toEqual({ month: 'Septiembre', year: '2026' });
     postReq.flush({ id: 0, month: 'Septiembre', year: '2026' });
 
-    httpMock
-      .expectOne(datesUrl)
-      .flush([{ id: 7, month: 'Diciembre', year: '2025' }, { id: 8, month: 'Septiembre', year: '2026' }]);
+    httpMock.expectOne(datesUrl).flush([
+      { id: 7, month: 'Diciembre', year: '2025' },
+      { id: 8, month: 'Septiembre', year: '2026' },
+    ]);
 
     expect(result).toEqual({ id: 8, month: 'Septiembre', year: '2026' });
   });

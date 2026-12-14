@@ -19,7 +19,9 @@ export class DatesService {
 
   private fetchAll(): Observable<DateRecordDto[]> {
     if (!this.cache$) {
-      this.cache$ = this.http.get<DateRecordDto[]>(`${environment.apiUrl}/Dates`).pipe(shareReplay(1));
+      this.cache$ = this.http
+        .get<DateRecordDto[]>(`${environment.apiUrl}/Dates`)
+        .pipe(shareReplay(1));
     }
     return this.cache$;
   }
@@ -48,19 +50,23 @@ export class DatesService {
 
         let create$ = this.pendingCreates.get(key);
         if (!create$) {
-          create$ = this.http.post(`${environment.apiUrl}/Dates`, { month: monthLabel, year: yearLabel }).pipe(
-            tap(() => (this.cache$ = null)),
-            switchMap(() => this.fetchAll()),
-            switchMap((refreshed) => {
-              const created = refreshed.find((d) => d.month === monthLabel && d.year === yearLabel);
-              if (!created) {
-                throw new Error(`Failed to create Date "${monthLabel} ${yearLabel}"`);
-              }
-              return of(created);
-            }),
-            shareReplay(1),
-            finalize(() => this.pendingCreates.delete(key)),
-          );
+          create$ = this.http
+            .post(`${environment.apiUrl}/Dates`, { month: monthLabel, year: yearLabel })
+            .pipe(
+              tap(() => (this.cache$ = null)),
+              switchMap(() => this.fetchAll()),
+              switchMap((refreshed) => {
+                const created = refreshed.find(
+                  (d) => d.month === monthLabel && d.year === yearLabel,
+                );
+                if (!created) {
+                  throw new Error(`Failed to create Date "${monthLabel} ${yearLabel}"`);
+                }
+                return of(created);
+              }),
+              shareReplay(1),
+              finalize(() => this.pendingCreates.delete(key)),
+            );
           this.pendingCreates.set(key, create$);
         }
         return create$;

@@ -52,7 +52,12 @@ describe('UsersService', () => {
     service.createUser('owner101', 'Password1!', 'ApartmentOwner', 1).subscribe();
     const postReq = httpMock.expectOne(`${environment.apiUrl}/Users`);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Username: 'owner101', Password: 'Password1!', Role: 'ApartmentOwner', ApartmentId: 1 });
+    expect(postReq.request.body).toEqual({
+      Username: 'owner101',
+      Password: 'Password1!',
+      Role: 'ApartmentOwner',
+      ApartmentId: 1,
+    });
     postReq.flush({ success: true, userId: 2, error: null });
 
     service.getUsers().subscribe();
@@ -66,7 +71,11 @@ describe('UsersService', () => {
     service.updateUser(2, 'ApartmentOwner', 3, null).subscribe();
     const putReq = httpMock.expectOne(`${environment.apiUrl}/User/2`);
     expect(putReq.request.method).toBe('PUT');
-    expect(putReq.request.body).toEqual({ Role: 'ApartmentOwner', ApartmentId: 3, NewPassword: null });
+    expect(putReq.request.body).toEqual({
+      Role: 'ApartmentOwner',
+      ApartmentId: 3,
+      NewPassword: null,
+    });
     putReq.flush({ success: true, error: null });
 
     service.getUsers().subscribe();
@@ -75,7 +84,9 @@ describe('UsersService', () => {
 
   it('clearCache forces the next getUsers call to refetch instead of replaying stale data', () => {
     service.getUsers().subscribe();
-    httpMock.expectOne(`${environment.apiUrl}/Users`).flush([{ id: 1, username: 'admin', role: 'Admin', apartmentId: null }]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/Users`)
+      .flush([{ id: 1, username: 'admin', role: 'Admin', apartmentId: null }]);
 
     service.clearCache();
 

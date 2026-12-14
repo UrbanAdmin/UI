@@ -35,7 +35,10 @@ describe('PageHeaderComponent', () => {
   it('renders a hint when set', () => {
     fixture.componentRef.setInput('kicker', 'Servicio · Agua');
     fixture.componentRef.setInput('title', 'Lecturas');
-    fixture.componentRef.setInput('hint', 'Registra el total del recibo y la lectura de cada contador.');
+    fixture.componentRef.setInput(
+      'hint',
+      'Registra el total del recibo y la lectura de cada contador.',
+    );
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;

@@ -3,6 +3,14 @@
   <p class="confirm-dialog__message">{{ data.message }}</p>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button class="confirm-dialog__button confirm-dialog__cancel" [mat-dialog-close]="false">{{ data.cancelLabel }}</button>
-  <button mat-flat-button class="confirm-dialog__button" [mat-dialog-close]="true">{{ data.confirmLabel }}</button>
+  <button
+    mat-button
+    class="confirm-dialog__button confirm-dialog__cancel"
+    [mat-dialog-close]="false"
+  >
+    {{ data.cancelLabel }}
+  </button>
+  <button mat-flat-button class="confirm-dialog__button" [mat-dialog-close]="true">
+    {{ data.confirmLabel }}
+  </button>
 </mat-dialog-actions>

@@ -31,7 +31,15 @@ type ReadingRow = MeterReading & { monthLabel: string };
   templateUrl: './reading-table.component.html',
   styleUrl: './reading-table.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, MatButtonModule, MatTableModule, MatTabsModule, CopCurrencyPipe, EmptyStateComponent, LoadingIndicatorComponent],
+  imports: [
+    CommonModule,
+    MatButtonModule,
+    MatTableModule,
+    MatTabsModule,
+    CopCurrencyPipe,
+    EmptyStateComponent,
+    LoadingIndicatorComponent,
+  ],
 })
 export class ReadingTableComponent {
   readonly service = input.required<ServiceName>();
@@ -76,7 +84,11 @@ export class ReadingTableComponent {
       const currentYear = now.getFullYear();
 
       const current$ = this.readingsService.getReadings(apartment.id, service, currentYear);
-      const previousYear$ = this.readingsService.getReadings(apartment.id, service, currentYear - 1);
+      const previousYear$ = this.readingsService.getReadings(
+        apartment.id,
+        service,
+        currentYear - 1,
+      );
 
       rows$ = forkJoin([previousYear$, current$]).pipe(
         map(([previousYearRows, currentYearRows]) => {
@@ -99,11 +111,16 @@ export class ReadingTableComponent {
             currentIndex = 0;
           }
 
-          const selected = currentIndex > 0 ? [combined[currentIndex - 1], combined[currentIndex]] : [combined[currentIndex]];
-          return selected.filter((reading): reading is (typeof combined)[number] => !!reading).map((reading) => ({
-            ...reading,
-            monthLabel: reading.periodLabel ?? `${monthName(reading.month)} ${reading.year}`,
-          }));
+          const selected =
+            currentIndex > 0
+              ? [combined[currentIndex - 1], combined[currentIndex]]
+              : [combined[currentIndex]];
+          return selected
+            .filter((reading): reading is (typeof combined)[number] => !!reading)
+            .map((reading) => ({
+              ...reading,
+              monthLabel: reading.periodLabel ?? `${monthName(reading.month)} ${reading.year}`,
+            }));
         }),
         shareReplay(1),
       );

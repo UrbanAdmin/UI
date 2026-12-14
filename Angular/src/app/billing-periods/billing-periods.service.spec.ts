@@ -24,7 +24,9 @@ describe('BillingPeriodsService', () => {
   it('getBillingPeriods falls back to one plain period per calendar month when the request fails, instead of erroring', () => {
     let result: { anchorMonth: number; secondMonth: number | null }[] | undefined;
     let erroredOut = false;
-    service.getBillingPeriods(2, 2026).subscribe({ next: (periods) => (result = periods), error: () => (erroredOut = true) });
+    service
+      .getBillingPeriods(2, 2026)
+      .subscribe({ next: (periods) => (result = periods), error: () => (erroredOut = true) });
 
     httpMock
       .expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`)
@@ -53,9 +55,13 @@ describe('BillingPeriodsService', () => {
     let result: { startMonth: number } | null | undefined;
     service.getBillingCycle(2).subscribe((cycle) => (result = cycle));
 
-    httpMock
-      .expectOne(`${environment.apiUrl}/Utilities/2/BillingCycle`)
-      .flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromMonth: 9, effectiveFromYear: 2026 });
+    httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingCycle`).flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromMonth: 9,
+      effectiveFromYear: 2026,
+    });
 
     expect(result?.startMonth).toBe(9);
   });
@@ -64,7 +70,9 @@ describe('BillingPeriodsService', () => {
     let result: { startMonth: number } | null | undefined = undefined;
     service.getBillingCycle(3).subscribe((cycle) => (result = cycle));
 
-    httpMock.expectOne(`${environment.apiUrl}/Utilities/3/BillingCycle`).flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Utilities/3/BillingCycle`)
+      .flush(null, { status: 204, statusText: 'No Content' });
 
     expect(result).toBeNull();
   });
@@ -74,7 +82,9 @@ describe('BillingPeriodsService', () => {
     // refetched (not replayed) after setBillingCycle - a stale cached
     // period list would keep showing the old pairing after a save.
     service.getBillingPeriods(2, 2026).subscribe();
-    httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`).flush({ utilityId: 2, periods: [] });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`)
+      .flush({ utilityId: 2, periods: [] });
 
     let result: { startMonth: number } | undefined;
     service
@@ -83,21 +93,38 @@ describe('BillingPeriodsService', () => {
 
     const postReq = httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingCycle`);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 42 });
-    postReq.flush({ utilityId: 2, periodLengthMonths: 2, startMonth: 9, effectiveFromDateId: 42, effectiveFromMonth: 11, effectiveFromYear: 2026 });
+    expect(postReq.request.body).toEqual({
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 42,
+    });
+    postReq.flush({
+      utilityId: 2,
+      periodLengthMonths: 2,
+      startMonth: 9,
+      effectiveFromDateId: 42,
+      effectiveFromMonth: 11,
+      effectiveFromYear: 2026,
+    });
     expect(result?.startMonth).toBe(9);
 
     service.getBillingPeriods(2, 2026).subscribe();
-    httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`).flush({ utilityId: 2, periods: [] });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`)
+      .flush({ utilityId: 2, periods: [] });
   });
 
   it('clearCache forces the next BillingPeriods read to refetch instead of replaying stale data', () => {
     service.getBillingPeriods(2, 2026).subscribe();
-    httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`).flush({ utilityId: 2, periods: [] });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`)
+      .flush({ utilityId: 2, periods: [] });
 
     service.clearCache();
 
     service.getBillingPeriods(2, 2026).subscribe();
-    httpMock.expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`).flush({ utilityId: 2, periods: [] });
+    httpMock
+      .expectOne(`${environment.apiUrl}/Utilities/2/BillingPeriods?year=2026`)
+      .flush({ utilityId: 2, periods: [] });
   });
 });

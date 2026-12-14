@@ -3,24 +3,44 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 
 import { WaterBillingService } from './water-billing.service';
-import { WaterBillDto, WaterBillPeriodListDto, ConfirmWaterBillResult } from './water-billing.model';
+import {
+  WaterBillDto,
+  WaterBillPeriodListDto,
+  ConfirmWaterBillResult,
+} from './water-billing.model';
 import { environment } from '../../environments/environment';
 
 const WATER_BILLS_URL = `${environment.apiUrl}/WaterBills`;
 const WATER_READINGS_URL = `${environment.apiUrl}/WaterMeterReadings`;
 
 const EMPTY_BILL: WaterBillDto = {
-  id: 1, startDate: '2026-09-10', endDate: '2026-10-07',
-  totalValue: '905000', totalM3: '95', fixedAqueduct: '90000', fixedSewer: '60000',
-  basicResidentialAqueduct: '500000', superiorResidentialAqueduct: '100000',
-  basicResidentialSewer: '250000', superiorResidentialSewer: '50000',
-  nonRentedWaterCost: '0', commonAreaWaterCost: '0',
-  percentagePasses: true, percentageDifference: '0',
-  meterVsBillPasses: true, meterVsBillDifference: '0',
-  aqueductAllocationPasses: true, aqueductAllocationDifference: '0',
-  sewerAllocationPasses: true, sewerAllocationDifference: '0',
-  finalPasses: true, finalDifference: '0',
-  confirmed: false, confirmedAt: null, readings: [], comments: [],
+  id: 1,
+  startDate: '2026-09-10',
+  endDate: '2026-10-07',
+  totalValue: '905000',
+  totalM3: '95',
+  fixedAqueduct: '90000',
+  fixedSewer: '60000',
+  basicResidentialAqueduct: '500000',
+  superiorResidentialAqueduct: '100000',
+  basicResidentialSewer: '250000',
+  superiorResidentialSewer: '50000',
+  nonRentedWaterCost: '0',
+  commonAreaWaterCost: '0',
+  percentagePasses: true,
+  percentageDifference: '0',
+  meterVsBillPasses: true,
+  meterVsBillDifference: '0',
+  aqueductAllocationPasses: true,
+  aqueductAllocationDifference: '0',
+  sewerAllocationPasses: true,
+  sewerAllocationDifference: '0',
+  finalPasses: true,
+  finalDifference: '0',
+  confirmed: false,
+  confirmedAt: null,
+  readings: [],
+  comments: [],
 };
 
 describe('WaterBillingService', () => {
@@ -66,7 +86,9 @@ describe('WaterBillingService', () => {
     let errored = false;
     service.getBill(999).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${WATER_BILLS_URL}/999`).flush('not found', { status: 404, statusText: 'Not Found' });
+    httpMock
+      .expectOne(`${WATER_BILLS_URL}/999`)
+      .flush('not found', { status: 404, statusText: 'Not Found' });
 
     expect(result).toBeNull();
     expect(errored).toBe(false);
@@ -98,10 +120,22 @@ describe('WaterBillingService', () => {
 
   it('createReading POSTs the waterBillId, apartmentId, and the write fields including readingDate', () => {
     let id: number | undefined;
-    service.createReading(7, 101, { previousReading: '500', currentReading: '530', readingDate: '2026-09-15' }).subscribe((r) => (id = r));
+    service
+      .createReading(7, 101, {
+        previousReading: '500',
+        currentReading: '530',
+        readingDate: '2026-09-15',
+      })
+      .subscribe((r) => (id = r));
 
     const req = httpMock.expectOne(WATER_READINGS_URL);
-    expect(req.request.body).toEqual({ waterBillId: 7, apartmentId: 101, previousReading: '500', currentReading: '530', readingDate: '2026-09-15' });
+    expect(req.request.body).toEqual({
+      waterBillId: 7,
+      apartmentId: 101,
+      previousReading: '500',
+      currentReading: '530',
+      readingDate: '2026-09-15',
+    });
     req.flush({ id: 42 });
 
     expect(id).toBe(42);
@@ -109,10 +143,22 @@ describe('WaterBillingService', () => {
 
   it('createReading POSTs a null apartmentId for the Zona Común row', () => {
     let id: number | undefined;
-    service.createReading(7, null, { previousReading: '50', currentReading: '70', readingDate: '2026-09-15' }).subscribe((r) => (id = r));
+    service
+      .createReading(7, null, {
+        previousReading: '50',
+        currentReading: '70',
+        readingDate: '2026-09-15',
+      })
+      .subscribe((r) => (id = r));
 
     const req = httpMock.expectOne(WATER_READINGS_URL);
-    expect(req.request.body).toEqual({ waterBillId: 7, apartmentId: null, previousReading: '50', currentReading: '70', readingDate: '2026-09-15' });
+    expect(req.request.body).toEqual({
+      waterBillId: 7,
+      apartmentId: null,
+      previousReading: '50',
+      currentReading: '70',
+      readingDate: '2026-09-15',
+    });
     req.flush({ id: 43 });
 
     expect(id).toBe(43);
@@ -120,7 +166,9 @@ describe('WaterBillingService', () => {
 
   it('updateReading PUTs the write fields', () => {
     let done = false;
-    service.updateReading(42, { currentReading: '540', readingDate: '2026-09-16' }).subscribe(() => (done = true));
+    service
+      .updateReading(42, { currentReading: '540', readingDate: '2026-09-16' })
+      .subscribe(() => (done = true));
 
     const req = httpMock.expectOne(`${WATER_READINGS_URL}/42`);
     expect(req.request.method).toBe('PUT');
@@ -133,7 +181,9 @@ describe('WaterBillingService', () => {
     let result: ConfirmWaterBillResult | undefined;
     service.confirmBill(7).subscribe((r) => (result = r));
 
-    httpMock.expectOne(`${WATER_BILLS_URL}/7/Confirm`).flush(null, { status: 204, statusText: 'No Content' });
+    httpMock
+      .expectOne(`${WATER_BILLS_URL}/7/Confirm`)
+      .flush(null, { status: 204, statusText: 'No Content' });
 
     expect(result?.success).toBe(true);
   });
@@ -143,10 +193,12 @@ describe('WaterBillingService', () => {
     let errored = false;
     service.confirmBill(7).subscribe({ next: (r) => (result = r), error: () => (errored = true) });
 
-    httpMock.expectOne(`${WATER_BILLS_URL}/7/Confirm`).flush(
-      { blockedMeterLabels: ['101', 'Zona Común'], hasZeroArrendadoError: false },
-      { status: 409, statusText: 'Conflict' },
-    );
+    httpMock
+      .expectOne(`${WATER_BILLS_URL}/7/Confirm`)
+      .flush(
+        { blockedMeterLabels: ['101', 'Zona Común'], hasZeroArrendadoError: false },
+        { status: 409, statusText: 'Conflict' },
+      );
 
     expect(errored).toBe(false);
     expect(result?.success).toBe(false);
@@ -158,10 +210,12 @@ describe('WaterBillingService', () => {
     let result: ConfirmWaterBillResult | undefined;
     service.confirmBill(7).subscribe((r) => (result = r));
 
-    httpMock.expectOne(`${WATER_BILLS_URL}/7/Confirm`).flush(
-      { blockedMeterLabels: [], hasZeroArrendadoError: true },
-      { status: 409, statusText: 'Conflict' },
-    );
+    httpMock
+      .expectOne(`${WATER_BILLS_URL}/7/Confirm`)
+      .flush(
+        { blockedMeterLabels: [], hasZeroArrendadoError: true },
+        { status: 409, statusText: 'Conflict' },
+      );
 
     expect(result?.success).toBe(false);
     expect(result?.blockedMeterLabels).toEqual([]);

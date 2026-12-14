@@ -22,7 +22,11 @@ const MOCK_APARTMENTS = [
   { id: 5, name: '302', owner: 'Olga' },
   { id: 6, name: '401', owner: 'Daniel' },
 ];
-const MOCK_UTILITIES = [{ id: 1, name: 'Agua' }, { id: 2, name: 'Luz' }, { id: 3, name: 'Gas' }];
+const MOCK_UTILITIES = [
+  { id: 1, name: 'Agua' },
+  { id: 2, name: 'Luz' },
+  { id: 3, name: 'Gas' },
+];
 
 describe('PaymentsComponent', () => {
   let component: PaymentsComponent;
@@ -30,7 +34,12 @@ describe('PaymentsComponent', () => {
   let httpMock: HttpTestingController;
   let currentDateId: number;
 
-  function emptyBillDetail(period: { id: number; startDate: string; endDate: string; confirmed: boolean }) {
+  function emptyBillDetail(period: {
+    id: number;
+    startDate: string;
+    endDate: string;
+    confirmed: boolean;
+  }) {
     return { ...period, totalValue: null, readings: [], comments: [] };
   }
 
@@ -56,7 +65,9 @@ describe('PaymentsComponent', () => {
     const now = new Date();
     currentDateId = 1;
     httpMock.expectOne(UTILITIES_URL).flush(MOCK_UTILITIES);
-    httpMock.expectOne(DATES_URL).flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
     httpMock.expectOne(PAYMENT_STATUSES_URL).flush([]);
     httpMock.expectOne(DEADLINES_URL).flush([]);
@@ -66,7 +77,9 @@ describe('PaymentsComponent', () => {
     // (within this same flush), which immediately fires rows$'s own
     // GET /WaterBills/{id} for that period's live Total a pagar - flush it
     // with a minimal stub unless the test supplied real reading data.
-    httpMock.expectOne(WATER_BILLS_URL).flush({ periods: waterBillPeriods, nextSuggestedStartDate: null });
+    httpMock
+      .expectOne(WATER_BILLS_URL)
+      .flush({ periods: waterBillPeriods, nextSuggestedStartDate: null });
     if (component.selectedPeriodId !== null) {
       const period = waterBillPeriods.find((p) => p.id === component.selectedPeriodId)!;
       httpMock
@@ -99,7 +112,9 @@ describe('PaymentsComponent', () => {
     const now = new Date();
     currentDateId = 1;
     flushArriendoUtilityCreation();
-    httpMock.expectOne(DATES_URL).flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
     httpMock.expectOne(PAYMENT_STATUSES_URL).flush([]);
     httpMock.expectOne(DEADLINES_URL).flush([]);
@@ -114,8 +129,18 @@ describe('PaymentsComponent', () => {
 
   function monthNameFor(date: Date): string {
     const names = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
     return names[date.getMonth()];
   }
@@ -146,14 +171,22 @@ describe('PaymentsComponent', () => {
     // reuses that cache and goes straight to POST - no new GETs here.
     const postReq = httpMock.expectOne(PAYMENT_STATUSES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Apartment_Id: 1, Utility_Id: 1, Date_Id: currentDateId, Paid: true, Amount: null });
+    expect(postReq.request.body).toEqual({
+      Apartment_Id: 1,
+      Utility_Id: 1,
+      Date_Id: currentDateId,
+      Paid: true,
+      Amount: null,
+    });
     postReq.flush({ id: 0 });
 
     // reload triggered by onPeriodChange(): only PaymentStatuses' cache was
     // invalidated by the write above, so only it refetches - aguaPeriods$ is
     // deliberately NOT re-fetched here (only on Servicio->Agua or opening the
     // Periodo dropdown), so no WaterBills call happens from this write.
-    httpMock.expectOne(PAYMENT_STATUSES_URL).flush([{ id: 1, apartmentId: 1, utilityId: 1, dateId: currentDateId, paid: true }]);
+    httpMock
+      .expectOne(PAYMENT_STATUSES_URL)
+      .flush([{ id: 1, apartmentId: 1, utilityId: 1, dateId: currentDateId, paid: true }]);
   });
 
   it('saveDeadline should POST the new deadline and reload the period', () => {
@@ -167,14 +200,20 @@ describe('PaymentsComponent', () => {
     // reuses that cache and goes straight to POST - no new GETs here.
     const postReq = httpMock.expectOne(DEADLINES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Utility_Id: 1, Date_Id: currentDateId, DueDate: newDate.toISOString() });
+    expect(postReq.request.body).toEqual({
+      Utility_Id: 1,
+      Date_Id: currentDateId,
+      DueDate: newDate.toISOString(),
+    });
     postReq.flush({ id: 0 });
 
     // reload triggered by onPeriodChange(): only Deadlines' cache was
     // invalidated by the write above, so only it refetches - aguaPeriods$ is
     // deliberately NOT re-fetched here (only on Servicio->Agua or opening the
     // Periodo dropdown), so no WaterBills call happens from this write.
-    httpMock.expectOne(DEADLINES_URL).flush([{ id: 9, utilityId: 1, dateId: currentDateId, dueDate: newDate.toISOString() }]);
+    httpMock
+      .expectOne(DEADLINES_URL)
+      .flush([{ id: 9, utilityId: 1, dateId: currentDateId, dueDate: newDate.toISOString() }]);
 
     let deadline: Date | null | undefined;
     component.deadline$.subscribe((d) => (deadline = d));
@@ -252,7 +291,13 @@ describe('PaymentsComponent', () => {
 
     const postReq = httpMock.expectOne(PAYMENT_STATUSES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Apartment_Id: 1, Utility_Id: 4, Date_Id: currentDateId, Paid: false, Amount: '750000' });
+    expect(postReq.request.body).toEqual({
+      Apartment_Id: 1,
+      Utility_Id: 4,
+      Date_Id: currentDateId,
+      Paid: false,
+      Amount: '750000',
+    });
     postReq.flush({ id: 0 });
 
     httpMock.expectOne(PAYMENT_STATUSES_URL).flush([]);
@@ -278,7 +323,13 @@ describe('PaymentsComponent', () => {
 
     const postReq = httpMock.expectOne(PAYMENT_STATUSES_URL);
     expect(postReq.request.method).toBe('POST');
-    expect(postReq.request.body).toEqual({ Apartment_Id: 1, Utility_Id: 4, Date_Id: currentDateId, Paid: false, Amount: '750000' });
+    expect(postReq.request.body).toEqual({
+      Apartment_Id: 1,
+      Utility_Id: 4,
+      Date_Id: currentDateId,
+      Paid: false,
+      Amount: '750000',
+    });
     postReq.flush({ id: 0 });
 
     httpMock.expectOne(PAYMENT_STATUSES_URL).flush([]);
@@ -339,9 +390,9 @@ describe('PaymentsComponent', () => {
     TestBed.resetTestingModule();
     await setupOwner();
 
-    const labels: string[] = Array.from(fixture.nativeElement.querySelectorAll('.field > label')).map(
-      (el) => (el as Element).textContent ?? '',
-    );
+    const labels: string[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.field > label'),
+    ).map((el) => (el as Element).textContent ?? '');
     expect(labels).not.toContain('Servicio');
     expect(labels).toContain('Mes');
     expect(labels).toContain('Año');
@@ -354,7 +405,12 @@ describe('PaymentsComponent', () => {
     let rows: { service: string }[] | undefined;
     component.ownerRows$.subscribe((r) => (rows = r as typeof rows));
 
-    expect(Array.from(new Set(rows?.map((r) => r.service))).sort()).toEqual(['Agua', 'Arriendo', 'Gas', 'Luz']);
+    expect(Array.from(new Set(rows?.map((r) => r.service))).sort()).toEqual([
+      'Agua',
+      'Arriendo',
+      'Gas',
+      'Luz',
+    ]);
     expect(component.ownerDisplayedColumns).toContain('service');
     expect(fixture.nativeElement.textContent).toContain('Servicio');
   });
@@ -393,15 +449,17 @@ describe('PaymentsComponent', () => {
     const postReq = httpMock.expectOne(DATES_URL);
     expect(postReq.request.method).toBe('POST');
     postReq.flush({ id: 0 });
-    httpMock
-      .expectOne(DATES_URL)
-      .flush([
-        { id: currentDateId, month: monthNameFor(new Date()), year: String(new Date().getFullYear()) },
-        { id: dateId, month: monthNameFor(new Date(year, month - 1, 1)), year: String(year) },
-      ]);
+    httpMock.expectOne(DATES_URL).flush([
+      {
+        id: currentDateId,
+        month: monthNameFor(new Date()),
+        year: String(new Date().getFullYear()),
+      },
+      { id: dateId, month: monthNameFor(new Date(year, month - 1, 1)), year: String(year) },
+    ]);
   }
 
-  it('falls back to the selected WaterBill\'s own live Total a pagar when Pagos has nothing synced yet', async () => {
+  it("falls back to the selected WaterBill's own live Total a pagar when Pagos has nothing synced yet", async () => {
     TestBed.resetTestingModule();
     const now = new Date();
     const period = {
@@ -437,7 +495,11 @@ describe('PaymentsComponent', () => {
     };
     await TestBed.configureTestingModule({
       imports: [PaymentsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { isApartmentOwner: () => false } }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { isApartmentOwner: () => false } },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(PaymentsComponent);
     component = fixture.componentInstance;
@@ -445,13 +507,28 @@ describe('PaymentsComponent', () => {
     fixture.detectChanges();
     currentDateId = 1;
     httpMock.expectOne(UTILITIES_URL).flush(MOCK_UTILITIES);
-    httpMock.expectOne(DATES_URL).flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
+    httpMock
+      .expectOne(DATES_URL)
+      .flush([{ id: currentDateId, month: monthNameFor(now), year: String(now.getFullYear()) }]);
     httpMock.expectOne(APARTMENTS_URL).flush(MOCK_APARTMENTS);
     // Apartment 1 already has a synced PaymentStatus amount (post-confirm, via 027).
-    httpMock.expectOne(PAYMENT_STATUSES_URL).flush([{ id: 1, apartmentId: 1, utilityId: 1, dateId: currentDateId, paid: false, amount: '45000' }]);
+    httpMock.expectOne(PAYMENT_STATUSES_URL).flush([
+      {
+        id: 1,
+        apartmentId: 1,
+        utilityId: 1,
+        dateId: currentDateId,
+        paid: false,
+        amount: '45000',
+      },
+    ]);
     httpMock.expectOne(DEADLINES_URL).flush([]);
     httpMock.expectOne(WATER_BILLS_URL).flush({ periods: [period], nextSuggestedStartDate: null });
-    httpMock.expectOne(`${WATER_BILLS_URL}/2`).flush({ ...period, readings: [{ id: 1, apartmentId: 1, finalAmount: '99999' }], comments: [] });
+    httpMock.expectOne(`${WATER_BILLS_URL}/2`).flush({
+      ...period,
+      readings: [{ id: 1, apartmentId: 1, finalAmount: '99999' }],
+      comments: [],
+    });
     fixture.detectChanges();
 
     let rows: { apartmentId: number; amount: string | null }[] | undefined;
@@ -483,19 +560,31 @@ describe('PaymentsComponent', () => {
     TestBed.resetTestingModule();
     await setup(false, []);
 
-    expect(fixture.nativeElement.querySelector('[data-testid="agua-no-periods-hint"]')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="agua-no-periods-hint"]'),
+    ).toBeTruthy();
     expect(component.selectedPeriodId).toBeNull();
     expect(fixture.nativeElement.querySelector('.pay-chip')).toBeFalsy();
   });
 
-  it('selecting a different Agua period moves the table to that period\'s month', async () => {
+  it("selecting a different Agua period moves the table to that period's month", async () => {
     TestBed.resetTestingModule();
     const now = new Date();
     const olderStart = new Date(now.getFullYear(), now.getMonth() - 2, 15);
     const currentStart = new Date(now.getFullYear(), now.getMonth(), 10);
     await setup(false, [
-      { id: 1, startDate: olderStart.toISOString(), endDate: new Date(now.getFullYear(), now.getMonth() - 1, 12).toISOString(), confirmed: true },
-      { id: 2, startDate: currentStart.toISOString(), endDate: new Date(now.getFullYear(), now.getMonth() + 1, 7).toISOString(), confirmed: false },
+      {
+        id: 1,
+        startDate: olderStart.toISOString(),
+        endDate: new Date(now.getFullYear(), now.getMonth() - 1, 12).toISOString(),
+        confirmed: true,
+      },
+      {
+        id: 2,
+        startDate: currentStart.toISOString(),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 7).toISOString(),
+        confirmed: false,
+      },
     ]);
     // Default auto-selected period 2 (current month, already-cached Dates row) - no extra fetch yet.
 
@@ -505,7 +594,14 @@ describe('PaymentsComponent', () => {
     // client-side by period, so only Dates itself needs a fresh round trip here, plus the newly
     // selected period's own live bill detail for its Total a pagar fallback.
     flushDateCreation(olderStart.getMonth() + 1, olderStart.getFullYear(), 99);
-    httpMock.expectOne(`${WATER_BILLS_URL}/1`).flush(emptyBillDetail({ id: 1, startDate: olderStart.toISOString(), endDate: olderStart.toISOString(), confirmed: true }));
+    httpMock.expectOne(`${WATER_BILLS_URL}/1`).flush(
+      emptyBillDetail({
+        id: 1,
+        startDate: olderStart.toISOString(),
+        endDate: olderStart.toISOString(),
+        confirmed: true,
+      }),
+    );
 
     expect(component.selectedPeriodId).toBe(1);
     expect(component.selectedMonth).toBe(olderStart.getMonth() + 1);
@@ -518,9 +614,9 @@ describe('PaymentsComponent', () => {
     flushArriendoUtilityCreation();
     fixture.detectChanges();
 
-    const labels: string[] = Array.from(fixture.nativeElement.querySelectorAll('.field > label')).map(
-      (el) => (el as Element).textContent ?? '',
-    );
+    const labels: string[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.field > label'),
+    ).map((el) => (el as Element).textContent ?? '');
     expect(labels).toContain('Mes');
     expect(labels).toContain('Año');
     expect(labels).not.toContain('Periodo');
@@ -536,7 +632,12 @@ describe('PaymentsComponent', () => {
     component.onServicioChange();
 
     const now = new Date();
-    const period = { id: 5, startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(), endDate: new Date(now.getFullYear(), now.getMonth(), 28).toISOString(), confirmed: true };
+    const period = {
+      id: 5,
+      startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
+      endDate: new Date(now.getFullYear(), now.getMonth(), 28).toISOString(),
+      confirmed: true,
+    };
     httpMock.expectOne(WATER_BILLS_URL).flush({ periods: [period], nextSuggestedStartDate: null });
     httpMock.expectOne(`${WATER_BILLS_URL}/5`).flush(emptyBillDetail(period));
 
@@ -563,7 +664,11 @@ describe('PaymentsComponent', () => {
         if (url === PAYMENT_STATUSES_URL && failPaymentStatuses) {
           req.flush('boom', { status: 500, statusText: 'Server Error' });
         } else if (url === UTILITIES_URL) {
-          req.flush(req.request.method === 'POST' ? { id: 0 } : [...MOCK_UTILITIES, { id: 4, name: 'Arriendo' }]);
+          req.flush(
+            req.request.method === 'POST'
+              ? { id: 0 }
+              : [...MOCK_UTILITIES, { id: 4, name: 'Arriendo' }],
+          );
         } else if (url === DATES_URL) {
           req.flush([{ id: 1, month: monthNameFor(now), year: String(now.getFullYear()) }]);
         } else if (url === APARTMENTS_URL) {
@@ -615,7 +720,9 @@ describe('PaymentsComponent', () => {
     it('Reintentar loads the owner rows again; a second press while it runs does not request again', async () => {
       await setupFailing(true);
       const el: HTMLElement = fixture.nativeElement;
-      expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudieron cargar los pagos.');
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+        'No se pudieron cargar los pagos.',
+      );
 
       const fetches = vi.spyOn(TestBed.inject(OwnerPaymentsService), 'getOwnerPayments');
       (el.querySelector('[role="alert"] button') as HTMLButtonElement).click();

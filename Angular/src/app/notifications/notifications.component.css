@@ -65,7 +65,8 @@ th.mat-mdc-header-cell {
   color: var(--color-neutral-600);
 }
 
-td.mat-mdc-cell, th.mat-mdc-header-cell {
+td.mat-mdc-cell,
+th.mat-mdc-header-cell {
   border-bottom-color: var(--color-divider);
 }
 
