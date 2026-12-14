@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace UrbanAdmin.Tenant.Mobile.Core.Formatting;   
+namespace UrbanAdmin.Tenant.Mobile.Core.Formatting;
 
 // 014-admin-pagos-first-tab US4: the amount field of the admin edit screen. At rest it reads "$420.000"; while it is
 // being edited it holds the plain digits; whatever the administrator typed is reduced to digits before it is saved
