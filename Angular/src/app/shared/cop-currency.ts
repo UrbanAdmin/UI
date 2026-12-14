@@ -28,3 +28,6 @@ export function formatCop(value: string | number | null | undefined): string {
 export function parseCop(formatted: string): string {
   return formatted.replace(/\D/g, '');
 }
+
+// 036 trial: deliberate lint finding (throwaway branch, never merged).
+const trial036Unused = 1;
