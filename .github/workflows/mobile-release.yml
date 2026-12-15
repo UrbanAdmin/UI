@@ -112,7 +112,7 @@ jobs:
         run: rm -f UrbanAdmin.Tenant.Mobile/google-services.json
 
       - name: Upload .aab as build artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: urbanadmin-tenant-${{ steps.version.outputs.display_version }}
           path: Mobile/UrbanAdmin.Tenant.Mobile/bin/Release/net10.0-android/publish/*-Signed.aab
