@@ -99,6 +99,10 @@ jobs:
         working-directory: Mobile
     steps:
       - uses: actions/checkout@v7
+      - name: Select Xcode 27.2
+        # The .NET iOS/MacCatalyst workload (27.2.10029) requires Xcode 27.2; the xcode-27 image installs it
+        # but defaults to 27.1. Remove this step once the image's default reaches the workload's Xcode.
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app && xcodebuild -version
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -133,6 +137,10 @@ jobs:
         working-directory: Mobile
     steps:
       - uses: actions/checkout@v7
+      - name: Select Xcode 27.2
+        # The .NET iOS/MacCatalyst workload (27.2.10029) requires Xcode 27.2; the xcode-27 image installs it
+        # but defaults to 27.1. Remove this step once the image's default reaches the workload's Xcode.
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app && xcodebuild -version
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
