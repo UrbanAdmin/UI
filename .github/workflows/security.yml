@@ -38,7 +38,7 @@ jobs:
         with:
           languages: javascript-typescript, csharp
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: Mobile/global.json
       - name: Install Android workload
@@ -59,7 +59,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: Mobile/global.json
       - name: Install Android workload
