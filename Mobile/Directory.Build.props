@@ -5,11 +5,14 @@
     AnalysisLevel / AnalysisMode are deliberately not set: the SDK's default for the target framework applies, so a newer 10.0 SDK
     does not add rules. A stricter level or rule is turned on later, one change at a time, with its warnings-baseline.json update.
     Warnings do not fail the build here; tools/WarningBaseline.cs fails CI on warnings not in warnings-baseline.json.
+    Exception: a package with a known vulnerability (NuGet audit NU1901-NU1904, any severity) fails restore and build everywhere
+    (owner's decision 2026-12-16). A newly published advisory therefore stops the build until the package is updated.
   -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
   </PropertyGroup>
   <!-- Exceptions (project, setting, reason): none on 2026-12-14. -->
 </Project>
