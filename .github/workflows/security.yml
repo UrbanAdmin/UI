@@ -21,7 +21,7 @@ jobs:
       - name: Review dependency changes
         uses: actions/dependency-review-action@v4
         with:
-          fail-on-severity: moderate
+          fail-on-severity: low
           comment-summary-in-pr: always
 
   codeql:
@@ -85,5 +85,5 @@ jobs:
         run: npm ci
         working-directory: Angular
       - name: Check for vulnerable dependencies
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=low
         working-directory: Angular

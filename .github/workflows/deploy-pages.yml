@@ -31,6 +31,8 @@ jobs:
           cache-dependency-path: Angular/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit dependencies (a known vulnerability of any severity stops the deploy)
+        run: npm audit --audit-level=low
       - name: Build (static, base href /UI/)
         run: npx ng build --configuration production --base-href /UI/ --output-mode static
       - name: Upload Pages artifact
