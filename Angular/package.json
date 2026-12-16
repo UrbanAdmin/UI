@@ -48,6 +48,7 @@
     "vitest": "^4.0.8"
   },
   "overrides": {
-    "basic-ftp": "6.2.5"
+    "basic-ftp": "6.2.5",
+    "semver": "7.8.6"
   }
 }
