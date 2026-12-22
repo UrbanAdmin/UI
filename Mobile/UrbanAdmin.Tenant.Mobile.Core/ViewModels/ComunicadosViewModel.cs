@@ -7,6 +7,8 @@ namespace UrbanAdmin.Tenant.Mobile.Core.ViewModels;
 // as the server sends it), with the app's loading / empty / error-with-retry states (FR-015).
 public class ComunicadosViewModel(IAdminApiClient apiClient, ITokenStore tokenStore, ICrashDiagnosticsService diagnostics)
 {
+    private bool _loaded;
+
     // 034-ui-flow-polish US1: same load rules and state as every other data screen.
     private readonly ScreenLoader _loader = new(ex =>
     {
@@ -28,6 +30,11 @@ public class ComunicadosViewModel(IAdminApiClient apiClient, ITokenStore tokenSt
     private (ScreenState State, bool RefreshFailed) Resolve() =>
         ScreenStateResolver.From(IsBusy, HasError, Items.Count == 0, Items.Count > 0 && _loader.ShowsRequestedKey);
 
+    // 034-ui-flow-polish (FR-012): the subtitle of the Comunicados card on the admin Pagos tab; no count until a load succeeds.
+    public string CardSummary => _loaded && !HasError
+        ? $"{Items.Count} {(Items.Count == 1 ? "publicado" : "publicados")} · avisos para los propietarios"
+        : "Avisos para los propietarios";
+
     public Task LoadAsync() =>
         _loader.LoadAsync(
             null,
@@ -35,7 +42,11 @@ public class ComunicadosViewModel(IAdminApiClient apiClient, ITokenStore tokenSt
             {
                 var token = await ScreenLoader.RequireTokenAsync(tokenStore);
                 var items = await apiClient.GetComunicadosAsync(token);
-                return () => Items = items;
+                return () =>
+                {
+                    Items = items;
+                    _loaded = true;
+                };
             },
             () => Items = []);
 }

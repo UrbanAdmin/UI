@@ -85,4 +85,27 @@ public class ComunicadosViewModelTests
         Assert.False(vm.HasError);
         Assert.Single(vm.Items);
     }
+
+    // 034-ui-flow-polish T066 (FR-012): the Comunicados card on the admin Pagos tab says how many are published.
+    [Theory]
+    [InlineData(0, "0 publicados · avisos para los propietarios")]
+    [InlineData(1, "1 publicado · avisos para los propietarios")]
+    [InlineData(2, "2 publicados · avisos para los propietarios")]
+    public async Task CardSummary_CountsThePublishedAnnouncements(int count, string expected)
+    {
+        var (api, vm) = await Build();
+        api.Comunicados = [.. Enumerable.Range(1, count).Select(i => new ComunicadoModel { Id = i, Title = "t", Body = "b" })];
+
+        await vm.LoadAsync();
+
+        Assert.Equal(expected, vm.CardSummary);
+    }
+
+    [Fact]
+    public void CardSummary_BeforeOrWithoutALoad_HasNoCount()
+    {
+        var vm = new ComunicadosViewModel(new FakeAdminApiClient(), new FakeTokenStore(), new FakeCrashDiagnosticsService());
+
+        Assert.Equal("Avisos para los propietarios", vm.CardSummary);
+    }
 }

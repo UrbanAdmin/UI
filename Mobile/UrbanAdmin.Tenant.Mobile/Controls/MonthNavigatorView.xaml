@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  034-ui-flow-polish US4 (FR-008, contracts/ui-contracts.md MonthNavigatorView): the previous / month pill / next control shared by
+  Pagos, admin Pagos, Editar pagos and Lecturas (Gas/Luz). The range is the Core MonthNavigator's; a disabled arrow dims and
+  ignores taps. MonthChanged fires after a move.
+-->
+<ContentView
+    x:Class="UrbanAdmin.Tenant.Mobile.Controls.MonthNavigatorView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <Border
+            x:Name="PreviousButton"
+            Grid.Column="0"
+            WidthRequest="44"
+            HeightRequest="44"
+            Padding="0"
+            StrokeShape="RoundRectangle 22"
+            SemanticProperties.Description="Mes anterior">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnPreviousTapped" />
+            </Border.GestureRecognizers>
+            <shapes:Path
+                Data="M15 18 9 12 15 6"
+                Aspect="Uniform"
+                WidthRequest="14"
+                HeightRequest="16"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                StrokeThickness="2.2"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
+        </Border>
+
+        <Border
+            Grid.Column="1"
+            Padding="10,12"
+            Stroke="Transparent"
+            StrokeShape="RoundRectangle 999"
+            BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}">
+            <Label
+                x:Name="MonthLabel"
+                FontAttributes="Bold"
+                FontSize="15"
+                HorizontalTextAlignment="Center"
+                SemanticProperties.HeadingLevel="Level2" />
+        </Border>
+
+        <Border
+            x:Name="NextButton"
+            Grid.Column="2"
+            WidthRequest="44"
+            HeightRequest="44"
+            Padding="0"
+            StrokeShape="RoundRectangle 22"
+            SemanticProperties.Description="Mes siguiente">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnNextTapped" />
+            </Border.GestureRecognizers>
+            <shapes:Path
+                Data="M9 18 15 12 9 6"
+                Aspect="Uniform"
+                WidthRequest="14"
+                HeightRequest="16"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                StrokeThickness="2.2"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
+        </Border>
+    </Grid>
+</ContentView>

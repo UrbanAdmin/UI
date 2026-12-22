@@ -83,23 +83,7 @@ public partial class AdminPagosEditPage : ContentPage, IQueryAttributable
         }
     }
 
-    private async void OnPreviousTapped(object? sender, TappedEventArgs e)
-    {
-        if (_navigator.Previous())
-        {
-            await MoveToNavigatorMonthAsync();
-        }
-    }
-
-    private async void OnNextTapped(object? sender, TappedEventArgs e)
-    {
-        if (_navigator.Next())
-        {
-            await MoveToNavigatorMonthAsync();
-        }
-    }
-
-    private async Task MoveToNavigatorMonthAsync()
+    private async void OnMonthChanged(object? sender, EventArgs e)
     {
         await FlushPendingAmountAsync();
         _viewModel.Month = _navigator.Month;
@@ -271,10 +255,5 @@ public partial class AdminPagosEditPage : ContentPage, IQueryAttributable
         ContentPanel.IsVisible = true;
     }
 
-    private void RenderNavigator()
-    {
-        MonthLabel.Text = _navigator.Label;
-        PreviousButton.Opacity = _navigator.CanGoPrevious ? 1 : 0.35;
-        NextButton.Opacity = _navigator.CanGoNext ? 1 : 0.35;
-    }
+    private void RenderNavigator() => MonthNav.Navigator = _navigator;
 }

@@ -12,11 +12,17 @@ public record PagoTimelineRow(
     bool AmountMissing,
     string StatusLabel,
     string StatusKind,
-    bool Paid);
+    bool Paid)
+{
+    // 034-ui-flow-polish (FR-009): Lecturas for this service and month when the concept is metered; null otherwise.
+    public ConceptLinkResult? Link { get; init; }
+
+    public bool HasLink => Link is not null;
+}
 
 public static class PagosTimelineRows
 {
-    public static List<PagoTimelineRow> Build(IEnumerable<PagoModel> pagos) =>
+    public static List<PagoTimelineRow> Build(IEnumerable<PagoModel> pagos, int month, int year) =>
         pagos.Select(p =>
         {
             // An older Backend does not send a status: paid stays paid, everything else is pending.
@@ -28,6 +34,9 @@ public static class PagosTimelineRows
                 p.AmountValue is null,
                 TenantChargeFormatting.StatusLabel(kind),
                 kind,
-                p.Paid);
+                p.Paid)
+            {
+                Link = ConceptLink.For(p.Utility, month, year),
+            };
         }).ToList();
 }

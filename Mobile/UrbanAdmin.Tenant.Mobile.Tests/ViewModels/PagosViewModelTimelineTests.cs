@@ -207,4 +207,19 @@ public class PagosViewModelTimelineTests
         Assert.True(vm.HasError);
         Assert.Equal("Tu cuenta fue desactivada. Contacta a tu administrador.", vm.ErrorMessage);
     }
+
+    // 034-ui-flow-polish T065 (FR-009): a metered row links to Lecturas for the month shown; the others do not.
+    [Fact]
+    public async Task Rows_MeteredConceptsLinkToLecturasForTheMonthShown()
+    {
+        var (vm, _) = await Build();
+
+        await vm.LoadAsync();
+
+        var links = vm.Rows.ToDictionary(r => r.Utility, r => r.Link?.Route);
+        Assert.Equal("LecturasDetalle?service=Agua&month=9&year=2026", links["Agua"]);
+        Assert.Equal("LecturasDetalle?service=Gas&month=9&year=2026", links["Gas"]);
+        Assert.Null(links["Administración"]);
+        Assert.Null(links["Energía"]);
+    }
 }

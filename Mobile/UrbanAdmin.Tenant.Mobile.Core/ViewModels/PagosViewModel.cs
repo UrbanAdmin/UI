@@ -85,7 +85,7 @@ public class PagosViewModel(
                 return () =>
                 {
                     Items = items;
-                    Rows = PagosTimelineRows.Build(items);
+                    Rows = PagosTimelineRows.Build(items, month, year);
                 };
             },
             () =>

@@ -13,7 +13,6 @@
     xmlns:admin="clr-namespace:UrbanAdmin.Tenant.Mobile.Admin"
     xmlns:controls="clr-namespace:UrbanAdmin.Tenant.Mobile.Controls"
     xmlns:rows="clr-namespace:UrbanAdmin.Tenant.Mobile.Core.ViewModels;assembly=UrbanAdmin.Tenant.Mobile.Core"
-    xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     Shell.NavBarIsVisible="False"
     Title="Editar pagos">
 
@@ -143,63 +142,8 @@
                     <HorizontalStackLayout x:Name="ServiceList" BindableLayout.ItemTemplate="{StaticResource ServiceChipTemplate}" />
                 </ScrollView>
 
-                <!-- Month navigator: previous / pill / next. -->
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,14">
-                    <Border
-                        x:Name="PreviousButton"
-                        Grid.Column="0"
-                        WidthRequest="44"
-                        HeightRequest="44"
-                        Padding="0"
-                        StrokeShape="RoundRectangle 22"
-                        SemanticProperties.Description="Mes anterior">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnPreviousTapped" />
-                        </Border.GestureRecognizers>
-                        <shapes:Path
-                            Data="M15 18 9 12 15 6"
-                            Aspect="Uniform"
-                            WidthRequest="14"
-                            HeightRequest="16"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            StrokeThickness="2.2"
-                            StrokeLineCap="Round"
-                            StrokeLineJoin="Round"
-                            Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                    </Border>
-                    <Border
-                        Grid.Column="1"
-                        Padding="10,12"
-                        Stroke="Transparent"
-                        StrokeShape="RoundRectangle 999"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}">
-                        <Label x:Name="MonthLabel" FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
-                    </Border>
-                    <Border
-                        x:Name="NextButton"
-                        Grid.Column="2"
-                        WidthRequest="44"
-                        HeightRequest="44"
-                        Padding="0"
-                        StrokeShape="RoundRectangle 22"
-                        SemanticProperties.Description="Mes siguiente">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNextTapped" />
-                        </Border.GestureRecognizers>
-                        <shapes:Path
-                            Data="M9 18 15 12 9 6"
-                            Aspect="Uniform"
-                            WidthRequest="14"
-                            HeightRequest="16"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            StrokeThickness="2.2"
-                            StrokeLineCap="Round"
-                            StrokeLineJoin="Round"
-                            Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                    </Border>
-                </Grid>
+                <!-- 034-ui-flow-polish US4: the shared month navigator (MonthNavigatorView). -->
+                <controls:MonthNavigatorView x:Name="MonthNav" Margin="0,0,0,14" MonthChanged="OnMonthChanged" />
 
                 <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" HorizontalOptions="Center" Margin="0,60,0,0" />
 
