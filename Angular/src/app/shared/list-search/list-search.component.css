@@ -1,0 +1,24 @@
+.list-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.list-search__field {
+  flex: 1 1 240px;
+}
+
+.list-filter {
+  flex-wrap: wrap;
+}
+
+.list-filter .mat-button-toggle {
+  min-height: 44px;
+}
+
+.list-search__count {
+  margin: 0 0 8px;
+  color: var(--color-neutral-600);
+}

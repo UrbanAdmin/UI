@@ -22,6 +22,8 @@ import { LoadState, shownData, toLoadState } from '../shared/load-state';
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component';
 import { LoadingIndicatorComponent } from '../shared/loading-indicator/loading-indicator.component';
 import { PageHeaderComponent } from '../shared/page-header/page-header.component';
+import { ListSearchComponent } from '../shared/list-search/list-search.component';
+import { APARTMENT_FILTERS, EMPTY_QUERY, ListQuery, filterApartments } from '../shared/list-query';
 import { confirmAction, deleteRequest } from '../shared/confirm-dialog/confirm';
 
 @Component({
@@ -39,6 +41,7 @@ import { confirmAction, deleteRequest } from '../shared/confirm-dialog/confirm';
     EmptyStateComponent,
     LoadingIndicatorComponent,
     PageHeaderComponent,
+    ListSearchComponent,
   ],
 })
 export class ManageApartmentsComponent {
@@ -58,6 +61,19 @@ export class ManageApartmentsComponent {
   // create/edit/delete keeps the table and flags refreshFailed when it fails (FR-006).
   readonly state = signal<LoadState<Apartment[]>>({ status: 'loading' });
   readonly apartments = computed(() => shownData(this.state()) ?? []);
+
+  // 034-ui-flow-polish US3 (FR-019..FR-025): the query lives apart from the loaded data, so it stays applied after a reload.
+  readonly filters = APARTMENT_FILTERS;
+  readonly query = signal<ListQuery>(EMPTY_QUERY);
+  readonly result = computed(() => filterApartments(this.apartments(), this.query()));
+
+  setQuery(change: Partial<ListQuery>): void {
+    this.query.update((query) => ({ ...query, ...change }));
+  }
+
+  clearQuery(): void {
+    this.query.set(EMPTY_QUERY);
+  }
   readonly refreshFailed = computed(() => {
     const state = this.state();
     return state.status === 'ready' && state.refreshFailed === true;

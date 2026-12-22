@@ -1,0 +1,27 @@
+<div class="list-search">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="list-search__field">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [attr.aria-label]="label()"
+      [placeholder]="placeholder()"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </mat-form-field>
+  <mat-button-toggle-group
+    class="list-filter"
+    aria-label="Filtro"
+    hideSingleSelectionIndicator
+    [value]="filter()"
+    (change)="filter.set($event.value)"
+  >
+    @for (choice of filters(); track choice) {
+      <mat-button-toggle [value]="choice">{{ choice }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</div>
+@if (countLabel()) {
+  <p class="list-search__count" aria-live="polite">{{ countLabel() }}</p>
+}

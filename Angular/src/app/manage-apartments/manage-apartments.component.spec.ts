@@ -230,6 +230,66 @@ describe('ManageApartmentsComponent', () => {
     expect(el.querySelectorAll('tr.mat-mdc-row').length).toBe(2);
     expect(el.textContent).toContain('No se pudo actualizar.');
   });
+
+  // 034-ui-flow-polish US3 (FR-019..FR-025): search, filter, count and "no matches" on the page.
+  const page = () => fixture.nativeElement as HTMLElement;
+  const shownRows = () => page().querySelectorAll('tr[mat-row]').length;
+  const typeSearch = (text: string) => {
+    const input = page().querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+  const chooseFilter = (label: string) => {
+    const button = Array.from(page().querySelectorAll('.list-filter button')).find(
+      (b) => b.textContent?.trim() === label,
+    ) as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+  };
+
+  it('search and filter narrow the table and show "N de M"; no matches offers "Limpiar búsqueda", which resets both', () => {
+    fixture.detectChanges();
+    typeSearch('hil');
+    expect(shownRows()).toBe(1);
+    expect(page().textContent).toContain('1 de 2');
+
+    chooseFilter('No arrendado');
+    expect(shownRows()).toBe(0);
+    expect(page().textContent).toContain('Ningún apartamento coincide con la búsqueda.');
+
+    const clear = Array.from(page().querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Limpiar búsqueda',
+    ) as HTMLButtonElement;
+    clear.click();
+    fixture.detectChanges();
+    expect(shownRows()).toBe(2);
+    expect(component.query()).toEqual({ search: '', filter: 'Todos' });
+    expect(page().textContent).not.toContain('de 2');
+  });
+
+  it('the search stays applied when the table reloads after a dialog saves', () => {
+    fixture.detectChanges();
+    typeSearch('hil');
+    // The real save sequence (see the create test above): the save clears the cache, then the table reloads.
+    const apartmentsService = TestBed.inject(ApartmentsService);
+    dialogOpen.mockReturnValue({
+      afterClosed: () =>
+        apartmentsService
+          .createApartment('301', 'Hilario', null, 'Arrendado')
+          .pipe(map(() => true)),
+    });
+
+    component.openCreateDialog();
+    httpMock.expectOne(APARTMENTS_URL).flush({ success: true });
+    httpMock
+      .expectOne(APARTMENTS_URL)
+      .flush([...MOCK_APARTMENTS, { id: 3, name: '301', owner: 'Hilario', ...CONTRACT_FIELDS }]);
+    fixture.detectChanges();
+
+    expect(shownRows()).toBe(2);
+    expect(page().textContent).toContain('2 de 3');
+  });
 });
 
 // 034-ui-flow-polish US1 FR-005/FR-007: a failed first load shows an error with Reintentar, never the
