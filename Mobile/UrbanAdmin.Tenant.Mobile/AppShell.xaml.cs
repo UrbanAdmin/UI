@@ -26,6 +26,8 @@ public partial class AppShell : Shell
         // 012/014: the admin Pagos screen also opens as a pushed detail from a Cartera month
         // ("AdminPagos?month=&year="); as the first admin tab its route is "AdminPagosHome".
         Routing.RegisterRoute("AdminPagos", typeof(AdminPagosPage));
+        // 034-ui-flow-polish US4: Lecturas pushed from a metered Pagos row (ConceptLink), with back, no tab switch.
+        Routing.RegisterRoute("LecturasDetalle", typeof(Lecturas.LecturasPage));
 
         // 013-tenant-pagos-alertas-redesign: paint the "Alertas" tab badge from the shared count
         // (AlertsBadgeState); repainted on navigation because the platform tab bar can be rebuilt.

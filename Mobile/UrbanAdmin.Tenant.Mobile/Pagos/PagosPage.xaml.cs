@@ -26,19 +26,14 @@ public partial class PagosPage : ContentPage
         await _badgeService.RefreshAsync();
     }
 
-    private async void OnPreviousTapped(object? sender, TappedEventArgs e)
-    {
-        if (_viewModel.Navigator.Previous())
-        {
-            await ReloadAsync();
-        }
-    }
+    private async void OnMonthChanged(object? sender, EventArgs e) => await ReloadAsync();
 
-    private async void OnNextTapped(object? sender, TappedEventArgs e)
+    // 034-ui-flow-polish US4: a metered row opens Lecturas for its service and month, pushed with back (rows without a link do nothing).
+    private async void OnRowTapped(object? sender, TappedEventArgs e)
     {
-        if (_viewModel.Navigator.Next())
+        if ((sender as BindableObject)?.BindingContext is PagoTimelineRow { Link: { } link })
         {
-            await ReloadAsync();
+            await Shell.Current.GoToAsync(link.Route);
         }
     }
 
@@ -59,14 +54,7 @@ public partial class PagosPage : ContentPage
         RenderState();
     }
 
-    private void RenderNavigator()
-    {
-        MonthLabel.Text = _viewModel.MonthLabel;
-
-        // At either end of the reachable range the arrow dims instead of doing nothing silently.
-        PreviousButton.Opacity = _viewModel.Navigator.CanGoPrevious ? 1 : 0.35;
-        NextButton.Opacity = _viewModel.Navigator.CanGoNext ? 1 : 0.35;
-    }
+    private void RenderNavigator() => MonthNav.Navigator = _viewModel.Navigator;
 
     private void RenderState()
     {

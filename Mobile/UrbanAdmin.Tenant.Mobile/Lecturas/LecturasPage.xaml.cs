@@ -5,8 +5,9 @@ namespace UrbanAdmin.Tenant.Mobile.Lecturas;
 
 // 029-tenant-mobile-lecturas: all wording, figures and state come from LecturasViewModel / Core
 // (unit-tested); this page only maps them onto the approved layout. Strictly read-only (FR-008-
-// equivalent) - the only gestures are the service pills, the two pickers, and the header logout.
-public partial class LecturasPage : ContentPage
+// equivalent) - the only gestures are the service pills, the month navigator or Periodo picker, and the header logout.
+// 034-ui-flow-polish US4: also the pushed route LecturasDetalle (from a metered Pagos row), with back.
+public partial class LecturasPage : ContentPage, IQueryAttributable
 {
     private readonly LecturasViewModel _viewModel;
 
@@ -18,9 +19,22 @@ public partial class LecturasPage : ContentPage
     {
         InitializeComponent();
         _viewModel = viewModel;
-        MonthPicker.ItemsSource = Enumerable.Range(1, 12).Select(CarteraFormatting.MonthName).ToList();
-        var currentYear = DateTime.Now.Year;
-        YearPicker.ItemsSource = Enumerable.Range(currentYear - 1, 7).Select(y => y.ToString()).ToList();
+        MonthNav.Navigator = _viewModel.Navigator;
+    }
+
+    // LecturasDetalle?service=Gas&month=11&year=2026 (ConceptLink).
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.TryGetValue("service", out var service) || service?.ToString() is not { Length: > 0 } serviceName
+            || !query.TryGetValue("month", out var rawMonth) || !int.TryParse(rawMonth?.ToString(), out var month)
+            || !query.TryGetValue("year", out var rawYear) || !int.TryParse(rawYear?.ToString(), out var year)
+            || month < 1 || month > 12 || ConceptLink.For(serviceName, month, year) is null)
+        {
+            return; // only the metered services ConceptLink builds a link for
+        }
+
+        _viewModel.ApplyLink(serviceName, month, year);
+        Header.ShowBack = true;
     }
 
     protected override async void OnAppearing()
@@ -59,25 +73,7 @@ public partial class LecturasPage : ContentPage
         await ReloadAsync();
     }
 
-    private async void OnMonthChanged(object? sender, EventArgs e)
-    {
-        if (_isRendering || MonthPicker.SelectedIndex < 0)
-        {
-            return;
-        }
-        _viewModel.Month = MonthPicker.SelectedIndex + 1;
-        await ReloadAsync();
-    }
-
-    private async void OnYearChanged(object? sender, EventArgs e)
-    {
-        if (_isRendering || YearPicker.SelectedItem is not string yearText)
-        {
-            return;
-        }
-        _viewModel.Year = int.Parse(yearText);
-        await ReloadAsync();
-    }
+    private async void OnMonthChanged(object? sender, EventArgs e) => await ReloadAsync();
 
     private async void OnPeriodoChanged(object? sender, EventArgs e)
     {
@@ -113,6 +109,8 @@ public partial class LecturasPage : ContentPage
             Header.Kicker = _viewModel.HeaderKicker;
             RenderPills();
             RenderPickers();
+            PeriodNoteLabel.Text = _viewModel.PeriodNote;
+            PeriodNoteLabel.IsVisible = _viewModel.PeriodNote is not null;
 
             var state = _viewModel.State;
             States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
@@ -140,7 +138,7 @@ public partial class LecturasPage : ContentPage
         SetPillState(GasPillButton, _viewModel.SelectedService == "Gas", accent2Deep, white, ink);
 
         var isAgua = _viewModel.SelectedService == "Agua";
-        MesAnoPickersGrid.IsVisible = !isAgua; // Gas and Luz both use the plain Mes/Año pair.
+        MonthNav.IsVisible = !isAgua; // Gas and Luz both use plain calendar months.
         PeriodoBorder.IsVisible = isAgua;
     }
 
@@ -154,9 +152,7 @@ public partial class LecturasPage : ContentPage
     {
         if (_viewModel.SelectedService != "Agua")
         {
-            MonthPicker.SelectedIndex = _viewModel.Month - 1;
-            var yearIndex = ((List<string>)YearPicker.ItemsSource).IndexOf(_viewModel.Year.ToString());
-            YearPicker.SelectedIndex = yearIndex;
+            MonthNav.Render();
             return;
         }
 

@@ -73,14 +73,17 @@ public class ApartmentDisplay : INotifyPropertyChanged
 public partial class AdminPagosPage : ContentPage, IQueryAttributable
 {
     private readonly AdminPagosViewModel _viewModel;
+    private readonly ComunicadosViewModel _comunicados;
     private readonly MonthNavigator _navigator = new();
     private bool _isPushed;
     private bool _returningFromEdit;
 
-    public AdminPagosPage(AdminPagosViewModel viewModel)
+    public AdminPagosPage(AdminPagosViewModel viewModel, ComunicadosViewModel comunicados)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _comunicados = comunicados;
+        RenderComunicadosCard();
         _navigator.Set(_viewModel.Month, _viewModel.Year);
     }
 
@@ -101,8 +104,7 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
         Header.Kicker = "Detalle del mes";
         Header.Title = "Pagos";
         Header.ShowBack = true;
-        Header.ActionText = "Editar";
-        EditButton.IsVisible = false;
+        ComunicadosCard.IsVisible = false;
     }
 
     protected override async void OnAppearing()
@@ -118,26 +120,31 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
         }
 
         _returningFromEdit = false;
-        await ReloadAsync();
+        await Task.WhenAll(ReloadAsync(), LoadComunicadosCountAsync());
     }
 
-    private async void OnPreviousTapped(object? sender, TappedEventArgs e)
+    // The card shows how many announcements are published; without the count it still opens Comunicados.
+    private async Task LoadComunicadosCountAsync()
     {
-        if (_navigator.Previous())
+        if (_isPushed)
         {
-            await MoveToNavigatorMonthAsync();
+            return;
         }
+
+        await _comunicados.LoadAsync();
+        RenderComunicadosCard();
     }
 
-    private async void OnNextTapped(object? sender, TappedEventArgs e)
+    // The card is described as "Abrir comunicados"; the summary on screen is its hint, so a screen reader hears both.
+    private void RenderComunicadosCard()
     {
-        if (_navigator.Next())
-        {
-            await MoveToNavigatorMonthAsync();
-        }
+        ComunicadosSummaryLabel.Text = _comunicados.CardSummary;
+        SemanticProperties.SetHint(ComunicadosCard, _comunicados.CardSummary);
     }
 
-    private async Task MoveToNavigatorMonthAsync()
+    private async void OnComunicadosTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("Comunicados");
+
+    private async void OnMonthChanged(object? sender, EventArgs e)
     {
         _viewModel.Month = _navigator.Month;
         _viewModel.Year = _navigator.Year;
@@ -194,12 +201,5 @@ public partial class AdminPagosPage : ContentPage, IQueryAttributable
         BindableLayout.SetItemsSource(ApartmentList, card.Apartments.Select(a => new ApartmentDisplay(a)).ToList());
     }
 
-    private void RenderNavigator()
-    {
-        MonthLabel.Text = _navigator.Label;
-
-        // At either end of the reachable range the arrow dims instead of doing nothing silently.
-        PreviousButton.Opacity = _navigator.CanGoPrevious ? 1 : 0.35;
-        NextButton.Opacity = _navigator.CanGoNext ? 1 : 0.35;
-    }
+    private void RenderNavigator() => MonthNav.Navigator = _navigator;
 }

@@ -31,15 +31,8 @@
                 <Button x:Name="GasPillButton" Grid.Column="2" Text="Gas" Style="{StaticResource ButtonSecondary}" Clicked="OnGasTapped" Padding="8,12" />
             </Grid>
 
-            <!-- Gas and Luz: plain Mes/Año, same calendar-month billing. -->
-            <Grid x:Name="MesAnoPickersGrid" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,0,0,8">
-                <Border Grid.Column="0" Style="{StaticResource FieldBorder}" StrokeShape="RoundRectangle 999" Padding="20,2">
-                    <Picker x:Name="MonthPicker" Title="Mes" SelectedIndexChanged="OnMonthChanged" />
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource FieldBorder}" StrokeShape="RoundRectangle 999" Padding="20,2">
-                    <Picker x:Name="YearPicker" Title="Año" SelectedIndexChanged="OnYearChanged" />
-                </Border>
-            </Grid>
+            <!-- Gas and Luz: calendar months, the shared month navigator stopping at the current month (034 US4). -->
+            <controls:MonthNavigatorView x:Name="MonthNav" Margin="0,0,0,8" MonthChanged="OnMonthChanged" />
 
             <!-- Agua: a real billing period (day-precise, often bimonthly) - FR-007. -->
             <Border
@@ -51,6 +44,9 @@
                 IsVisible="False">
                 <Picker x:Name="PeriodoPicker" Title="Periodo" SelectedIndexChanged="OnPeriodoChanged" />
             </Border>
+
+            <!-- 034-ui-flow-polish US4: why another month or period than the Pagos row's is shown. -->
+            <Label x:Name="PeriodNoteLabel" IsVisible="False" Style="{StaticResource Muted}" Margin="0,0,0,8" />
 
             <Label Text="Solo lectura" Style="{StaticResource Muted}" Margin="0,0,0,14" />
 

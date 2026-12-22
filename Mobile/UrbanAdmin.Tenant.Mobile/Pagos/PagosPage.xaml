@@ -26,70 +26,8 @@
         <VerticalStackLayout Padding="22,0,22,28" Spacing="0">
             <controls:TenantHeader x:Name="Header" Title="Pagos" />
 
-            <!-- Month navigator: previous / pill / next. Disabled arrows dim and ignore taps. -->
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,14">
-                <Border
-                    x:Name="PreviousButton"
-                    Grid.Column="0"
-                    WidthRequest="44"
-                    HeightRequest="44"
-                    Padding="0"
-                    StrokeShape="RoundRectangle 22"
-                    SemanticProperties.Description="Mes anterior">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnPreviousTapped" />
-                    </Border.GestureRecognizers>
-                    <shapes:Path
-                        Data="M15 18 9 12 15 6"
-                        Aspect="Uniform"
-                        WidthRequest="14"
-                        HeightRequest="16"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center"
-                        StrokeThickness="2.2"
-                        StrokeLineCap="Round"
-                        StrokeLineJoin="Round"
-                        Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                </Border>
-
-                <Border
-                    Grid.Column="1"
-                    Padding="10,12"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 999"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}">
-                    <Label
-                        x:Name="MonthLabel"
-                        FontAttributes="Bold"
-                        FontSize="15"
-                        HorizontalTextAlignment="Center"
-                        SemanticProperties.HeadingLevel="Level2" />
-                </Border>
-
-                <Border
-                    x:Name="NextButton"
-                    Grid.Column="2"
-                    WidthRequest="44"
-                    HeightRequest="44"
-                    Padding="0"
-                    StrokeShape="RoundRectangle 22"
-                    SemanticProperties.Description="Mes siguiente">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnNextTapped" />
-                    </Border.GestureRecognizers>
-                    <shapes:Path
-                        Data="M9 18 15 12 9 6"
-                        Aspect="Uniform"
-                        WidthRequest="14"
-                        HeightRequest="16"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center"
-                        StrokeThickness="2.2"
-                        StrokeLineCap="Round"
-                        StrokeLineJoin="Round"
-                        Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                </Border>
-            </Grid>
+            <!-- 034-ui-flow-polish US4: the shared month navigator (MonthNavigatorView). -->
+            <controls:MonthNavigatorView x:Name="MonthNav" Margin="0,0,0,14" MonthChanged="OnMonthChanged" />
 
             <controls:StatePanel x:Name="States" RetryRequested="OnRetryRequested" />
 
@@ -136,7 +74,11 @@
                 <VerticalStackLayout x:Name="TimelineList" Spacing="0">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="rows:PagoTimelineRow">
-                            <Grid ColumnDefinitions="26,*">
+                            <!-- 034-ui-flow-polish US4: Agua, Luz and Gas rows carry a chevron and open their Lecturas (ConceptLink). -->
+                            <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="8" SemanticProperties.Hint="{Binding Link.Description}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRowTapped" />
+                                </Grid.GestureRecognizers>
                                 <BoxView
                                     Grid.Column="0"
                                     WidthRequest="2"
@@ -174,6 +116,19 @@
                                     </Grid>
                                     <controls:StatusChip Kind="{Binding StatusKind}" Text="{Binding StatusLabel}" Margin="0,4,0,0" />
                                 </VerticalStackLayout>
+                                <shapes:Path
+                                    Grid.Column="2"
+                                    IsVisible="{Binding HasLink}"
+                                    Data="M9 18 15 12 9 6"
+                                    Aspect="Uniform"
+                                    WidthRequest="10"
+                                    HeightRequest="16"
+                                    VerticalOptions="Center"
+                                    Margin="0,0,0,20"
+                                    StrokeThickness="2.2"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
                             </Grid>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>

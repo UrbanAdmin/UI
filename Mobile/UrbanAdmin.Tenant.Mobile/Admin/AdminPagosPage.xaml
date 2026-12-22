@@ -86,76 +86,15 @@
             Margin="22,0"
             Kicker="Administración"
             Title="Pagos del mes"
+            ActionText="Editar"
             ActionClicked="OnEditClicked" />
 
         <!-- 034-ui-flow-polish US1: pull down to reload the month; StatePanel shows loading / empty / error. -->
         <RefreshView x:Name="Refresher" Grid.Row="1" Refreshing="OnRefreshing">
         <ScrollView>
             <VerticalStackLayout Padding="22,0,22,28" Spacing="0">
-                <!-- Month navigator: previous / pill / next. Disabled arrows dim and ignore taps. -->
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,14">
-                    <Border
-                        x:Name="PreviousButton"
-                        Grid.Column="0"
-                        WidthRequest="44"
-                        HeightRequest="44"
-                        Padding="0"
-                        StrokeShape="RoundRectangle 22"
-                        SemanticProperties.Description="Mes anterior">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnPreviousTapped" />
-                        </Border.GestureRecognizers>
-                        <shapes:Path
-                            Data="M15 18 9 12 15 6"
-                            Aspect="Uniform"
-                            WidthRequest="14"
-                            HeightRequest="16"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            StrokeThickness="2.2"
-                            StrokeLineCap="Round"
-                            StrokeLineJoin="Round"
-                            Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                    </Border>
-
-                    <Border
-                        Grid.Column="1"
-                        Padding="10,12"
-                        Stroke="Transparent"
-                        StrokeShape="RoundRectangle 999"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}">
-                        <Label
-                            x:Name="MonthLabel"
-                            FontAttributes="Bold"
-                            FontSize="15"
-                            HorizontalTextAlignment="Center"
-                            SemanticProperties.HeadingLevel="Level2" />
-                    </Border>
-
-                    <Border
-                        x:Name="NextButton"
-                        Grid.Column="2"
-                        WidthRequest="44"
-                        HeightRequest="44"
-                        Padding="0"
-                        StrokeShape="RoundRectangle 22"
-                        SemanticProperties.Description="Mes siguiente">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNextTapped" />
-                        </Border.GestureRecognizers>
-                        <shapes:Path
-                            Data="M9 18 15 12 9 6"
-                            Aspect="Uniform"
-                            WidthRequest="14"
-                            HeightRequest="16"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            StrokeThickness="2.2"
-                            StrokeLineCap="Round"
-                            StrokeLineJoin="Round"
-                            Stroke="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Gray100}}" />
-                    </Border>
-                </Grid>
+                <!-- 034-ui-flow-polish US4: the shared month navigator (MonthNavigatorView). -->
+                <controls:MonthNavigatorView x:Name="MonthNav" Margin="0,0,0,14" MonthChanged="OnMonthChanged" />
 
                 <controls:StatePanel x:Name="States" EmptyTitle="Sin pagos este mes" RetryRequested="OnRetryRequested" />
 
@@ -194,15 +133,49 @@
                     </Border>
 
                     <Label Text="Toca un apartamento para ver cada servicio." Style="{StaticResource Muted}" FontSize="12.5" HorizontalTextAlignment="Center" />
-
-                    <!-- On the tab the header carries the logout button, so Editar sits under the card. -->
-                    <Button
-                        x:Name="EditButton"
-                        Text="Editar"
-                        Style="{StaticResource ButtonSecondary}"
-                        HorizontalOptions="Center"
-                        Clicked="OnEditClicked" />
                 </VerticalStackLayout>
+
+                <!-- 034-ui-flow-polish US4: Comunicados at the end of the tab (approved mockup, option A); not on the pushed entry. -->
+                <Border
+                    x:Name="ComunicadosCard"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,14,0,0"
+                    Padding="16,12"
+                    MinimumHeightRequest="44"
+                    StrokeShape="RoundRectangle 22"
+                    SemanticProperties.Description="Abrir comunicados">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnComunicadosTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <shapes:Path
+                            Grid.Column="0"
+                            Data="M3 11 18 6v12L3 14z M11.6 16.8a3 3 0 1 1-5.8-1.6"
+                            Aspect="Uniform"
+                            WidthRequest="20"
+                            HeightRequest="20"
+                            VerticalOptions="Center"
+                            StrokeThickness="2"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Comunicados" FontAttributes="Bold" FontSize="16" />
+                            <Label x:Name="ComunicadosSummaryLabel" Style="{StaticResource Muted}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <shapes:Path
+                            Grid.Column="2"
+                            Data="M9 18 15 12 9 6"
+                            Aspect="Uniform"
+                            WidthRequest="10"
+                            HeightRequest="16"
+                            VerticalOptions="Center"
+                            StrokeThickness="2.2"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                    </Grid>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
         </RefreshView>
