@@ -41,7 +41,7 @@ interface NavLink {
 })
 export class ShellComponent {
   readonly navLinks: NavLink[] = [
-    { path: '/', label: 'Home', icon: 'home' },
+    { path: '/', label: 'Inicio', icon: 'home' },
     { path: '/counter-utilities', label: 'Lecturas', icon: 'speed' },
     { path: '/payments', label: 'Pagos', icon: 'payments' },
     { path: '/notifications', label: 'Notificaciones', icon: 'notifications' },

@@ -292,6 +292,15 @@ describe('HomeComponent - admin Cartera del mes shows only the current period', 
       expect(rows[1].cells[4].textContent.trim()).not.toBe('No definido');
       expect(fixture.nativeElement.textContent).not.toContain('31/12/9999');
     });
+
+    // 034-ui-flow-polish US4 (FR-013): the column with "Apto 304" values is headed "Apartamento", not "Servicio".
+    it('heads the apartment column "Apartamento"', () => {
+      const headers = [...fixture.nativeElement.querySelectorAll('th.mat-mdc-header-cell')].map(
+        (th: HTMLElement) => th.textContent?.trim(),
+      );
+      expect(headers[1]).toBe('Apartamento');
+      expect(headers).not.toContain('Servicio');
+    });
   });
 
   // 034-ui-flow-polish US1: a tenant whose "Tus conceptos del mes" fails sees the error with Reintentar.

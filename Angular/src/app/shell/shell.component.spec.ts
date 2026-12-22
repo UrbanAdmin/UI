@@ -37,6 +37,13 @@ describe('ShellComponent', () => {
     expect(links.length).toBe(4);
   });
 
+  // 034-ui-flow-polish US4 (FR-013): the first link reads in Spanish.
+  it('names the first nav link "Inicio"', () => {
+    const first = fixture.nativeElement.querySelector('[data-testid="nav-link"]');
+    expect(first.textContent).toContain('Inicio');
+    expect(first.textContent).not.toContain('Home');
+  });
+
   it('should render a logout action', () => {
     const logout = fixture.nativeElement.querySelector('[data-testid="logout"]');
     expect(logout).toBeTruthy();
