@@ -240,4 +240,26 @@ public class ScreenStateFlowTests
         Assert.Equal(ScreenState.Error, vm.State);
         Assert.Empty(vm.Items);
     }
+
+    // US3 (FR-025): the search and filter stay applied to the reloaded items.
+    [Fact]
+    public async Task ApartmentsAndUsers_Reload_KeepsTheQueryAppliedToTheNewItems()
+    {
+        var api = new FakeAdminApiClient { Apartments = [new ApartmentModel { Id = 1, Name = "101", Status = "Arrendado" }] };
+        var apartments = new ApartmentsViewModel(api, await SignedIn(), new FakeCrashDiagnosticsService());
+        apartments.Query.Filter = "No arrendado";
+        await apartments.LoadAsync();
+        Assert.Empty(apartments.Result.Items);
+
+        api.Apartments = [.. api.Apartments, new ApartmentModel { Id = 2, Name = "2", Status = "No arrendado" }];
+        await apartments.LoadAsync();
+        Assert.Equal(["2"], apartments.Result.Items.Select(a => a.Name));
+        Assert.Equal("1 de 2", apartments.Result.CountLabel);
+
+        api.Users = [new UserModel { Username = "admin", Role = "Admin" }, new UserModel { Username = "ana", Role = "ApartmentOwner", ApartmentId = 2 }];
+        var users = new UsersViewModel(api, await SignedIn(), new FakeCrashDiagnosticsService());
+        users.Query.Search = "2";
+        await users.LoadAsync();
+        Assert.Equal(["ana"], users.Result.Items.Select(u => u.Username));
+    }
 }

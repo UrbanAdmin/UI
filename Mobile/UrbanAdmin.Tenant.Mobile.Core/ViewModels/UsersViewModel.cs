@@ -17,6 +17,10 @@ public class UsersViewModel(IAdminApiClient apiClient, ITokenStore tokenStore, I
     // Loaded alongside Items purely for the list's apartment-number display join, matching
     // Angular's manage-users.component.ts (apartmentNumber()).
     public List<ApartmentModel> Apartments { get; private set; } = [];
+
+    // US3 (FR-025): the query is kept across loads; Result applies it to the current Items.
+    public UserListQuery Query { get; } = new();
+    public ListResult<UserModel> Result => Query.Apply(Items, Apartments);
     public bool IsBusy => _loader.IsBusy;
     public bool HasError => _loader.HasError;
     public string? ErrorMessage => _loader.ErrorMessage;

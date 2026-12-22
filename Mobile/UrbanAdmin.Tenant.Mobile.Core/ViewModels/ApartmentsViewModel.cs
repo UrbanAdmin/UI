@@ -13,6 +13,10 @@ public class ApartmentsViewModel(IAdminApiClient apiClient, ITokenStore tokenSto
     });
 
     public List<ApartmentModel> Items { get; private set; } = [];
+
+    // US3 (FR-025): the query is kept across loads; Result applies it to the current Items.
+    public ApartmentListQuery Query { get; } = new();
+    public ListResult<ApartmentModel> Result => Query.Apply(Items);
     public bool IsBusy => _loader.IsBusy;
     public bool HasError => _loader.HasError;
     public string? ErrorMessage => _loader.ErrorMessage;
