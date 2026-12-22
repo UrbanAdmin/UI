@@ -23,10 +23,20 @@
             ActionClicked="OnAddClicked" />
 
         <!-- 034-ui-flow-polish US1: StatePanel (loading / empty / error with Reintentar) and pull-to-refresh on the list. -->
-        <Grid Grid.Row="1" Padding="22,0,22,0" RowDefinitions="Auto,*">
-            <controls:StatePanel x:Name="States" Grid.Row="0" RetryRequested="OnRetryRequested" />
+        <!-- 034-ui-flow-polish US3: search, filter pills, "N de M" and the no-matches state (ListSearchBar). -->
+        <Grid Grid.Row="1" Padding="22,0,22,0" RowDefinitions="Auto,Auto,*">
+            <controls:ListSearchBar
+                x:Name="ListSearch"
+                Grid.Row="0"
+                IsVisible="False"
+                Placeholder="Buscar por número o arrendatario"
+                SearchDescription="Buscar apartamento"
+                NoMatchesMessage="Ningún apartamento coincide con la búsqueda."
+                QueryChanged="OnQueryChanged" />
 
-            <RefreshView x:Name="Refresher" Grid.Row="1" Refreshing="OnRefreshing">
+            <controls:StatePanel x:Name="States" Grid.Row="1" RetryRequested="OnRetryRequested" />
+
+            <RefreshView x:Name="Refresher" Grid.Row="2" Refreshing="OnRefreshing">
             <CollectionView x:Name="ItemsList" IsVisible="False" SelectionMode="Single" SelectionChanged="OnApartmentSelected">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:ApartmentModel">

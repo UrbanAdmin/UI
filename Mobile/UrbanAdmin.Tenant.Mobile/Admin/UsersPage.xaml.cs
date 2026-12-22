@@ -18,6 +18,7 @@ public partial class UsersPage : ContentPage
     {
         InitializeComponent();
         _viewModel = viewModel;
+        ListSearch.SetFilters(UserListQuery.Filters);
     }
 
     protected override async void OnAppearing()
@@ -46,11 +47,29 @@ public partial class UsersPage : ContentPage
     {
         var state = _viewModel.State;
         States.Show(state, _viewModel.EmptyMessage, _viewModel.ErrorMessage, _viewModel.RefreshFailed);
+        ListSearch.IsVisible = state == ScreenState.Content;
         ItemsList.IsVisible = state == ScreenState.Content;
         if (state == ScreenState.Content)
         {
-            ItemsList.ItemsSource = _viewModel.Items.Select(ToRow).ToList();
+            RenderList();
         }
+    }
+
+    // 034-ui-flow-polish US3: the query lives in the view model, so a reload keeps it applied (FR-025).
+    private void OnQueryChanged(object? sender, EventArgs e)
+    {
+        _viewModel.Query.Search = ListSearch.Search;
+        _viewModel.Query.Filter = ListSearch.Filter;
+        RenderList();
+    }
+
+    private void RenderList()
+    {
+        var result = _viewModel.Result;
+        var noMatches = result.EmptyKind == ListEmptyKind.NoMatches;
+        ItemsList.ItemsSource = result.Items.Select(ToRow).ToList();
+        ItemsList.IsVisible = !noMatches;
+        ListSearch.Show(result.CountLabel, noMatches);
     }
 
     private UserListRow ToRow(UserModel user)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  034-ui-flow-polish US3 (FR-019..FR-024): the search box, filter pills, "N de M" count and "no matches" state of the admin
+  Apartamentos and Usuarios lists. No decisions here: the query is applied in Core (ApartmentListQuery, UserListQuery) and the
+  page passes back the count and whether nothing matched.
+-->
+<ContentView
+    x:Class="UrbanAdmin.Tenant.Mobile.Controls.ListSearchBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <VerticalStackLayout Spacing="10" Margin="0,0,0,10">
+        <Border Style="{StaticResource FieldBorder}" Padding="6,0">
+            <SearchBar x:Name="SearchBox" TextChanged="OnSearchChanged" BackgroundColor="Transparent" />
+        </Border>
+        <FlexLayout x:Name="FilterRow" Wrap="Wrap" />
+        <Label x:Name="CountText" IsVisible="False" Style="{StaticResource Muted}" FontSize="13" />
+        <VerticalStackLayout x:Name="NoMatchesPanel" IsVisible="False" Spacing="10" Margin="0,8,0,0">
+            <Label x:Name="NoMatchesText" Style="{StaticResource Muted}" />
+            <Button Text="Limpiar búsqueda" Style="{StaticResource ButtonSecondary}" HorizontalOptions="Start" Clicked="OnClearClicked" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>
