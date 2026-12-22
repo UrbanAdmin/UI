@@ -19,7 +19,7 @@ public class ServiceChipItem(string name, bool isSelected)
 public partial class AdminPagosEditPage : ContentPage, IQueryAttributable
 {
     private readonly AdminPagosEditViewModel _viewModel;
-    private readonly PagosMonthNavigator _navigator = new();
+    private readonly MonthNavigator _navigator = new();
     private bool _isFirstAppearance = true;
     private bool _settingDate;
 

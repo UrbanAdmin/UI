@@ -19,7 +19,7 @@ public class PagosViewModel(
 
     // Defaults to the current month, moved by the page's previous/next arrows (Navigator). Month and
     // Year stay settable so existing callers (and the 009 tests) keep working; they delegate to it.
-    public PagosMonthNavigator Navigator { get; } = new(today);
+    public MonthNavigator Navigator { get; } = new(today);
 
     public int Month
     {

@@ -6,9 +6,9 @@ namespace UrbanAdmin.Tenant.Mobile.Tests.ViewModels;
 // Pagos. It moves one month per step across year boundaries within the range the tenant could already
 // reach (January of currentYear-3 through December of currentYear+1) and reports the ends so the
 // arrows can disable (FR-002).
-public class PagosMonthNavigatorTests
+public class MonthNavigatorTests
 {
-    private static PagosMonthNavigator Build(int year = 2026, int month = 9) =>
+    private static MonthNavigator Build(int year = 2026, int month = 9) =>
         new(() => new DateTime(year, month, 16));
 
     [Fact]
@@ -98,5 +98,30 @@ public class PagosMonthNavigatorTests
         Assert.False(nav.CanGoPrevious); // 2027 - 3 = 2024
         nav.Set(12, 2028);
         Assert.False(nav.CanGoNext);      // 2027 + 1 = 2028
+    }
+
+    // 034-ui-flow-polish T054 (FR-008): Lecturas caps the navigator at the current month; Pagos keeps the old range.
+    [Fact]
+    public void WithMaxMonth_NextStopsAtThatMonthAndSetClamps()
+    {
+        var nav = new MonthNavigator(() => new DateTime(2026, 11, 16), maxMonth: new DateTime(2026, 11, 1));
+
+        Assert.False(nav.CanGoNext);
+        Assert.False(nav.Next());
+        nav.Set(12, 2027);
+        Assert.Equal((11, 2026), (nav.Month, nav.Year));
+        Assert.True(nav.CanGoPrevious);
+    }
+
+    [Fact]
+    public void WithoutMaxMonth_TheRangeIsUnchanged()
+    {
+        var nav = Build(2026, 11);
+
+        Assert.True(nav.CanGoNext);
+        nav.Set(12, 2027);
+        Assert.Equal((12, 2027), (nav.Month, nav.Year));
+        nav.Set(1, 2023);
+        Assert.False(nav.CanGoPrevious);
     }
 }

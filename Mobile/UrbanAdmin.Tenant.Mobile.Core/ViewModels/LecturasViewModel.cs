@@ -13,6 +13,8 @@ public class LecturasViewModel
     private readonly ICrashDiagnosticsService _diagnostics;
     private readonly Func<DateTime> _today;
     private bool _perfilLoaded;
+    private (int Month, int Year)? _aguaLinkMonth;
+    private bool _keepNote;
 
     public LecturasViewModel(ITenantApiClient apiClient, ITokenStore tokenStore, ICrashDiagnosticsService diagnostics, Func<DateTime>? today = null)
     {
@@ -20,16 +22,34 @@ public class LecturasViewModel
         _tokenStore = tokenStore;
         _diagnostics = diagnostics;
         _today = today ?? (() => DateTime.Now);
-        var now = _today();
-        Month = now.Month;
-        Year = now.Year;
+        Navigator = new MonthNavigator(_today, maxMonth: _today());
     }
+
+    public const string NoReadingsYetNote = "Todavía no hay lecturas para ese mes.";
+    public const string NoConfirmedReadingNote = "Este cobro aún no tiene lectura confirmada.";
 
     // Agua is first, matching counter-utilities.component.ts's/payments.component.ts's own
     // services: ServiceName[] = ['Agua', 'Luz', 'Gas', ...] ordering.
     public string SelectedService { get; set; } = "Agua";
-    public int Month { get; set; }
-    public int Year { get; set; }
+
+    // 034-ui-flow-polish (FR-008): Gas/Luz months come from the shared navigator, capped at the current month (no future
+    // readings). Month and Year stay as plain setters over it.
+    public MonthNavigator Navigator { get; }
+
+    public int Month
+    {
+        get => Navigator.Month;
+        set => Navigator.Set(value, Navigator.Year);
+    }
+
+    public int Year
+    {
+        get => Navigator.Year;
+        set => Navigator.Set(Navigator.Month, value);
+    }
+
+    // 034-ui-flow-polish (FR-010): why the screen shows another month or period than the Pagos row asked for; null otherwise.
+    public string? PeriodNote { get; private set; }
     public List<LecturasPeriodoModel> Periods { get; private set; } = [];
     public long? SelectedPeriodId { get; set; }
     public LecturasModel? Statement { get; private set; }
@@ -68,8 +88,35 @@ public class LecturasViewModel
         }
     }
 
+    // 034-ui-flow-polish (FR-009, FR-010): opened from a Pagos row. Gas/Luz go to that month (clamped, with a note, when
+    // Lecturas cannot show it); Agua selects, on the next load, the period that starts in that month (027 rule).
+    public void ApplyLink(string service, int month, int year)
+    {
+        SelectedService = service;
+        PeriodNote = null;
+        _keepNote = true;
+        if (service == "Agua")
+        {
+            SelectedPeriodId = null;
+            _aguaLinkMonth = (month, year);
+            return;
+        }
+
+        Navigator.Set(month, year);
+        if ((Navigator.Month, Navigator.Year) != (month, year))
+        {
+            PeriodNote = NoReadingsYetNote;
+        }
+    }
+
     public Task LoadAsync()
     {
+        if (!_keepNote)
+        {
+            PeriodNote = null;
+        }
+        _keepNote = false;
+        var linkMonth = _aguaLinkMonth; // cleared when this load's result is applied, so a dropped or failed load keeps it
         var (service, month, year, periodId) = (SelectedService, Month, Year, SelectedPeriodId);
         return Loader.LoadAsync(
             (service, month, year, periodId),
@@ -80,7 +127,7 @@ public class LecturasViewModel
 
                 if (service == "Agua")
                 {
-                    return await LoadAguaAsync(token, periodId);
+                    return await LoadAguaAsync(token, periodId, linkMonth);
                 }
 
                 // Gas and Luz both use a plain month, no period list.
@@ -121,7 +168,7 @@ public class LecturasViewModel
         }
     }
 
-    private async Task<Action> LoadAguaAsync(string token, long? periodId)
+    private async Task<Action> LoadAguaAsync(string token, long? periodId, (int Month, int Year)? linkMonth)
     {
         // The raw endpoint (GET /WaterBills) returns oldest-first; newest-first display is this
         // ViewModel's responsibility, mirroring payments.component.ts's own client-side sort.
@@ -131,7 +178,17 @@ public class LecturasViewModel
         // matching the current date, else the newest - mirrors payments.component.ts's
         // applyAguaPeriod() from 028's own Periodo picker.
         var selected = periodId;
-        if (selected is null || !periods.Any(p => p.Id == selected))
+        string? note = null;
+        if (linkMonth is var (month, year))
+        {
+            selected = periods.FirstOrDefault(p => p.StartDate.Month == month && p.StartDate.Year == year)?.Id;
+            if (selected is null && periods.Count > 0)
+            {
+                selected = periods[0].Id;
+                note = NoConfirmedReadingNote;
+            }
+        }
+        else if (selected is null || !periods.Any(p => p.Id == selected))
         {
             var now = _today();
             var matching = periods.FirstOrDefault(p => p.StartDate <= now && now <= p.EndDate);
@@ -146,7 +203,12 @@ public class LecturasViewModel
         {
             Periods = periods;
             SelectedPeriodId = selected;
+            _aguaLinkMonth = null;
             Statement = statement;
+            if (note is not null)
+            {
+                PeriodNote = note;
+            }
         };
     }
 }

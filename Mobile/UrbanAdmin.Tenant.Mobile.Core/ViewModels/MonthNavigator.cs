@@ -6,16 +6,20 @@ namespace UrbanAdmin.Tenant.Mobile.Core.ViewModels;
 // across year boundaries, inside the range the tenant could already reach with the old pickers
 // (January of currentYear-3 through December of currentYear+1); the arrows report the ends so the page
 // can disable them instead of doing nothing silently (FR-002). The clock is injectable.
-public class PagosMonthNavigator
+// 034-ui-flow-polish (FR-008): shared by Pagos, admin Pagos, Editar pagos and Lecturas; the optional maxMonth lowers the upper end
+// (Lecturas has no readings after the current month).
+public class MonthNavigator
 {
     private readonly Func<DateTime> _today;
+    private readonly int? _maxIndex;
     private int _index;
 
-    public PagosMonthNavigator(Func<DateTime>? today = null)
+    public MonthNavigator(Func<DateTime>? today = null, DateTime? maxMonth = null)
     {
         _today = today ?? (() => DateTime.Now);
+        _maxIndex = maxMonth is { } max ? IndexOf(max.Month, max.Year) : null;
         var now = _today();
-        _index = IndexOf(now.Month, now.Year);
+        _index = Math.Min(IndexOf(now.Month, now.Year), MaxIndex);
     }
 
     public int Month => (_index % 12) + 1;
@@ -52,7 +56,7 @@ public class PagosMonthNavigator
 
     private int MinIndex => IndexOf(1, _today().Year - 3);
 
-    private int MaxIndex => IndexOf(12, _today().Year + 1);
+    private int MaxIndex => _maxIndex ?? IndexOf(12, _today().Year + 1);
 
     private static int IndexOf(int month, int year) => (year * 12) + (month - 1);
 }

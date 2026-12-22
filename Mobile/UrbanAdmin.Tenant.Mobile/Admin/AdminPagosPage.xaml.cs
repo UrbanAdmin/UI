@@ -73,7 +73,7 @@ public class ApartmentDisplay : INotifyPropertyChanged
 public partial class AdminPagosPage : ContentPage, IQueryAttributable
 {
     private readonly AdminPagosViewModel _viewModel;
-    private readonly PagosMonthNavigator _navigator = new();
+    private readonly MonthNavigator _navigator = new();
     private bool _isPushed;
     private bool _returningFromEdit;
 
