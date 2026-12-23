@@ -99,10 +99,16 @@ jobs:
         working-directory: Mobile
     steps:
       - uses: actions/checkout@v7
-      - name: Select Xcode 27.2
-        # The .NET iOS/MacCatalyst workload (27.2.10029) requires Xcode 27.2; the xcode-27 image installs it
-        # but defaults to 27.1. Remove this step once the image's default reaches the workload's Xcode.
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app && xcodebuild -version
+      - name: Select the newest Xcode 27
+        # The .NET iOS/MacCatalyst workload requires the newest Xcode 27 (27.3.10074 needs 27.3); the xcode-27 image
+        # installs several 27.x but defaults to an older one. Pick the newest installed: this assumes the image's newest 27.x
+        # is the one the workload needs (true while the image lags or matches it); `xcodebuild -version` shows the pick and
+        # the list (every Xcode 27 bundle) shows what the image has. Only release bundles
+        # (Xcode_27.3.app, Xcode_27.3.1.app) are selected, never a beta or release candidate.
+        run: |
+          ls -d /Applications/Xcode_27*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.*.app | grep -E '/Xcode_27(\.[0-9]+)+\.app$' | sort -V | tail -1)"
+          xcodebuild -version
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -137,10 +143,16 @@ jobs:
         working-directory: Mobile
     steps:
       - uses: actions/checkout@v7
-      - name: Select Xcode 27.2
-        # The .NET iOS/MacCatalyst workload (27.2.10029) requires Xcode 27.2; the xcode-27 image installs it
-        # but defaults to 27.1. Remove this step once the image's default reaches the workload's Xcode.
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app && xcodebuild -version
+      - name: Select the newest Xcode 27
+        # The .NET iOS/MacCatalyst workload requires the newest Xcode 27 (27.3.10074 needs 27.3); the xcode-27 image
+        # installs several 27.x but defaults to an older one. Pick the newest installed: this assumes the image's newest 27.x
+        # is the one the workload needs (true while the image lags or matches it); `xcodebuild -version` shows the pick and
+        # the list (every Xcode 27 bundle) shows what the image has. Only release bundles
+        # (Xcode_27.3.app, Xcode_27.3.1.app) are selected, never a beta or release candidate.
+        run: |
+          ls -d /Applications/Xcode_27*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.*.app | grep -E '/Xcode_27(\.[0-9]+)+\.app$' | sort -V | tail -1)"
+          xcodebuild -version
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
