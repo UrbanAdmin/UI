@@ -4,7 +4,7 @@ namespace UrbanAdmin.Tenant.Mobile.Core.Services;
 
 // Admin-facing API calls (act on any apartment/user, not "mine") - kept separate from
 // ITenantApiClient, which is explicitly scoped to the calling tenant's own identity/apartment
-// (specs/008-mobile-admin-views/research.md §7). Each user story adds its own methods here.
+// (spec 008-mobile-admin-views, research.md §7). Each user story adds its own methods here.
 public interface IAdminApiClient
 {
     Task<List<ApartmentModel>> GetApartmentsAsync(string token);

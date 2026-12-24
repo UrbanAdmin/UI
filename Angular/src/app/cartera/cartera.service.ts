@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 /** Wire shape of GET /admin/cartera - see
- *  specs/012-cartera-vencida-timeline/contracts/admin-cartera-api.md. Every charge here is
+ *  spec 012-cartera-vencida-timeline, contracts/admin-cartera-api.md. Every charge here is
  *  already unpaid (the scan never returns a paid one) and spans every period with real data, not
  *  just the current month - Charges is overdue (due date before today), UpcomingCharges is "por
  *  vencer" (due today or later), kept separate per month (FR-021). */

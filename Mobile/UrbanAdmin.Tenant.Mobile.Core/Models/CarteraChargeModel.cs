@@ -1,6 +1,6 @@
 namespace UrbanAdmin.Tenant.Mobile.Core.Models;
 
-// Mirrors CarteraChargeDto (specs/012-cartera-vencida-timeline/contracts/admin-cartera-api.md).
+// Mirrors CarteraChargeDto (spec 012-cartera-vencida-timeline, contracts/admin-cartera-api.md).
 // Amount is null for a charge with no recorded/parseable amount ("sin monto", counts as 0).
 public class CarteraChargeModel
 {

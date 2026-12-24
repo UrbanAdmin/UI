@@ -1,6 +1,6 @@
 namespace UrbanAdmin.Tenant.Mobile.Core.Models;
 
-// Mirrors the extended TenantPagoDto (specs/008-mobile-admin-views/research.md §4) for the
+// Mirrors the extended TenantPagoDto (spec 008-mobile-admin-views, research.md §4) for the
 // all-apartments admin case.
 public class AdminPagoRowModel
 {

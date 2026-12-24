@@ -1,6 +1,6 @@
 namespace UrbanAdmin.Tenant.Mobile.Core.Models;
 
-// Mirrors the Backend's UserDto (specs/008-mobile-admin-views/data-model.md).
+// Mirrors the Backend's UserDto (spec 008-mobile-admin-views, data-model.md).
 public class UserModel
 {
     public long Id { get; set; }

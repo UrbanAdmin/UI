@@ -1,6 +1,6 @@
 namespace UrbanAdmin.Tenant.Mobile.Core.Models;
 
-// Mirrors the Backend's ApartmentDto (specs/008-mobile-admin-views/data-model.md).
+// Mirrors the Backend's ApartmentDto (spec 008-mobile-admin-views, data-model.md).
 public class ApartmentModel
 {
     public long Id { get; set; }

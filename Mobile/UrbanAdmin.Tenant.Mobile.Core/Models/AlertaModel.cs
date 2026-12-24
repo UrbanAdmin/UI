@@ -1,6 +1,6 @@
 namespace UrbanAdmin.Tenant.Mobile.Core.Models;
 
-// Mirrors one item of GET /tenant/alertas (specs/013-tenant-pagos-alertas-redesign/contracts).
+// Mirrors one item of GET /tenant/alertas (spec 013-tenant-pagos-alertas-redesign, contracts).
 // Kind is "payment" (a charge due within 2 days, due today or overdue), "confirmation" (a charge the
 // administration marked paid) or "announcement" (a building-wide comunicado). The Backend sends facts;
 // the Spanish text is built in Core by TenantChargeFormatting.

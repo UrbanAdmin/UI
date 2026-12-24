@@ -7,7 +7,7 @@ namespace UrbanAdmin.Tenant.Mobile.Core.Services;
 
 // Same construction shape as TenantApiClient: a shared HttpClient singleton, every method
 // takes an explicit token and sets it as a per-request Bearer header
-// (specs/008-mobile-admin-views/research.md §7).
+// (spec 008-mobile-admin-views, research.md §7).
 public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
