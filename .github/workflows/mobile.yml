@@ -65,7 +65,7 @@ jobs:
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
       - name: Decode Firebase config (google-services.json)
-        # Gitignored (specs/008-mobile-admin-views: contains the Firebase project's API
+        # Gitignored (spec 008-mobile-admin-views: contains the Firebase project's API
         # keys/app IDs) but the Firebase Basement build task requires the file to exist -
         # same decode-to-file pattern as mobile-release.yml's signing keystore.
         shell: bash
@@ -119,7 +119,7 @@ jobs:
         # their manifests resolvable even though we only build iOS below.
         run: dotnet workload install maui-android maui-ios maui-maccatalyst
       - name: Decode Firebase config (GoogleService-Info.plist)
-        # Gitignored (specs/008-mobile-admin-views: contains the Firebase project's API
+        # Gitignored (spec 008-mobile-admin-views: contains the Firebase project's API
         # keys/app IDs) but the Firebase build task requires the file to exist - same
         # decode-to-file pattern as mobile-release.yml's signing keystore.
         shell: bash

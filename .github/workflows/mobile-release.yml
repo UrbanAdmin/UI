@@ -83,7 +83,7 @@ jobs:
         working-directory: Mobile/UrbanAdmin.Tenant.Mobile
 
       - name: Decode Firebase config (google-services.json)
-        # Gitignored (specs/008-mobile-admin-views: contains the Firebase project's API
+        # Gitignored (spec 008-mobile-admin-views: contains the Firebase project's API
         # keys/app IDs) but the Firebase Basement build task requires the file to exist.
         shell: bash
         run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 --decode > google-services.json
