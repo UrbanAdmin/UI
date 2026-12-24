@@ -15,9 +15,9 @@ public class MainActivity : MauiAppCompatActivity
     // satisfies by returning itself.
     //
     // CrossFirebaseCrashlytics.Current becomes available once Firebase Core is initialized here
-    // (confirmed by IL inspection, specs/005-mobile-observability/research.md §5), but the
+    // (confirmed by IL inspection, spec 005-mobile-observability, research.md §5), but the
     // library's documented setup still requires the explicit SetCrashlyticsCollectionEnabled
-    // call below (specs/006-fix-android-crashlytics-crash/research.md §2) - unrelated to the
+    // call below (spec 006-fix-android-crashlytics-crash, research.md §2) - unrelated to the
     // startup crash fixed by Resources/values/strings.xml in this same feature, but part of
     // Crashlytics's own required setup checklist.
     protected override void OnCreate(Bundle? savedInstanceState)

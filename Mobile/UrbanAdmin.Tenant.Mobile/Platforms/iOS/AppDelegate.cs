@@ -13,7 +13,7 @@ public class AppDelegate : MauiUIApplicationDelegate
     // called with no arguments.
     //
     // This one call also covers Crashlytics (Plugin.Firebase.Crashlytics) - confirmed by IL
-    // inspection (specs/005-mobile-observability/research.md §5) that no separate
+    // inspection (spec 005-mobile-observability, research.md §5) that no separate
     // Crashlytics-specific initialization call exists; CrossFirebaseCrashlytics.Current
     // simply becomes available once Firebase Core is initialized here.
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)

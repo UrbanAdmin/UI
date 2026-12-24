@@ -19,7 +19,7 @@
         ContentTemplate="{DataTemplate auth:LoginPage}" />
 
     <!-- Tenant (ApartmentOwner) tabs; visibility toggled per-role after login in AppShell.xaml.cs
-         (specs/008-mobile-admin-views/research.md §6 - single TabBar, not a flyout redesign). -->
+         (spec 008-mobile-admin-views, research.md §6 - single TabBar, not a flyout redesign). -->
     <TabBar>
         <!-- 013-tenant-pagos-alertas-redesign: tenant tab order is Pagos, Alertas (the former
              Notificaciones tab, route unchanged), Cuenta. 029-tenant-mobile-lecturas adds

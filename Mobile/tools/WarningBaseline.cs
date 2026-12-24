@@ -1,6 +1,6 @@
 #:property PublishAot=false
 // WarningBaseline: records a repository's existing build warnings (file + rule + count) and fails on new ones.
-// Spec: specs/036-deterministic-engineering (contracts/checks.md). Run with the .NET 10 SDK as a file-based app
+// Spec: spec 036-deterministic-engineering (contracts/checks.md). Run with the .NET 10 SDK as a file-based app
 // (PublishAot is off so no AOT compiler package is restored):
 //   dotnet run --file tools/WarningBaseline.cs -- capture <log> <baseline.json> --section <name> [--command "<build command>"]
 //   dotnet run --file tools/WarningBaseline.cs -- check <log> <baseline.json> --section <name>
