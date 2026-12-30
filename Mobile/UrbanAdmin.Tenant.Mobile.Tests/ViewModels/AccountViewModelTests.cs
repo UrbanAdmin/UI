@@ -5,6 +5,9 @@ namespace UrbanAdmin.Tenant.Mobile.Tests.ViewModels;
 
 public class AccountViewModelTests
 {
+    private static readonly string TenantName = TestValues.Name("owner502");
+    private static readonly string AdminName = TestValues.Name("admin");
+
     [Fact]
     public async Task LogoutAsync_ClearsTheSessionToken()
     {
@@ -115,7 +118,7 @@ public class AccountViewModelTests
     public async Task LoadIdentityAsync_ForATenant_UsesThePerfil()
     {
         var tokenStore = new FakeTokenStore();
-        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", "owner502"));
+        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", TenantName));
         var api = new FakeTenantApiClient { Perfil = new() { ApartmentNumber = "502", OwnerName = "Laura Gómez" } };
         var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
 
@@ -124,7 +127,7 @@ public class AccountViewModelTests
         Assert.Equal(1, api.GetPerfilCallCount);
         Assert.Equal("Apto 502 · Laura Gómez", vm.PrimaryLine);
         Assert.Equal("Propietario", vm.RoleLabel);
-        Assert.Equal("Propietario · owner502", vm.SecondaryLine);
+        Assert.Equal($"Propietario · {TenantName}", vm.SecondaryLine);
         Assert.Equal("LG", vm.Initials);
     }
 
@@ -132,13 +135,13 @@ public class AccountViewModelTests
     public async Task LoadIdentityAsync_WhenPerfilFails_FallsBackToUsernameWithoutError()
     {
         var tokenStore = new FakeTokenStore();
-        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", "owner502"));
+        await tokenStore.SaveTokenAsync(MakeToken("ApartmentOwner", TenantName));
         var api = new FakeTenantApiClient { ThrowOnPerfil = true };
         var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
 
         await vm.LoadIdentityAsync();
 
-        Assert.Equal("owner502", vm.PrimaryLine);
+        Assert.Equal(TenantName, vm.PrimaryLine);
         Assert.Equal("Propietario", vm.RoleLabel);
     }
 
@@ -146,14 +149,14 @@ public class AccountViewModelTests
     public async Task LoadIdentityAsync_ForAnAdmin_NeverCallsPerfil()
     {
         var tokenStore = new FakeTokenStore();
-        await tokenStore.SaveTokenAsync(MakeToken("Admin", "admin"));
+        await tokenStore.SaveTokenAsync(MakeToken("Admin", AdminName));
         var api = new FakeTenantApiClient();
         var vm = new AccountViewModel(tokenStore, new FakeBiometricCredentialStore(), api);
 
         await vm.LoadIdentityAsync();
 
         Assert.Equal(0, api.GetPerfilCallCount);
-        Assert.Equal("admin", vm.PrimaryLine);
+        Assert.Equal(AdminName, vm.PrimaryLine);
         Assert.Equal("Administración", vm.RoleLabel);
         Assert.Equal("Administración", vm.SecondaryLine);
         Assert.Equal("AD", vm.Initials);

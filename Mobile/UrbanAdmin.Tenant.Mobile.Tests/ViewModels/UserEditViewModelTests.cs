@@ -6,6 +6,8 @@ namespace UrbanAdmin.Tenant.Mobile.Tests.ViewModels;
 
 public class UserEditViewModelTests
 {
+    private static readonly string NewPassword = TestValues.Secret();
+
     private static async Task<(FakeAdminApiClient ApiClient, UserEditViewModel Vm)> MakeAsync(long? userId = null)
     {
         var apiClient = new FakeAdminApiClient();
@@ -15,7 +17,7 @@ public class UserEditViewModelTests
         {
             UserId = userId,
             Username = "ana",
-            Password = "secret123",
+            Password = NewPassword,
             Role = "ApartmentOwner",
             ApartmentId = 1,
         };
@@ -30,7 +32,7 @@ public class UserEditViewModelTests
         var success = await vm.SaveAsync();
 
         Assert.True(success);
-        Assert.Equal(("ana", "secret123", "ApartmentOwner", (long?)1), apiClient.LastCreatedUser);
+        Assert.Equal(("ana", NewPassword, "ApartmentOwner", (long?)1), apiClient.LastCreatedUser);
         Assert.Null(apiClient.LastUpdatedUser);
     }
 
@@ -68,7 +70,7 @@ public class UserEditViewModelTests
         var success = await vm.SaveAsync();
 
         Assert.True(success);
-        Assert.Equal(("ana", "secret123", "Admin", (long?)null), apiClient.LastCreatedUser);
+        Assert.Equal(("ana", NewPassword, "Admin", (long?)null), apiClient.LastCreatedUser);
     }
 
     [Fact]

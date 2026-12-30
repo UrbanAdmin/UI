@@ -6,6 +6,10 @@ import { UsersService } from './users.service';
 import { User } from './user.model';
 import { environment } from '../../environments/environment';
 
+// 047 T011: the user name and passwords the first code scan reported are made per run.
+const USERNAME = `owner101-${crypto.randomUUID()}`;
+const PASSWORD = crypto.randomUUID();
+
 describe('UsersService', () => {
   let service: UsersService;
   let httpMock: HttpTestingController;
@@ -49,12 +53,12 @@ describe('UsersService', () => {
     service.getUsers().subscribe();
     httpMock.expectOne(`${environment.apiUrl}/Users`).flush([]);
 
-    service.createUser('owner101', 'Password1!', 'ApartmentOwner', 1).subscribe();
+    service.createUser(USERNAME, PASSWORD, 'ApartmentOwner', 1).subscribe();
     const postReq = httpMock.expectOne(`${environment.apiUrl}/Users`);
     expect(postReq.request.method).toBe('POST');
     expect(postReq.request.body).toEqual({
-      Username: 'owner101',
-      Password: 'Password1!',
+      Username: USERNAME,
+      Password: PASSWORD,
       Role: 'ApartmentOwner',
       ApartmentId: 1,
     });
