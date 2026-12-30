@@ -60,3 +60,6 @@ Mobile/UrbanAdmin.Tenant.Mobile/Auth/** review=always
 Mobile/UrbanAdmin.Tenant.Mobile/Services/SecureStorageTokenStore.cs review=always
 Mobile/UrbanAdmin.Tenant.Mobile/Services/SecureStorageBiometricCredentialStore.cs review=always
 Mobile/UrbanAdmin.Tenant.Mobile/Services/OscoreBiometricAuthenticator.cs review=always
+# Snyk: the owner's acceptances and the gate that applies them (047)
+snyk-accepted.json review=always
+tools/snyk-gate.ps1 review=always
