@@ -268,4 +268,29 @@ describe('ApartmentDialogComponent', () => {
 
     expect(openSpy).not.toHaveBeenCalled();
   });
+
+  // 047 T011 (Snyk Code javascript/OR): the dialog downloads a contract only for a positive whole-number apartment id.
+  it.each([0, -3, 1.5, Number.NaN])(
+    'viewContract requests and opens nothing when the apartment id is %s',
+    (id) => {
+      setup({
+        apartment: {
+          id,
+          number: '301',
+          owner: 'Oscar',
+          contractStartDate: null,
+          hasContract: true,
+          contractFileName: 'contrato.pdf',
+          status: 'Arrendado',
+        },
+      });
+      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+      openSpy.mockClear(); // the spy may hold an earlier test's call
+
+      component.viewContract();
+
+      httpMock.expectNone(() => true);
+      expect(openSpy).not.toHaveBeenCalled();
+    },
+  );
 });

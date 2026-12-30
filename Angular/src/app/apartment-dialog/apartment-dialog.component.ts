@@ -80,10 +80,13 @@ export class ApartmentDialogComponent {
   }
 
   viewContract(): void {
-    if (!this.data.apartment) {
+    // 047 T011 (Snyk Code javascript/OR): the id from the dialog's data must be a positive whole number before it
+    // goes into the download request.
+    const id = Number(this.data.apartment?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
       return;
     }
-    this.apartmentsService.downloadContract(this.data.apartment.id).subscribe((blob) => {
+    this.apartmentsService.downloadContract(id).subscribe((blob) => {
       const url = URL.createObjectURL(blob);
       // 047 T011 (Snyk Code javascript/OR): open only the blob: URL made from the downloaded file.
       if (url.startsWith('blob:')) {
