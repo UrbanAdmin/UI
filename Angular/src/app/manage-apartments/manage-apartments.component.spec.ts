@@ -217,6 +217,18 @@ describe('ManageApartmentsComponent', () => {
     expect(openSpy).toHaveBeenCalledWith(objectUrl, '_blank');
   });
 
+  // 047 T011 (Snyk Code javascript/OR): only the blob: URL made from the downloaded contract is ever opened.
+  it('viewContract opens nothing when the object URL is not a blob: URL', () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('https://example.invalid/contract');
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    openSpy.mockClear(); // the spy may hold the previous test's call
+
+    component.viewContract({ id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS });
+    httpMock.expectOne(`${environment.apiUrl}/Apartments/2/Contract`).flush(new Blob(['contents']));
+
+    expect(openSpy).not.toHaveBeenCalled();
+  });
+
   // 034-ui-flow-polish US1 FR-006: a reload after a change that fails keeps the table and says so.
   it('keeps the table and shows "No se pudo actualizar." when the reload after a delete fails', () => {
     dialogOpen.mockReturnValue({ afterClosed: () => of(true) });

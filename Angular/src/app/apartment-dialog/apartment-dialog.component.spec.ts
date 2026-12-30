@@ -243,4 +243,29 @@ describe('ApartmentDialogComponent', () => {
 
     expect(openSpy).toHaveBeenCalledWith(objectUrl, '_blank');
   });
+
+  // 047 T011 (Snyk Code javascript/OR): only the blob: URL made from the downloaded contract is ever opened.
+  it('viewContract opens nothing when the object URL is not a blob: URL', () => {
+    setup({
+      apartment: {
+        id: 3,
+        number: '301',
+        owner: 'Oscar',
+        contractStartDate: null,
+        hasContract: true,
+        contractFileName: 'contrato.pdf',
+        status: 'Arrendado',
+      },
+    });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('https://example.invalid/contract');
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    openSpy.mockClear(); // the spy may hold the previous test's call
+
+    component.viewContract();
+    httpMock
+      .expectOne(`${environment.apiUrl}/Apartments/3/Contract`)
+      .flush(new Blob(['contents'], { type: 'application/pdf' }));
+
+    expect(openSpy).not.toHaveBeenCalled();
+  });
 });

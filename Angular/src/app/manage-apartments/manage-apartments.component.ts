@@ -114,7 +114,10 @@ export class ManageApartmentsComponent {
   viewContract(apartment: Apartment): void {
     this.apartmentsService.downloadContract(apartment.id).subscribe((blob) => {
       const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
+      // 047 T011 (Snyk Code javascript/OR): open only the blob: URL made from the downloaded file.
+      if (url.startsWith('blob:')) {
+        window.open(url, '_blank');
+      }
     });
   }
 
