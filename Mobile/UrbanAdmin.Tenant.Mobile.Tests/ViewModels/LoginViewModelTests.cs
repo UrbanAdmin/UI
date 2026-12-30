@@ -5,6 +5,10 @@ namespace UrbanAdmin.Tenant.Mobile.Tests.ViewModels;
 
 public class LoginViewModelTests
 {
+    private static readonly string OwnerName = TestValues.Name("owner101");
+    private static readonly string GoodPassword = TestValues.Secret();
+    private static readonly string BadPassword = TestValues.Secret();
+
     private static string MakeToken(string userId) =>
         // Mirrors the shape JwtClaimsReaderTests uses - only the payload segment matters.
         "header." + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($$"""{"sub":"{{userId}}"}""")).TrimEnd('=') + ".signature";
@@ -15,7 +19,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { TokenToReturn = MakeToken("42") };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "pw" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = GoodPassword };
 
         var success = await vm.LoginAsync();
 
@@ -30,7 +34,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { TokenToReturn = null };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "wrong" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = BadPassword };
 
         var success = await vm.LoginAsync();
 
@@ -47,7 +51,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { TokenToReturn = MakeToken("42") };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "pw" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = GoodPassword };
 
         await vm.LoginAsync();
 
@@ -61,7 +65,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { TokenToReturn = MakeToken("42") };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "pw" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = GoodPassword };
 
         await vm.LoginAsync();
 
@@ -76,7 +80,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { TokenToReturn = null };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "wrong" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = BadPassword };
 
         await vm.LoginAsync();
 
@@ -93,7 +97,7 @@ public class LoginViewModelTests
         var apiClient = new FakeTenantApiClient { ThrowOnLogin = true };
         var tokenStore = new FakeTokenStore();
         var diagnostics = new FakeCrashDiagnosticsService();
-        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = "owner101", Password = "pw" };
+        var vm = new LoginViewModel(apiClient, tokenStore, diagnostics) { Username = OwnerName, Password = GoodPassword };
 
         var success = await vm.LoginAsync();
 
@@ -107,8 +111,8 @@ public class LoginViewModelTests
     private static LoginViewModel Build(FakeTenantApiClient api, Func<TimeSpan, CancellationToken, Task>? delay = null) =>
         new(api, new FakeTokenStore(), new FakeCrashDiagnosticsService(), TimeSpan.FromSeconds(60), delay)
         {
-            Username = "owner101",
-            Password = "pw",
+            Username = OwnerName,
+            Password = GoodPassword,
         };
 
     [Fact]

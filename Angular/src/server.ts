@@ -12,6 +12,8 @@ const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const browserDistFolder = resolve(serverDistFolder, '../browser');
 
 const app = express();
+// 047 T011 (Snyk Code javascript/DisablePoweredBy): do not announce the server framework.
+app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
 /**

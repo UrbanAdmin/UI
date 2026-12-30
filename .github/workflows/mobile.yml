@@ -14,10 +14,10 @@ name: Mobile
 on:
   push:
     branches: [ "main" ]
-    paths: [ "Mobile/**" ]
+    paths: [ "Mobile/**", "snyk-accepted.json", "tools/snyk-gate.ps1" ]
   pull_request:
     branches: [ "main" ]
-    paths: [ "Mobile/**" ]
+    paths: [ "Mobile/**", "snyk-accepted.json", "tools/snyk-gate.ps1" ]
   workflow_dispatch:
 
 jobs:
@@ -169,3 +169,89 @@ jobs:
         if: always()
         shell: bash
         run: rm -f UrbanAdmin.Tenant.Mobile/GoogleService-Info.plist
+
+  # 047 (spec 047-snyk-security-scans): the Mobile dependencies, when their inputs change, in their own job: restoring the app needs
+  # the MAUI workload, and build-android decodes the Firebase config, which this job never sees. NuGet audit is off for this
+  # restore only, so a vulnerable package reaches Snyk instead of stopping the restore (the test and build jobs keep the audit).
+  # No results artifact: this repository is public.
+  snyk:
+    name: Snyk
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      GATE: pwsh -NoLogo -NoProfile -NonInteractive -File tools/snyk-gate.ps1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Snyk token
+        id: token
+        # Every step from here runs unless the run is cancelled: a failed step never hides another scan.
+        if: ${{ !cancelled() }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "047 snyk: not scanned: no SNYK_TOKEN in this run"
+            echo "::warning::047 snyk: not scanned: no SNYK_TOKEN in this run"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Dependency inputs changed
+        id: deps
+        if: ${{ !cancelled() && steps.token.outputs.present == 'true' }}
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            push|pull_request) $GATE changed dependencies "$BASE" "$HEAD" ;;
+            *) echo "047 snyk dependencies: $GITHUB_EVENT_NAME run: scanning"; echo "run=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Setup Snyk
+        id: snyk
+        if: ${{ !cancelled() && steps.token.outputs.present == 'true' }}
+        # Snyk's download servers unreachable is "not scanned", never a red job (047 FR-012).
+        continue-on-error: true
+        uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        with:
+          snyk-version: v1.1310.0
+      - name: Snyk CLI not installed
+        if: ${{ !cancelled() && steps.snyk.outcome == 'failure' }}
+        run: |
+          echo "047 snyk: not scanned: the Snyk CLI could not be installed (see Setup Snyk)"
+          echo "::warning::047 snyk: not scanned: the Snyk CLI could not be installed (see Setup Snyk)"
+      - name: Setup .NET
+        id: dotnet
+        if: ${{ !cancelled() && steps.deps.outputs.run == 'true' }}
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: Mobile/global.json
+      - name: Install MAUI Android workload
+        id: workload
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        # From Mobile, so dotnet reads Mobile/global.json (the pinned SDK), as the other jobs do.
+        working-directory: Mobile
+        run: dotnet workload install maui-android
+      - name: Restore for the dependency scan
+        # Its own step: restore runs MSBuild from the repository, which never sees the token.
+        id: restore
+        if: ${{ !cancelled() && steps.workload.outcome == 'success' }}
+        working-directory: Mobile
+        run: dotnet restore UrbanAdmin.Tenant.Mobile.sln -p:NuGetAudit=false
+      - name: Snyk Mobile dependency scan
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.snyk.outcome == 'success' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          mkdir -p artifacts/snyk
+          set +e
+          # --fail-fast: a project Snyk cannot read stops the scan ("not scanned"), never drops out of a green result.
+          snyk test --all-projects --fail-fast --exclude=Angular --ignore-policy --json-file-output=artifacts/snyk/dependencies.json > artifacts/snyk/dependencies.log 2>&1
+          code=$?
+          set -e
+          $GATE check dependencies artifacts/snyk/dependencies.json "$code" artifacts/snyk/dependencies.log

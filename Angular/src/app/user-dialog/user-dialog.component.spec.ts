@@ -6,6 +6,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { UserDialogComponent, UserDialogData } from './user-dialog.component';
 import { environment } from '../../environments/environment';
 
+// 047 T011: the user name and passwords the first code scan reported are made per run.
+const USERNAME = `owner101-${crypto.randomUUID()}`;
+const PASSWORD = crypto.randomUUID();
+const NEW_PASSWORD = crypto.randomUUID();
+
 describe('UserDialogComponent', () => {
   let component: UserDialogComponent;
   let fixture: ComponentFixture<UserDialogComponent>;
@@ -71,8 +76,8 @@ describe('UserDialogComponent', () => {
 
   it('save POSTs a new user and closes the dialog', () => {
     setup({ user: null });
-    component.username = 'owner101';
-    component.password = 'Password1!';
+    component.username = USERNAME;
+    component.password = PASSWORD;
     component.role = 'ApartmentOwner';
     component.apartmentId = 1;
 
@@ -81,8 +86,8 @@ describe('UserDialogComponent', () => {
     const req = httpMock.expectOne(`${environment.apiUrl}/Users`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
-      Username: 'owner101',
-      Password: 'Password1!',
+      Username: USERNAME,
+      Password: PASSWORD,
       Role: 'ApartmentOwner',
       ApartmentId: 1,
     });
@@ -107,7 +112,7 @@ describe('UserDialogComponent', () => {
 
   it('save PUTs the new password when one is entered', () => {
     setup({ user: { id: 2, username: 'owner101', role: 'ApartmentOwner', apartmentId: 1 } });
-    component.password = 'BrandNewPassword1!';
+    component.password = NEW_PASSWORD;
 
     component.save();
 
@@ -115,7 +120,7 @@ describe('UserDialogComponent', () => {
     expect(req.request.body).toEqual({
       Role: 'ApartmentOwner',
       ApartmentId: 1,
-      NewPassword: 'BrandNewPassword1!',
+      NewPassword: NEW_PASSWORD,
     });
     req.flush({ success: true, error: null });
   });
@@ -123,7 +128,7 @@ describe('UserDialogComponent', () => {
   it('shows an error and does not close the dialog when the backend rejects the request', () => {
     setup({ user: null });
     component.username = 'admin';
-    component.password = 'Password1!';
+    component.password = PASSWORD;
     component.role = 'Admin';
 
     component.save();
