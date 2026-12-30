@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, Inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -38,6 +38,12 @@ export interface ApartmentDialogData {
   ],
 })
 export class ApartmentDialogComponent {
+  /**
+   * "Ver contrato": the page that opened the dialog downloads and opens the contract with its own row (047 T011, Snyk
+   * Code javascript/OR), so nothing from the dialog's data reaches the opened URL.
+   */
+  readonly contractRequested = output<void>();
+
   number: string;
   owner: string;
   status: ApartmentStatus;
@@ -80,19 +86,7 @@ export class ApartmentDialogComponent {
   }
 
   viewContract(): void {
-    // 047 T011 (Snyk Code javascript/OR): the id from the dialog's data must be a positive whole number before it
-    // goes into the download request.
-    const id = Number(this.data.apartment?.id);
-    if (!Number.isSafeInteger(id) || id <= 0) {
-      return;
-    }
-    this.apartmentsService.downloadContract(id).subscribe((blob) => {
-      const url = URL.createObjectURL(blob);
-      // 047 T011 (Snyk Code javascript/OR): open only the blob: URL made from the downloaded file.
-      if (url.startsWith('blob:')) {
-        window.open(url, '_blank');
-      }
-    });
+    this.contractRequested.emit();
   }
 
   save(): void {

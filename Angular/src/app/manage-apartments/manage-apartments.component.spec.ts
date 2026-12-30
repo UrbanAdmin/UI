@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
-import { of, map } from 'rxjs';
+import { of, Subject, map } from 'rxjs';
 
 import { ManageApartmentsComponent } from './manage-apartments.component';
 import { ApartmentsService } from '../shared/apartments.service';
@@ -78,7 +78,10 @@ describe('ManageApartmentsComponent', () => {
   });
 
   it('openEditDialog opens the dialog with the apartment and re-reads apartments$ on save', () => {
-    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
+    dialogOpen.mockReturnValue({
+      afterClosed: () => of(true),
+      componentInstance: { contractRequested: new Subject<void>() },
+    });
     const apartmentsService = TestBed.inject(ApartmentsService);
     const getApartmentsSpy = vi.spyOn(apartmentsService, 'getApartments');
     const apartment = { id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS };
@@ -203,6 +206,22 @@ describe('ManageApartmentsComponent', () => {
 
     const ownerCell = fixture.nativeElement.querySelector('td.mat-column-owner') as HTMLElement;
     expect(ownerCell.textContent?.trim()).toBe('Sin arrendatario');
+  });
+
+  // 047 T011 (Snyk Code javascript/OR): "Ver contrato" in the edit dialog opens the contract of the row this page holds.
+  it("openEditDialog opens the row's contract when the dialog asks for it", () => {
+    const contractRequested = new Subject<void>();
+    dialogOpen.mockReturnValue({
+      afterClosed: () => of(false),
+      componentInstance: { contractRequested },
+    });
+    const viewSpy = vi.spyOn(component, 'viewContract').mockImplementation(() => undefined);
+    const apartment = { id: 2, number: '201', owner: 'Hilda', ...CONTRACT_FIELDS };
+
+    component.openEditDialog(apartment);
+    contractRequested.next();
+
+    expect(viewSpy).toHaveBeenCalledWith(apartment);
   });
 
   it('viewContract downloads the contract and opens it in a new tab', () => {

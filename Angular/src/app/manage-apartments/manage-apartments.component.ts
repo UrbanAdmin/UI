@@ -138,19 +138,22 @@ export class ManageApartmentsComponent {
   }
 
   openEditDialog(apartment: Apartment): void {
-    this.dialog
-      .open(ApartmentDialogComponent, { width: '420px', data: { apartment } })
-      .afterClosed()
-      .subscribe((saved) => {
-        // MatDialog emits afterClosed() from outside NgZone (its close
-        // animation runs via runOutsideAngular), so reassigning apartments$
-        // here needs to explicitly re-enter the zone - otherwise no change
-        // detection ever runs and the async pipe never re-subscribes,
-        // silently skipping the refetch.
-        if (saved) {
-          this.ngZone.run(() => this.refresh());
-        }
-      });
+    const dialogRef = this.dialog.open(ApartmentDialogComponent, {
+      width: '420px',
+      data: { apartment },
+    });
+    // 047 T011: "Ver contrato" in the dialog opens this row's contract (the subscription ends with the dialog).
+    dialogRef.componentInstance.contractRequested.subscribe(() => this.viewContract(apartment));
+    dialogRef.afterClosed().subscribe((saved) => {
+      // MatDialog emits afterClosed() from outside NgZone (its close
+      // animation runs via runOutsideAngular), so reassigning apartments$
+      // here needs to explicitly re-enter the zone - otherwise no change
+      // detection ever runs and the async pipe never re-subscribes,
+      // silently skipping the refetch.
+      if (saved) {
+        this.ngZone.run(() => this.refresh());
+      }
+    });
   }
 
   /** 034-ui-flow-polish US2 (FR-018): the in-app confirmation, not window.confirm. */

@@ -220,7 +220,9 @@ describe('ApartmentDialogComponent', () => {
     expect(dialogRef.close).not.toHaveBeenCalled();
   });
 
-  it('viewContract downloads the contract and opens it in a new tab', () => {
+  // 047 T011 (Snyk Code javascript/OR): the dialog only asks for the contract; the Apartamentos page that opened it
+  // downloads and opens it with its own row, so nothing from the dialog's data reaches the opened URL.
+  it('viewContract asks the opener for the contract and downloads nothing itself', () => {
     setup({
       apartment: {
         id: 3,
@@ -232,65 +234,15 @@ describe('ApartmentDialogComponent', () => {
         status: 'Arrendado',
       },
     });
-    const objectUrl = 'blob:fake-url';
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue(objectUrl);
+    const requested = vi.fn();
+    component.contractRequested.subscribe(requested);
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    openSpy.mockClear(); // the spy may hold an earlier test's call
 
     component.viewContract();
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/Apartments/3/Contract`);
-    req.flush(new Blob(['contents'], { type: 'application/pdf' }));
-
-    expect(openSpy).toHaveBeenCalledWith(objectUrl, '_blank');
-  });
-
-  // 047 T011 (Snyk Code javascript/OR): only the blob: URL made from the downloaded contract is ever opened.
-  it('viewContract opens nothing when the object URL is not a blob: URL', () => {
-    setup({
-      apartment: {
-        id: 3,
-        number: '301',
-        owner: 'Oscar',
-        contractStartDate: null,
-        hasContract: true,
-        contractFileName: 'contrato.pdf',
-        status: 'Arrendado',
-      },
-    });
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('https://example.invalid/contract');
-    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    openSpy.mockClear(); // the spy may hold the previous test's call
-
-    component.viewContract();
-    httpMock
-      .expectOne(`${environment.apiUrl}/Apartments/3/Contract`)
-      .flush(new Blob(['contents'], { type: 'application/pdf' }));
-
+    expect(requested).toHaveBeenCalledTimes(1);
+    httpMock.expectNone(() => true);
     expect(openSpy).not.toHaveBeenCalled();
   });
-
-  // 047 T011 (Snyk Code javascript/OR): the dialog downloads a contract only for a positive whole-number apartment id.
-  it.each([0, -3, 1.5, Number.NaN])(
-    'viewContract requests and opens nothing when the apartment id is %s',
-    (id) => {
-      setup({
-        apartment: {
-          id,
-          number: '301',
-          owner: 'Oscar',
-          contractStartDate: null,
-          hasContract: true,
-          contractFileName: 'contrato.pdf',
-          status: 'Arrendado',
-        },
-      });
-      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-      openSpy.mockClear(); // the spy may hold an earlier test's call
-
-      component.viewContract();
-
-      httpMock.expectNone(() => true);
-      expect(openSpy).not.toHaveBeenCalled();
-    },
-  );
 });
